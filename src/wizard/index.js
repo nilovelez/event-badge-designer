@@ -1,20 +1,30 @@
 /**
- * The new badge wizard and the Data source page (milestone 15).
+ * The new badge wizard and the Data source page.
  *
- * New badge: two steps, the name with the attendees, then the background;
- * it creates the badge design and opens its editor. Data source: the first
- * step alone, to change the name and the attendees of a badge design.
+ * New badge: the name with the attendees, then the background; it creates
+ * the badge design and opens its editor. Data source: the same fields
+ * without the background, to change the name and the attendees later.
  *
- * With CampTix the attendees are filtered by ticket type and admin flag.
- * What is saved is what the organizer unchecks, so a ticket type or flag
- * created later is included.
+ * With CampTix (milestone 15) the attendees are filtered by ticket type and
+ * admin flag. Without CampTix (milestone 16) they come from a CSV file in
+ * the Media Library: the organizer says what each column holds, and can
+ * filter by ticket type when a column holds it. What is saved is what the
+ * organizer unchecks, so a ticket type or flag created later is included.
  */
-import { createRoot, useEffect, useMemo, useState } from '@wordpress/element';
+import {
+	createRoot,
+	useEffect,
+	useMemo,
+	useRef,
+	useState,
+} from '@wordpress/element';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import {
 	Button,
 	CheckboxControl,
+	ExternalLink,
 	Notice,
+	SelectControl,
 	Spinner,
 	TextControl,
 } from '@wordpress/components';
@@ -22,6 +32,7 @@ import apiFetch from '@wordpress/api-fetch';
 import './wizard.scss';
 
 const settings = window.ctbdWizard || {};
+const isCsv = ! settings.camptix;
 const NO_FLAGS = ':none';
 const BACKGROUND_TYPES = [ 'application/pdf', 'image/png', 'image/jpeg' ];
 
@@ -62,43 +73,96 @@ function toggle( set, key, checked ) {
 	return next;
 }
 
-let mediaFrame = null;
+const mediaFrames = {};
 
 /**
- * Opens the Media Library to pick the background.
+ * Opens the Media Library to pick a file.
  *
- * @param {(attachment: Object) => void} onPick Called with the attachment.
+ * @param {string}                       purpose 'background' or 'csv'.
+ * @param {(attachment: Object) => void} onPick  Called with the attachment.
  */
-function pickBackground( onPick ) {
-	if ( ! mediaFrame ) {
-		mediaFrame = window.wp.media( {
-			title: __( 'Badge background', 'camptix-badge-designer' ),
+function pickFile( purpose, onPick ) {
+	if ( ! mediaFrames[ purpose ] ) {
+		mediaFrames[ purpose ] = window.wp.media( {
+			title:
+				purpose === 'csv'
+					? __( 'Attendee list', 'camptix-badge-designer' )
+					: __( 'Badge background', 'camptix-badge-designer' ),
 			button: {
-				text: __( 'Use as background', 'camptix-badge-designer' ),
+				text:
+					purpose === 'csv'
+						? __( 'Use this list', 'camptix-badge-designer' )
+						: __( 'Use as background', 'camptix-badge-designer' ),
 			},
-			library: { type: BACKGROUND_TYPES },
+			library: {
+				type: purpose === 'csv' ? [ 'text/csv' ] : BACKGROUND_TYPES,
+			},
 			multiple: false,
 		} );
 	}
-	mediaFrame.off( 'select' );
-	mediaFrame.on( 'select', () => {
-		onPick( mediaFrame.state().get( 'selection' ).first().toJSON() );
+	const frame = mediaFrames[ purpose ];
+	frame.off( 'select' );
+	frame.on( 'select', () => {
+		onPick( frame.state().get( 'selection' ).first().toJSON() );
 	} );
-	mediaFrame.open();
+	frame.open();
 }
 
-function Steps( { step } ) {
-	const steps = [
-		__( 'Name and attendees', 'camptix-badge-designer' ),
-		__( 'Background', 'camptix-badge-designer' ),
-		__( 'Design', 'camptix-badge-designer' ),
+/**
+ * What a column can be used as, in the Columns step.
+ *
+ * @return {Array<{value: string, label: string}>} Options.
+ */
+function roleOptions() {
+	return [
+		{ value: 'first', label: __( 'First name', 'camptix-badge-designer' ) },
+		{ value: 'last', label: __( 'Last name', 'camptix-badge-designer' ) },
+		{
+			value: 'email',
+			label: __(
+				'Email (Gravatar only, never printed)',
+				'camptix-badge-designer'
+			),
+		},
+		{
+			value: 'username',
+			label: __( 'WordPress.org username', 'camptix-badge-designer' ),
+		},
+		{
+			value: 'ticket',
+			label: __( 'Ticket type', 'camptix-badge-designer' ),
+		},
+		{
+			value: 'question',
+			label: __( 'Variable for text boxes', 'camptix-badge-designer' ),
+		},
+		{ value: 'id', label: __( 'Attendee ID', 'camptix-badge-designer' ) },
+		{
+			value: 'date',
+			label: __( 'Purchase date', 'camptix-badge-designer' ),
+		},
+		{
+			value: 'profile',
+			label: __( 'WordPress.org profile URL', 'camptix-badge-designer' ),
+		},
+		{
+			value: 'status',
+			label: __(
+				'Status (only confirmed tickets)',
+				'camptix-badge-designer'
+			),
+		},
+		{ value: 'skip', label: __( 'Don’t use', 'camptix-badge-designer' ) },
 	];
+}
+
+function Steps( { labels, step } ) {
 	return (
 		<ol
 			className="ctbd-steps"
 			aria-label={ __( 'Steps', 'camptix-badge-designer' ) }
 		>
-			{ steps.map( ( label, index ) => {
+			{ labels.map( ( label, index ) => {
 				const number = index + 1;
 				let state = '';
 				if ( number < step ) {
@@ -123,6 +187,173 @@ function Steps( { step } ) {
 	);
 }
 
+function CsvFileField( { file, onPick } ) {
+	function choose() {
+		pickFile( 'csv', ( attachment ) =>
+			onPick( { id: attachment.id, filename: attachment.filename } )
+		);
+	}
+	return (
+		<div className="ctbd-wizard__group">
+			<h2>{ __( 'Attendee list', 'camptix-badge-designer' ) }</h2>
+			<p className="ctbd-wizard__help">
+				{ __(
+					'A CSV file with one attendee per row. It can be the attendee export of a WordCamp site (Tickets › Tools › Export, as CSV), with any columns you add, or a file of your own.',
+					'camptix-badge-designer'
+				) }{ ' ' }
+				<ExternalLink href={ settings.sampleUrl }>
+					{ __(
+						'Download the sample CSV file',
+						'camptix-badge-designer'
+					) }
+				</ExternalLink>{ ' ' }
+				{ __(
+					'to use as a model for your own data.',
+					'camptix-badge-designer'
+				) }
+			</p>
+			<p className="ctbd-wizard__help">
+				{ __(
+					'The file is kept in the Media Library, with a random string added to its name so its address cannot be guessed. Delete it there to delete the data.',
+					'camptix-badge-designer'
+				) }
+			</p>
+			{ file ? (
+				<div className="ctbd-wizard__file">
+					<strong>{ file.filename }</strong>
+					<Button variant="secondary" onClick={ choose }>
+						{ __( 'Replace', 'camptix-badge-designer' ) }
+					</Button>
+				</div>
+			) : (
+				<div>
+					<Button variant="secondary" onClick={ choose }>
+						{ __(
+							'Select or upload CSV',
+							'camptix-badge-designer'
+						) }
+					</Button>
+				</div>
+			) }
+		</div>
+	);
+}
+
+/**
+ * The text box variable a column gives.
+ *
+ * @param {string} role      Role of the column.
+ * @param {string} column    Column name.
+ * @param {Array}  questions Questions, as {key, label}.
+ * @return {string} Variable, or an empty string.
+ */
+function variableOf( role, column, questions ) {
+	const fixed = {
+		first: '{first_name}',
+		last: '{last_name}',
+		username: '{username}',
+	};
+	if ( fixed[ role ] ) {
+		return fixed[ role ];
+	}
+	if ( role === 'question' ) {
+		const question = questions.find( ( item ) => item.label === column );
+		return question ? '{question:' + question.key + '}' : '';
+	}
+	return '';
+}
+
+function ColumnsTable( { preview, columns, setColumns, questions } ) {
+	return (
+		<div className="ctbd-wizard__group">
+			<h2>{ __( 'Columns', 'camptix-badge-designer' ) }</h2>
+			<p className="ctbd-wizard__help">
+				{ sprintf(
+					/* translators: %s: CSV file name. */
+					__(
+						'Tell Badge Designer what each column of %s holds. The columns of a CampTix export are recognized. Any other column you use becomes a variable for the text boxes.',
+						'camptix-badge-designer'
+					),
+					preview.file.filename
+				) }
+			</p>
+			<div className="ctbd-wizard__table">
+				<table>
+					<thead>
+						<tr>
+							<th scope="col">
+								{ __(
+									'Column in the file',
+									'camptix-badge-designer'
+								) }
+							</th>
+							<th scope="col">
+								{ __(
+									'First attendee',
+									'camptix-badge-designer'
+								) }
+							</th>
+							<th scope="col">
+								{ __( 'Use it as', 'camptix-badge-designer' ) }
+							</th>
+							<th scope="col">
+								{ __(
+									'In text boxes',
+									'camptix-badge-designer'
+								) }
+							</th>
+						</tr>
+					</thead>
+					<tbody>
+						{ preview.header.map( ( column, index ) => {
+							const role = columns[ column ] || 'skip';
+							const variable = variableOf(
+								role,
+								column,
+								questions
+							);
+							return (
+								<tr key={ column + index }>
+									<th scope="row">{ column }</th>
+									<td>{ preview.firstRow[ index ] || '' }</td>
+									<td>
+										<SelectControl
+											__next40pxDefaultSize
+											__nextHasNoMarginBottom
+											label={ sprintf(
+												/* translators: %s: column name. */
+												__(
+													'Use the column %s as',
+													'camptix-badge-designer'
+												),
+												column
+											) }
+											hideLabelFromVision
+											value={ role }
+											options={ roleOptions() }
+											onChange={ ( value ) =>
+												setColumns( {
+													...columns,
+													[ column ]: value,
+												} )
+											}
+										/>
+									</td>
+									<td>
+										{ variable && (
+											<code>{ variable }</code>
+										) }
+									</td>
+								</tr>
+							);
+						} ) }
+					</tbody>
+				</table>
+			</div>
+		</div>
+	);
+}
+
 function AttendeesFields( {
 	options,
 	excludedTickets,
@@ -143,17 +374,6 @@ function AttendeesFields( {
 		}
 	}
 
-	if ( ! options.filterable ) {
-		return (
-			<p className="ctbd-wizard__source">
-				{ __(
-					'Every attendee in the list gets this badge.',
-					'camptix-badge-designer'
-				) }
-			</p>
-		);
-	}
-
 	const flagItems = [
 		{
 			key: NO_FLAGS,
@@ -164,41 +384,56 @@ function AttendeesFields( {
 
 	return (
 		<>
-			<p className="ctbd-wizard__source">
-				{ __(
-					'Attendees come from CampTix on this site, always up to date.',
-					'camptix-badge-designer'
-				) }
-			</p>
-			<fieldset className="ctbd-wizard__group">
-				<legend>
-					{ __( 'Ticket types', 'camptix-badge-designer' ) }
-				</legend>
-				<div className="ctbd-wizard__checks">
-					{ options.tickets.map( ( ticket ) => (
-						<CheckboxControl
-							__nextHasNoMarginBottom
-							key={ ticket.key }
-							label={ sprintf(
-								/* translators: 1: ticket type, 2: number of attendees. */
-								__( '%1$s (%2$d)', 'camptix-badge-designer' ),
-								ticket.label,
-								ticketCounts[ ticket.key ] || 0
+			{ ! isCsv && (
+				<p className="ctbd-wizard__source">
+					{ __(
+						'Attendees come from CampTix on this site, always up to date.',
+						'camptix-badge-designer'
+					) }
+				</p>
+			) }
+			{ options.filterable && (
+				<fieldset className="ctbd-wizard__group">
+					<legend>
+						{ __( 'Ticket types', 'camptix-badge-designer' ) }
+					</legend>
+					{ isCsv && (
+						<p className="ctbd-wizard__help">
+							{ __(
+								'Shown because a column is the ticket type. Without that column, every row in the file gets a badge.',
+								'camptix-badge-designer'
 							) }
-							checked={ ! excludedTickets.has( ticket.key ) }
-							onChange={ ( checked ) =>
-								setExcludedTickets(
-									toggle(
-										excludedTickets,
-										ticket.key,
-										checked
+						</p>
+					) }
+					<div className="ctbd-wizard__checks">
+						{ options.tickets.map( ( ticket ) => (
+							<CheckboxControl
+								__nextHasNoMarginBottom
+								key={ ticket.key }
+								label={ sprintf(
+									/* translators: 1: ticket type, 2: number of attendees. */
+									__(
+										'%1$s (%2$d)',
+										'camptix-badge-designer'
+									),
+									ticket.label,
+									ticketCounts[ ticket.key ] || 0
+								) }
+								checked={ ! excludedTickets.has( ticket.key ) }
+								onChange={ ( checked ) =>
+									setExcludedTickets(
+										toggle(
+											excludedTickets,
+											ticket.key,
+											checked
+										)
 									)
-								)
-							}
-						/>
-					) ) }
-				</div>
-			</fieldset>
+								}
+							/>
+						) ) }
+					</div>
+				</fieldset>
+			) }
 			{ options.flags.length > 0 && (
 				<fieldset className="ctbd-wizard__group">
 					<legend>
@@ -257,7 +492,7 @@ function AttendeesFields( {
 
 function BackgroundStep( { background, setBackground, setError } ) {
 	function choose() {
-		pickBackground( ( attachment ) => {
+		pickFile( 'background', ( attachment ) => {
 			if ( ! BACKGROUND_TYPES.includes( attachment.mime ) ) {
 				setError(
 					__(
@@ -304,40 +539,97 @@ function BackgroundStep( { background, setBackground, setError } ) {
 	);
 }
 
+function stepLabels() {
+	if ( isCsv ) {
+		return [
+			__( 'Name and attendee list', 'camptix-badge-designer' ),
+			__( 'Columns', 'camptix-badge-designer' ),
+			__( 'Background', 'camptix-badge-designer' ),
+			__( 'Design', 'camptix-badge-designer' ),
+		];
+	}
+	return [
+		__( 'Name and attendees', 'camptix-badge-designer' ),
+		__( 'Background', 'camptix-badge-designer' ),
+		__( 'Design', 'camptix-badge-designer' ),
+	];
+}
+
 function App() {
 	const isNew = settings.mode !== 'source';
+	const [ ready, setReady ] = useState( isNew );
 	const [ options, setOptions ] = useState( null );
+	const [ loading, setLoading ] = useState( false );
 	const [ loadError, setLoadError ] = useState( null );
 	const [ step, setStep ] = useState( 1 );
 	const [ name, setName ] = useState( '' );
+	const [ csv, setCsv ] = useState( null );
+	const [ columns, setColumns ] = useState( {} );
 	const [ excludedTickets, setExcludedTickets ] = useState( new Set() );
 	const [ excludedFlags, setExcludedFlags ] = useState( new Set() );
 	const [ background, setBackground ] = useState( null );
 	const [ saving, setSaving ] = useState( false );
 	const [ error, setError ] = useState( null );
+	const latest = useRef( 0 );
 
+	// The Data source page starts from the saved data source.
 	useEffect( () => {
-		const requests = [ apiFetch( { path: '/ctbd/v1/source-options' } ) ];
-		if ( ! isNew ) {
-			requests.push(
-				apiFetch( {
-					path: `/ctbd/v1/badges/${ settings.badge }/source`,
-				} )
-			);
+		if ( isNew ) {
+			return;
 		}
-		Promise.all( requests )
-			.then( ( [ loaded, current ] ) => {
-				if ( current ) {
-					setName( current.name );
-					setExcludedTickets(
-						new Set( current.source.excludedTickets )
-					);
-					setExcludedFlags( new Set( current.source.excludedFlags ) );
+		apiFetch( { path: `/ctbd/v1/badges/${ settings.badge }/source` } )
+			.then( ( current ) => {
+				setName( current.name );
+				setExcludedTickets( new Set( current.source.excludedTickets ) );
+				setExcludedFlags( new Set( current.source.excludedFlags ) );
+				if ( current.source.csv ) {
+					setCsv( { id: current.source.csv, filename: '' } );
 				}
-				setOptions( loaded );
+				setColumns(
+					Array.isArray( current.source.columns )
+						? {}
+						: current.source.columns
+				);
+				setReady( true );
 			} )
 			.catch( ( e ) => setLoadError( e.message || String( e ) ) );
 	}, [ isNew ] );
+
+	// The options of the data source as it is now: with a CSV file, they
+	// change with the file and the columns.
+	const csvId = csv ? csv.id : 0;
+	const columnsKey = JSON.stringify( columns );
+	useEffect( () => {
+		if ( ! ready ) {
+			return;
+		}
+		const request = ++latest.current;
+		setLoading( true );
+		apiFetch( {
+			path: '/ctbd/v1/source-options',
+			method: 'POST',
+			data: { source: { csv: csvId, columns: JSON.parse( columnsKey ) } },
+		} )
+			.then( ( loaded ) => {
+				if ( request !== latest.current ) {
+					return;
+				}
+				setOptions( loaded );
+				if ( loaded.csv ) {
+					// The roles of columns not assigned yet, as suggested.
+					if ( JSON.stringify( loaded.csv.columns ) !== columnsKey ) {
+						setColumns( loaded.csv.columns );
+					}
+					setCsv( loaded.csv.file );
+				}
+				setLoading( false );
+			} )
+			.catch( ( e ) => {
+				if ( request === latest.current ) {
+					setLoadError( e.message || String( e ) );
+				}
+			} );
+	}, [ ready, csvId, columnsKey ] );
 
 	const total = useMemo(
 		() =>
@@ -370,8 +662,19 @@ function App() {
 	const source = {
 		excludedTickets: [ ...excludedTickets ],
 		excludedFlags: [ ...excludedFlags ],
+		csv: csvId,
+		columns,
 	};
 	const named = name.trim() !== '';
+	const columnsReady = !! options.csv && ! options.error && ! loading;
+	const labels = stepLabels();
+	const columnsStep = isCsv ? 2 : 0;
+	const backgroundStep = isCsv ? 3 : 2;
+
+	function chooseCsv( file ) {
+		// A new version of the file keeps the roles of the columns it shares.
+		setCsv( file );
+	}
 
 	async function create() {
 		setSaving( true );
@@ -409,39 +712,79 @@ function App() {
 		}
 	}
 
+	const filters = (
+		<AttendeesFields
+			options={ options }
+			excludedTickets={ excludedTickets }
+			setExcludedTickets={ setExcludedTickets }
+			excludedFlags={ excludedFlags }
+			setExcludedFlags={ setExcludedFlags }
+			total={ total }
+		/>
+	);
+
+	const columnsCard = (
+		<section className="ctbd-wizard__card">
+			{ options.error && (
+				<Notice status="warning" isDismissible={ false }>
+					{ options.error }
+				</Notice>
+			) }
+			{ options.csv && (
+				<ColumnsTable
+					preview={ options.csv }
+					columns={ columns }
+					setColumns={ setColumns }
+					questions={ options.questions }
+				/>
+			) }
+			{ columnsReady && filters }
+		</section>
+	);
+
+	// The first step, and on the Data source page everything.
+	const firstCard = (
+		<section className="ctbd-wizard__card">
+			<TextControl
+				__next40pxDefaultSize
+				__nextHasNoMarginBottom
+				className="ctbd-wizard__name"
+				label={ __( 'Name', 'camptix-badge-designer' ) }
+				help={ __(
+					'Only you see it, in the list of badges. For example: Attendees, or Volunteers.',
+					'camptix-badge-designer'
+				) }
+				value={ name }
+				onChange={ setName }
+			/>
+			{ isCsv ? (
+				<CsvFileField file={ csv } onPick={ chooseCsv } />
+			) : (
+				filters
+			) }
+		</section>
+	);
+
+	let nextDisabled = ! named;
+	if ( isCsv && step === 1 ) {
+		nextDisabled = ! named || ! csv;
+	} else if ( step === columnsStep ) {
+		nextDisabled = ! columnsReady;
+	}
+
 	return (
 		<div className="ctbd-wizard">
-			{ isNew && <Steps step={ step } /> }
+			{ isNew && <Steps labels={ labels } step={ step } /> }
 			{ error && (
 				<Notice status="error" onRemove={ () => setError( null ) }>
 					{ error }
 				</Notice>
 			) }
-			{ step === 1 && (
-				<section className="ctbd-wizard__card">
-					<TextControl
-						__next40pxDefaultSize
-						__nextHasNoMarginBottom
-						className="ctbd-wizard__name"
-						label={ __( 'Name', 'camptix-badge-designer' ) }
-						help={ __(
-							'Only you see it, in the list of badges. For example: Attendees, or Volunteers.',
-							'camptix-badge-designer'
-						) }
-						value={ name }
-						onChange={ setName }
-					/>
-					<AttendeesFields
-						options={ options }
-						excludedTickets={ excludedTickets }
-						setExcludedTickets={ setExcludedTickets }
-						excludedFlags={ excludedFlags }
-						setExcludedFlags={ setExcludedFlags }
-						total={ total }
-					/>
-				</section>
+			{ ( step === 1 || ! isNew ) && firstCard }
+			{ isCsv && ( step === columnsStep || ( ! isNew && csv ) ) && (
+				<div className="ctbd-wizard__more">{ columnsCard }</div>
 			) }
-			{ step === 2 && (
+			{ isNew && step === backgroundStep && (
 				<BackgroundStep
 					background={ background }
 					setBackground={ setBackground }
@@ -449,29 +792,34 @@ function App() {
 				/>
 			) }
 			<div className="ctbd-wizard__footer">
-				{ step === 1 ? (
+				{ step === 1 || ! isNew ? (
 					<Button variant="secondary" href={ settings.listUrl }>
 						{ __( 'Cancel', 'camptix-badge-designer' ) }
 					</Button>
 				) : (
 					<Button
 						variant="secondary"
-						onClick={ () => setStep( 1 ) }
+						onClick={ () => setStep( step - 1 ) }
 						disabled={ saving }
 					>
 						{ __( 'Back', 'camptix-badge-designer' ) }
 					</Button>
 				) }
-				{ isNew && step === 1 && (
+				{ isNew && step < backgroundStep && (
 					<Button
 						variant="primary"
-						onClick={ () => setStep( 2 ) }
-						disabled={ ! named }
+						onClick={ () => setStep( step + 1 ) }
+						disabled={ nextDisabled }
 					>
-						{ __( 'Next: background', 'camptix-badge-designer' ) }
+						{ step + 1 === columnsStep
+							? __( 'Next: columns', 'camptix-badge-designer' )
+							: __(
+									'Next: background',
+									'camptix-badge-designer'
+								) }
 					</Button>
 				) }
-				{ isNew && step === 2 && (
+				{ isNew && step === backgroundStep && (
 					<Button
 						variant="primary"
 						onClick={ create }
@@ -489,7 +837,9 @@ function App() {
 						variant="primary"
 						onClick={ save }
 						isBusy={ saving }
-						disabled={ saving || ! named }
+						disabled={
+							saving || ! named || ( isCsv && ! columnsReady )
+						}
 					>
 						{ __( 'Save', 'camptix-badge-designer' ) }
 					</Button>

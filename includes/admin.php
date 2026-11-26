@@ -356,9 +356,12 @@ function ctbd_enqueue_wizard_assets( $hook_suffix ) {
 	wp_enqueue_style( 'ctbd-wizard', CTBD_PLUGIN_URL . 'build/wizard.css', array( 'wp-components' ), $asset['version'] );
 
 	$settings = array(
-		'mode'    => ctbd_is_source_page() ? 'source' : 'new',
-		'badge'   => ctbd_current_badge(),
-		'listUrl' => ctbd_badges_list_url(),
+		'mode'      => ctbd_is_source_page() ? 'source' : 'new',
+		'badge'     => ctbd_current_badge(),
+		'listUrl'   => ctbd_badges_list_url(),
+		// Without CampTix, the attendees come from a CSV file, with a sample.
+		'camptix'   => ctbd_camptix_is_active(),
+		'sampleUrl' => CTBD_PLUGIN_URL . 'sample-data/attendees-sample.csv',
 	);
 	wp_add_inline_script( 'ctbd-wizard', 'window.ctbdWizard = ' . wp_json_encode( $settings ) . ';', 'before' );
 }

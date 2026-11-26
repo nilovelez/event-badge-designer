@@ -27,6 +27,10 @@
 		{
 			"step": "activatePlugin",
 			"pluginPath": "camptix-badge-designer/camptix-badge-designer.php"
+		},
+		{
+			"step": "runPHP",
+			"code": "<?php require '/wordpress/wp-load.php'; require_once ABSPATH . 'wp-admin/includes/file.php'; require_once ABSPATH . 'wp-admin/includes/media.php'; require_once ABSPATH . 'wp-admin/includes/image.php'; $files = glob( WP_PLUGIN_DIR . '/camptix-badge-designer/test-data/*.csv' ); if ( $files ) { usort( $files, function ( $a, $b ) { return filemtime( $b ) - filemtime( $a ); } ); $tmp = wp_tempnam( 'attendees.csv' ); copy( $files[0], $tmp ); media_handle_sideload( array( 'name' => basename( $files[0] ), 'tmp_name' => $tmp ), 0 ); }"
 		}
 	]
 }

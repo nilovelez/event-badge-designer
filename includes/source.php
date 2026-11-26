@@ -5,8 +5,9 @@
  * With CampTix, the attendees are filtered by ticket type and by admin flag
  * (camptix-admin-flags). What is stored is what the organizer unchecked, so
  * a ticket type or a flag created later is included (decided by Nilo,
- * milestone 15). Without CampTix, every attendee gets every badge design
- * until milestone 16.
+ * milestone 15). Without CampTix, the attendees come from a CSV file in the
+ * Media Library (includes/csv.php), filtered by ticket type when a column
+ * holds it (milestone 16).
  *
  * @package CampTix_Badge_Designer
  */
@@ -32,18 +33,6 @@ const CTBD_PENDING_BACKGROUND_META = '_ctbd_pending_background';
  * so it never matches a real flag.
  */
 const CTBD_NO_FLAGS = ':none';
-
-/**
- * Data source of a new badge design: every attendee.
- *
- * @return array {excludedTickets: string[], excludedFlags: string[]}.
- */
-function ctbd_default_source() {
-	return array(
-		'excludedTickets' => array(),
-		'excludedFlags'   => array(),
-	);
-}
 
 /**
  * Cleans a list of keys sent by the browser.
@@ -72,14 +61,39 @@ function ctbd_sanitize_keys( $input ) {
  * Checks and cleans a data source sent by the browser.
  *
  * @param mixed $input Data source.
- * @return array Data source.
+ * @return array Data source: excludedTickets and excludedFlags (what is
+ *               unchecked), and without CampTix the CSV file (attachment
+ *               ID) and its columns (column name => role).
  */
 function ctbd_sanitize_source( $input ) {
 	$input = is_array( $input ) ? $input : array();
 	return array(
 		'excludedTickets' => ctbd_sanitize_keys( $input['excludedTickets'] ?? array() ),
 		'excludedFlags'   => ctbd_sanitize_keys( $input['excludedFlags'] ?? array() ),
+		'csv'             => absint( $input['csv'] ?? 0 ),
+		'columns'         => ctbd_sanitize_csv_columns( $input['columns'] ?? array() ),
 	);
+}
+
+/**
+ * Checks that a data source can be saved: without CampTix, it needs a CSV
+ * file from the Media Library.
+ *
+ * @param array $source Data source.
+ * @return true|WP_Error True, or why not.
+ */
+function ctbd_validate_source( $source ) {
+	if ( ctbd_camptix_is_active() ) {
+		return true;
+	}
+	if ( ! $source['csv'] ) {
+		return new WP_Error( 'ctbd_no_csv', __( 'Choose the CSV file with the attendees.', 'camptix-badge-designer' ), array( 'status' => 400 ) );
+	}
+	$path = ctbd_csv_file( $source['csv'] );
+	if ( is_wp_error( $path ) ) {
+		$path->add_data( array( 'status' => 400 ) );
+	}
+	return is_wp_error( $path ) ? $path : true;
 }
 
 /**
@@ -140,32 +154,60 @@ function ctbd_filter_attendees( $result, $source ) {
 }
 
 /**
- * What the data source form needs: whether it can filter (only with
- * CampTix, until milestone 16), the ticket types and flags, and the ticket
+ * What the data source form needs: where the attendees come from (CampTix,
+ * or a CSV file with its columns), whether they can be filtered by ticket
+ * type (always with CampTix; with a CSV file, when a column is the ticket
+ * type), the ticket types and flags, the event's questions, and the ticket
  * and flags of each attendee, to count the badges as the organizer checks
- * and unchecks. Nothing personal.
+ * and unchecks.
  *
- * @return array|WP_Error {filterable, tickets, flags, matches}.
+ * @param array $source Data source.
+ * @return array|WP_Error {mode, csv, error, filterable, tickets, flags, questions, matches}.
  */
-function ctbd_source_options() {
-	$result = ctbd_get_attendees();
-	if ( is_wp_error( $result ) ) {
-		return $result;
-	}
-
-	$matches = array();
-	foreach ( $result['attendees'] as $attendee ) {
-		$matches[] = array( (string) $attendee['ticket'], array_map( 'strval', $attendee['flags'] ) );
-	}
-
-	return array(
-		'filterable' => ctbd_camptix_is_active(),
-		'tickets'    => $result['tickets'],
-		'flags'      => $result['flags'],
-		'matches'    => $matches,
+function ctbd_source_options( $source ) {
+	$camptix = ctbd_camptix_is_active();
+	$options = array(
+		'mode'       => $camptix ? 'camptix' : 'csv',
+		'csv'        => null,
+		'error'      => '',
+		'filterable' => false,
+		'tickets'    => array(),
+		'flags'      => array(),
+		'questions'  => array(),
+		'matches'    => array(),
 	);
-}
 
+	if ( ! $camptix ) {
+		if ( ! $source['csv'] ) {
+			return $options;
+		}
+		$preview = ctbd_csv_preview( $source );
+		if ( is_wp_error( $preview ) ) {
+			$options['error'] = $preview->get_error_message();
+			return $options;
+		}
+		$options['csv'] = $preview;
+	}
+
+	$result = ctbd_get_source_attendees( $source );
+	if ( is_wp_error( $result ) ) {
+		if ( $camptix ) {
+			return $result;
+		}
+		// For example, no column holds the names yet.
+		$options['error'] = $result->get_error_message();
+		return $options;
+	}
+
+	foreach ( $result['attendees'] as $attendee ) {
+		$options['matches'][] = array( (string) $attendee['ticket'], array_map( 'strval', $attendee['flags'] ) );
+	}
+	$options['filterable'] = $camptix || in_array( 'ticket', $result['columns'] ?? array(), true );
+	$options['tickets']    = $result['tickets'];
+	$options['flags']      = $result['flags'];
+	$options['questions']  = $result['questions'];
+	return $options;
+}
 /**
  * Joins names into a short list: "A", "A or B", "A, B or C".
  *
@@ -187,7 +229,7 @@ function ctbd_or_list( $names ) {
 
 /**
  * A short description of a data source, for the list of badge designs:
- * "All ticket types", "General Admission, Speaker", "All ticket types,
+ * the CSV file without CampTix, then "All ticket types", "General Admission, Speaker", "All ticket types,
  * without flags" or "All ticket types, flagged Organizer or Volunteer".
  *
  * @param array $source  Data source.
@@ -195,6 +237,17 @@ function ctbd_or_list( $names ) {
  * @return string Description.
  */
 function ctbd_source_summary( $source, $options ) {
+	if ( 'csv' === $options['mode'] ) {
+		if ( ! $options['csv'] ) {
+			return __( 'No attendee list', 'camptix-badge-designer' );
+		}
+		$file = $options['csv']['file']['filename'];
+		if ( ! $options['filterable'] ) {
+			return $file;
+		}
+		/* translators: 1: CSV file name, 2: ticket types. */
+		return sprintf( __( '%1$s: %2$s', 'camptix-badge-designer' ), $file, ctbd_source_summary( $source, array_merge( $options, array( 'mode' => 'camptix' ) ) ) );
+	}
 	if ( ! $options['filterable'] ) {
 		return __( 'All attendees', 'camptix-badge-designer' );
 	}
@@ -255,7 +308,8 @@ function ctbd_register_source_routes() {
 		'ctbd/v1',
 		'/source-options',
 		array(
-			'methods'             => WP_REST_Server::READABLE,
+			// POST with {source}: the options of a data source being edited.
+			'methods'             => WP_REST_Server::READABLE . ', ' . WP_REST_Server::CREATABLE,
 			'callback'            => 'ctbd_rest_source_options',
 			'permission_callback' => 'ctbd_can_edit_badges',
 		)
@@ -297,10 +351,12 @@ add_action( 'rest_api_init', 'ctbd_register_source_routes' );
 /**
  * REST callback: what the data source form needs.
  *
+ * @param WP_REST_Request $request Request, with a JSON body {source} when posted.
  * @return WP_REST_Response|WP_Error Options.
  */
-function ctbd_rest_source_options() {
-	$options = ctbd_source_options();
+function ctbd_rest_source_options( $request ) {
+	$params  = $request->get_json_params();
+	$options = ctbd_source_options( ctbd_sanitize_source( $params['source'] ?? array() ) );
 	if ( is_wp_error( $options ) ) {
 		$options->add_data( array( 'status' => 404 ) );
 		return $options;
@@ -335,11 +391,17 @@ function ctbd_rest_create_badge( $request ) {
 		return new WP_Error( 'ctbd_invalid_background', __( 'The background must be a PDF, PNG or JPG file from the Media Library.', 'camptix-badge-designer' ), array( 'status' => 400 ) );
 	}
 
+	$source = ctbd_sanitize_source( $params['source'] ?? array() );
+	$valid  = ctbd_validate_source( $source );
+	if ( is_wp_error( $valid ) ) {
+		return $valid;
+	}
+
 	$post_id = ctbd_create_badge( ctbd_sanitize_badge_name( $params['name'] ?? '' ) );
 	if ( is_wp_error( $post_id ) ) {
 		return $post_id;
 	}
-	update_post_meta( $post_id, CTBD_SOURCE_META, ctbd_sanitize_source( $params['source'] ?? array() ) );
+	update_post_meta( $post_id, CTBD_SOURCE_META, $source );
 	if ( $background ) {
 		update_post_meta( $post_id, CTBD_PENDING_BACKGROUND_META, $background );
 	}
@@ -377,6 +439,11 @@ function ctbd_rest_get_source( $request ) {
 function ctbd_rest_save_source( $request ) {
 	$post_id = (int) $request['id'];
 	$params  = $request->get_json_params();
+	$source  = ctbd_sanitize_source( $params['source'] ?? array() );
+	$valid   = ctbd_validate_source( $source );
+	if ( is_wp_error( $valid ) ) {
+		return $valid;
+	}
 
 	$updated = wp_update_post(
 		array(
@@ -388,7 +455,7 @@ function ctbd_rest_save_source( $request ) {
 	if ( is_wp_error( $updated ) ) {
 		return $updated;
 	}
-	update_post_meta( $post_id, CTBD_SOURCE_META, ctbd_sanitize_source( $params['source'] ?? array() ) );
+	update_post_meta( $post_id, CTBD_SOURCE_META, $source );
 
 	return ctbd_rest_get_source( $request );
 }

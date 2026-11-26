@@ -18,6 +18,7 @@ function apply_filters( $hook, $value ) {
 	return $value;
 }
 function add_action() {}
+function add_filter() {}
 function __( $text ) {
 	return $text;
 }
@@ -44,6 +45,7 @@ function is_wp_error( $thing ) {
 
 require CTBD_PLUGIN_DIR . 'includes/camptix.php';
 require CTBD_PLUGIN_DIR . 'includes/attendees.php';
+require CTBD_PLUGIN_DIR . 'includes/csv.php';
 
 $failures = 0;
 function check( $label, $actual, $expected ) {
@@ -187,6 +189,37 @@ check( 'wcorg: profile URL from the nicename', $wcorg[0]['profileUrl'], 'https:/
 check( 'wcorg: no account hash when it is the ticket email', isset( $wcorg[1]['accountGravatarHash'] ), false );
 check( 'wcorg: unknown account falls back to the login', array( isset( $wcorg[2]['accountGravatarHash'] ), $wcorg[2]['profileUrl'] ), array( false, 'https://profiles.wordpress.org/jon/' ) );
 check( 'wcorg: no email in the output', false !== strpos( json_encode( $wcorg ), 'example' ), false );
+
+// CSV files without CampTix (milestone 16).
+$csv_header = array( 'Purchase date', 'Ticket Type', 'First Name', 'Last Name', 'E-mail Address', 'Username', 'Job title', 'Coupon' );
+$columns    = ctbd_csv_columns( $csv_header, array() );
+check( 'csv: suggested roles', array_values( $columns ), array( 'date', 'ticket', 'first', 'last', 'email', 'username', 'question', 'skip' ) );
+check( 'csv: saved roles win', ctbd_csv_columns( array( 'Job title', 'Wifi' ), array( 'Job title' => 'skip' ) ), array( 'Job title' => 'skip', 'Wifi' => 'question' ) );
+$csv_file = array(
+	'header'    => $csv_header,
+	'rows'      => array(
+		array( '2026-08-02 10:00:00', 'Microsponsor', 'Eva', 'Vidal', 'eva@example.com', 'eva', 'Teacher', 'X' ),
+		array( 'not a date', 'General', 'Jon', 'Sanz', 'jon@example.com', '', 'Student', '' ),
+		array( '2026-08-01 09:00:00', 'General', 'Ana', 'Ruiz', 'ana@example.com', 'ana', 'Developer', '' ),
+	),
+	'malformed' => 0,
+);
+$parsed     = ctbd_parse_attendees( ctbd_apply_csv_columns( $csv_file, $columns ) );
+check( 'csv: ordered by purchase date, unreadable dates last', array_column( $parsed['attendees'], 'firstName' ), array( 'Ana', 'Eva', 'Jon' ) );
+check( 'csv: ticket types by name', array_column( $parsed['attendees'], 'ticket' ), array( 'General', 'Microsponsor', 'General' ) );
+check( 'csv: variable from a column', $parsed['attendees'][0]['answers'], array( 'job-title' => 'Developer' ) );
+check( 'csv: skipped column is not a variable', array_column( $parsed['questions'], 'label' ), array( 'Job title' ) );
+$no_name = $columns;
+$no_name['First Name'] = 'skip';
+$no_name['Last Name']  = 'skip';
+check( 'csv: no name column is an error', is_wp_error( ctbd_apply_csv_columns( $csv_file, $no_name ) ), true );
+$last_only = $columns;
+$last_only['First Name'] = 'skip';
+$parsed    = ctbd_parse_attendees( ctbd_apply_csv_columns( $csv_file, $last_only ) );
+check( 'csv: only the last name', array( $parsed['attendees'][0]['firstName'], $parsed['attendees'][0]['lastName'] ), array( '', 'Ruiz' ) );
+$sample = ctbd_read_csv( CTBD_PLUGIN_DIR . 'sample-data/attendees-sample.csv' );
+$sample = ctbd_parse_attendees( ctbd_apply_csv_columns( $sample, ctbd_csv_columns( $sample['header'], array() ) ) );
+check( 'sample csv: Matt with username and questions', array( $sample['attendees'][0]['firstName'], $sample['attendees'][0]['username'], $sample['attendees'][0]['answers'] ), array( 'Matt', 'matt', array( 'job-title' => 'Co-founder of WordPress', 'city' => 'Houston' ) ) );
 
 echo $failures ? "\n$failures failed\n" : "\nAll passed\n";
 exit( $failures ? 1 : 0 );

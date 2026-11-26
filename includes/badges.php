@@ -258,13 +258,13 @@ function ctbd_badge_column( $column, $post_id ) {
 	}
 
 	if ( 'ctbd_attendees' === $column || 'ctbd_count' === $column ) {
-		// The attendees are read once for the whole list (ctbd_get_attendees()).
-		$options = ctbd_source_options();
+		// CampTix is read once for the whole list; each CSV file once too.
+		$source  = ctbd_get_source( $post_id );
+		$options = ctbd_source_options( $source );
 		if ( is_wp_error( $options ) ) {
 			echo '—';
 			return;
 		}
-		$source = ctbd_get_source( $post_id );
 		if ( 'ctbd_attendees' === $column ) {
 			echo esc_html( ctbd_source_summary( $source, $options ) );
 			return;

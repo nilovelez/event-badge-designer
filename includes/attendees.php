@@ -3,7 +3,7 @@
  * Attendee data.
  *
  * The attendees come from CampTix when it is active (includes/camptix.php),
- * and otherwise, on test sites, from a CampTix CSV export in test-data/.
+ * and otherwise from a CSV file in the Media Library (includes/csv.php).
  * Only the fields a badge may show leave this file: email addresses are
  * turned into Gravatar hashes here and never reach the browser.
  *
@@ -67,28 +67,6 @@ function ctbd_excluded_questions() {
 }
 
 /**
- * Path of the test CSV: the newest .csv file in test-data/.
- *
- * @return string Path, or an empty string if there is none.
- */
-function ctbd_get_test_csv_path() {
-	$path  = '';
-	$files = glob( CTBD_PLUGIN_DIR . 'test-data/*.csv' );
-
-	if ( ! empty( $files ) ) {
-		usort(
-			$files,
-			function ( $a, $b ) {
-				return filemtime( $b ) - filemtime( $a );
-			}
-		);
-		$path = $files[0];
-	}
-
-	return apply_filters( 'ctbd_test_csv_path', $path );
-}
-
-/**
  * Reads a CSV file into a header and rows of the same length.
  *
  * @param string $path File path.
@@ -96,7 +74,7 @@ function ctbd_get_test_csv_path() {
  */
 function ctbd_read_csv( $path ) {
 	if ( '' === $path || ! is_readable( $path ) ) {
-		return new WP_Error( 'ctbd_no_csv', __( 'No CSV file found in test-data/.', 'camptix-badge-designer' ) );
+		return new WP_Error( 'ctbd_no_csv', __( 'The CSV file could not be read.', 'camptix-badge-designer' ) );
 	}
 
 	$file = new SplFileObject( $path, 'r' );
@@ -495,49 +473,35 @@ function ctbd_parse_attendees( $csv ) {
 }
 
 /**
- * The attendee list for badges, from the current source: CampTix when it
- * is active on the site, otherwise the CSV export in test-data/.
+ * The CampTix attendee list, read once per request: the list of badge
+ * designs needs it for every row.
  *
- * @return array|WP_Error {source, attendees, questions, stats}.
+ * @return array|WP_Error {source, attendees, questions, flags, tickets, stats}.
  */
 function ctbd_get_attendees() {
-	// Read once per request: the list of badge designs needs it for every row.
 	static $cache = null;
 	if ( null === $cache ) {
-		$cache = ctbd_read_attendees();
+		$cache = ctbd_parse_attendees( ctbd_read_camptix() );
+		if ( ! is_wp_error( $cache ) ) {
+			$cache['source'] = 'CampTix';
+		}
 	}
 	return $cache;
 }
 
 /**
- * Reads the attendee list from the current source (see ctbd_get_attendees()).
+ * The attendee list a badge design's data source reads, before its filters:
+ * CampTix when it is active on the site, otherwise its CSV file.
  *
+ * @param array $source Data source.
  * @return array|WP_Error {source, attendees, questions, flags, tickets, stats}.
  */
-function ctbd_read_attendees() {
+function ctbd_get_source_attendees( $source ) {
 	if ( ctbd_camptix_is_active() ) {
-		$result = ctbd_parse_attendees( ctbd_read_camptix() );
-		if ( ! is_wp_error( $result ) ) {
-			$result['source'] = 'CampTix';
-		}
-		return $result;
+		return ctbd_get_attendees();
 	}
-
-	$path = ctbd_get_test_csv_path();
-	$csv  = ctbd_read_csv( $path );
-	if ( is_wp_error( $csv ) ) {
-		return $csv;
-	}
-
-	$result = ctbd_parse_attendees( $csv );
-	if ( is_wp_error( $result ) ) {
-		return $result;
-	}
-
-	$result['source'] = 'test-data/' . basename( $path );
-	return $result;
+	return ctbd_read_csv_source( $source );
 }
-
 /**
  * Registers GET /wp-json/ctbd/v1/badges/<id>/attendees: the attendees of
  * one badge design, those its data source lets through.
@@ -568,13 +532,16 @@ add_action( 'rest_api_init', 'ctbd_register_attendees_route' );
  * @return WP_REST_Response|WP_Error The attendees.
  */
 function ctbd_rest_get_attendees( $request ) {
-	$result = ctbd_get_attendees();
+	$source = ctbd_get_source( (int) $request['id'] );
+	$result = ctbd_get_source_attendees( $source );
 	if ( is_wp_error( $result ) ) {
 		$result->add_data( array( 'status' => 404 ) );
 		return $result;
 	}
 
-	$result = ctbd_filter_attendees( $result, ctbd_get_source( (int) $request['id'] ) );
+	$result = ctbd_filter_attendees( $result, $source );
+	// The column assignments are for the Data source page, not the editor.
+	unset( $result['columns'] );
 
 	$response = rest_ensure_response( $result );
 	$response->header( 'Cache-Control', 'no-store' );

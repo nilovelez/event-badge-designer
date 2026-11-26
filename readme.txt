@@ -36,7 +36,7 @@ Features:
 
 == Privacy ==
 
-* Attendee email addresses never leave the server: the editor receives a SHA-256 hash of each address, as Gravatar requires. On WordCamp.org, it also receives the hash of the attendee's WordPress.org account address, used when the ticket address has no Gravatar.
+* Attendee email addresses never leave the server: the editor receives a SHA-256 hash of each address, as Gravatar requires. The only exception is the Columns step of a CSV file, which shows the first row of the file you uploaded as it is. On WordCamp.org, it also receives the hash of the attendee's WordPress.org account address, used when the ticket address has no Gravatar.
 * To show and print Gravatars, your browser requests the images from gravatar.com with those hashes. See the Gravatar privacy policy: https://automattic.com/privacy/
 * The plugin stores only the badge designs, as posts of its own `ctbd_badge` type. Like any other content of the site, they stay when the plugin is uninstalled.
 
@@ -44,7 +44,7 @@ Features:
 
 = Where does the attendee list come from? =
 
-From CampTix, live, when it is active on the site: only paid tickets get a badge, in purchase order, and activity tickets (such as Contributor Day) get none of their own. The editor is then under Tickets > Badge Designer. On a development site without CampTix, from a CampTix CSV export placed in the plugin's `test-data` folder.
+From CampTix, live, when it is active on the site: only paid tickets get a badge, in purchase order, and activity tickets (such as Contributor Day) get none of their own. The editor is then under Tickets > Badge Designer. Without CampTix, from a CSV file you upload to the Media Library: the attendee export of a WordCamp site, or your own file (a sample is included). Every CSV file uploaded to the Media Library gets a random string added to its name, so its address cannot be guessed.
 
 = Why do some badges have no QR code? =
 

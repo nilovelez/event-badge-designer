@@ -124,6 +124,46 @@
 	gap: 12px;
 }
 
+.ctbd-wizard__more {
+	margin-top: 20px;
+}
+
+// The Columns step: a table that scrolls sideways on small screens.
+.ctbd-wizard__table {
+	overflow-x: auto;
+
+	table {
+		width: 100%;
+		min-width: 600px;
+		border-collapse: collapse;
+	}
+
+	th,
+	td {
+		padding: 8px;
+		border-bottom: 1px solid #f0f0f1;
+		text-align: left;
+		vertical-align: middle;
+	}
+
+	thead th {
+		border-bottom-color: #c3c4c7;
+	}
+
+	tbody th {
+		font-weight: 600;
+	}
+
+	code {
+		font-size: 12px;
+	}
+}
+
+.ctbd-wizard__group h2 {
+	margin: 0;
+	font-size: 14px;
+}
+
 .ctbd-wizard__footer {
 	display: flex;
 	flex-wrap: wrap;

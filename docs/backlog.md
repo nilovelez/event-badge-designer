@@ -35,4 +35,4 @@ From a request by Benni in #2286: his WordCamp prints each attendee's Wi-Fi user
 2. Assign each column: the standard CampTix export columns are recognized, the rest are assigned by hand or left out. Assigned columns become text box variables.
 3. Upload a new version to replace it, keeping the assignments when the columns match.
 
-With CampTix active, as on a WordCamp site, the upload option never shows and the attendee list is never touched: the attendees come from CampTix as now. Today's CSV mode (`test-data/`, development only) becomes this. It is the next piece of work, and must be ready before the plugin is published in the directory. Not started: it needs Nilo's OK as a milestone.
+With CampTix active, as on a WordCamp site, the upload option never shows and the attendee list is never touched: the attendees come from CampTix as now. Done in milestone 16.
