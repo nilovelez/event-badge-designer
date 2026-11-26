@@ -386,7 +386,10 @@ function ctbd_sanitize_badge_name( $name ) {
 function ctbd_rest_create_badge( $request ) {
 	$params = $request->get_json_params();
 
-	$background = absint( $params['background'] ?? 0 );
+	// The default badge design (milestone 17), or a background of the
+	// organizer's own, or none yet.
+	$default    = 'default' === ( $params['background'] ?? '' );
+	$background = $default ? 0 : absint( $params['background'] ?? 0 );
 	if ( $background && ! isset( ctbd_background_types()[ (string) get_post_mime_type( $background ) ] ) ) {
 		return new WP_Error( 'ctbd_invalid_background', __( 'The background must be a PDF, PNG or JPG file from the Media Library.', 'camptix-badge-designer' ), array( 'status' => 400 ) );
 	}
@@ -397,7 +400,16 @@ function ctbd_rest_create_badge( $request ) {
 		return $valid;
 	}
 
-	$post_id = ctbd_create_badge( ctbd_sanitize_badge_name( $params['name'] ?? '' ) );
+	$design = null;
+	if ( $default ) {
+		$default_background = ctbd_default_background_id();
+		if ( is_wp_error( $default_background ) ) {
+			return $default_background;
+		}
+		$design = ctbd_default_badge_design( $default_background );
+	}
+
+	$post_id = ctbd_create_badge( ctbd_sanitize_badge_name( $params['name'] ?? '' ), $design );
 	if ( is_wp_error( $post_id ) ) {
 		return $post_id;
 	}

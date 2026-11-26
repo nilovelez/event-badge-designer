@@ -15,3 +15,7 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 
 // Before milestone 14 the design was an option.
 delete_option( 'ctbd_design' );
+
+// Which attachment is the default background. The attachment itself stays,
+// like the rest of the Media Library: badge designs may use it.
+delete_option( 'ctbd_default_background' );

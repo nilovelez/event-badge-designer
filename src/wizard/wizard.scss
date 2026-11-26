@@ -124,6 +124,66 @@
 	gap: 12px;
 }
 
+// The background step: the default badge design or your own background.
+.ctbd-wizard__options {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+	gap: 16px;
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+.ctbd-wizard__option {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	padding: 16px;
+	background: #fff;
+	border: 1px solid #c3c4c7;
+	border-radius: 4px;
+
+	&.is-selected {
+		border-color: var(--wp-admin-theme-color, #2271b1);
+		box-shadow: 0 0 0 1px var(--wp-admin-theme-color, #2271b1);
+	}
+
+	label {
+		font-size: 14px;
+		font-weight: 600;
+	}
+
+	.ctbd-wizard__help {
+		margin: 4px 0 8px;
+	}
+}
+
+.ctbd-wizard__option-picture {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	height: 200px;
+	background: #f6f7f7;
+	border-radius: 3px;
+}
+
+.ctbd-wizard__preview {
+	width: auto;
+	height: 170px;
+	border: 1px solid #c3c4c7;
+	border-radius: 3px;
+}
+
+.ctbd-wizard__option-text {
+	display: flex;
+	align-items: flex-start;
+	gap: 10px;
+
+	input[type="radio"] {
+		margin-top: 3px;
+	}
+}
+
 .ctbd-wizard__more {
 	margin-top: 20px;
 }

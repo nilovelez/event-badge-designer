@@ -23,7 +23,7 @@ Features:
 
 * Visual editor in the WordPress admin, saved automatically, with undo.
 * Any print size; 100 × 150 mm with 3 mm bleed by default.
-* Single badges, or badges to fold in half: you design one side, and each page gets it twice, the top one upside down.
+* A default badge design included, ready to print: just pick your attendees. you design one side, and each page gets it twice, the top one upside down.
 * A vector PDF background stays vector in the final PDF.
 * Text in Inter, included, or any font installed with the WordPress Font Library (it can stay inactive on the site), in the colors of your site's palette or any custom color.
 * Text that does not fit shrinks a little; if it still does not fit, it is cut with an ellipsis and listed, so it can be checked before printing.

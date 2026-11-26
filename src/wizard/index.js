@@ -489,7 +489,43 @@ function AttendeesFields( {
 	);
 }
 
+/**
+ * A small picture of the default badge design, as in default-design/background.pdf.
+ */
+function DefaultBadgePreview() {
+	return (
+		<svg
+			className="ctbd-wizard__preview"
+			viewBox="0 0 106 156"
+			width="106"
+			height="156"
+			aria-hidden="true"
+		>
+			<rect width="106" height="156" fill="#fff" />
+			<rect width="106" height="35" fill="#1c3657" />
+			<rect y="35" width="106" height="1.5" fill="#f5a361" />
+			<rect y="142.5" width="106" height="1.5" fill="#f5a361" />
+			<rect y="144" width="106" height="12" fill="#1c3657" />
+			<circle cx="53" cy="42.5" r="20" fill="#dcdcde" />
+			<rect x="26" y="72" width="54" height="7" rx="1" fill="#1e1e1e" />
+			<rect x="36" y="84" width="34" height="4" rx="1" fill="#8c8f94" />
+			<rect x="40" y="112" width="26" height="26" fill="#dcdcde" />
+		</svg>
+	);
+}
+
+/**
+ * The background step: the default badge design included in the plugin
+ * (milestone 17), or a background of the organizer's own, which can also be
+ * chosen later in the editor.
+ *
+ * @param {Object}                       props
+ * @param {string|Object|null}           props.background    'default', an attachment, or null.
+ * @param {(value: any) => void}         props.setBackground Changes it.
+ * @param {(error: string|null) => void} props.setError      Shows an error.
+ */
 function BackgroundStep( { background, setBackground, setError } ) {
+	const isDefault = background === 'default';
 	function choose() {
 		pickFile( 'background', ( attachment ) => {
 			if ( ! BACKGROUND_TYPES.includes( attachment.mime ) ) {
@@ -507,34 +543,107 @@ function BackgroundStep( { background, setBackground, setError } ) {
 	}
 
 	return (
-		<section className="ctbd-wizard__card">
-			<h2>{ __( 'Background', 'camptix-badge-designer' ) }</h2>
-			<p className="ctbd-wizard__help">
-				{ __(
-					'A PDF, PNG or JPG file with the badge artwork, including the bleed. The editor then asks for the print size. You can also choose it later in the editor.',
-					'camptix-badge-designer'
-				) }
-			</p>
-			{ background ? (
-				<div className="ctbd-wizard__file">
-					<strong>{ background.filename }</strong>
-					<Button variant="secondary" onClick={ choose }>
-						{ __( 'Replace', 'camptix-badge-designer' ) }
-					</Button>
-					<Button
-						variant="tertiary"
-						isDestructive
-						onClick={ () => setBackground( null ) }
-					>
-						{ __( 'Remove', 'camptix-badge-designer' ) }
-					</Button>
+		<fieldset className="ctbd-wizard__options">
+			<legend className="screen-reader-text">
+				{ __( 'Background', 'camptix-badge-designer' ) }
+			</legend>
+			<div
+				className={
+					'ctbd-wizard__option' + ( isDefault ? ' is-selected' : '' )
+				}
+			>
+				<div className="ctbd-wizard__option-picture">
+					<DefaultBadgePreview />
 				</div>
-			) : (
-				<Button variant="secondary" onClick={ choose }>
-					{ __( 'Select or upload', 'camptix-badge-designer' ) }
-				</Button>
-			) }
-		</section>
+				<div className="ctbd-wizard__option-text">
+					<input
+						type="radio"
+						id="ctbd-background-default"
+						name="ctbd-background"
+						checked={ isDefault }
+						onChange={ () => setBackground( 'default' ) }
+					/>
+					<div>
+						<label htmlFor="ctbd-background-default">
+							{ __( 'Default badge', 'camptix-badge-designer' ) }
+						</label>
+						<p className="ctbd-wizard__help">
+							{ __(
+								'Included with the plugin, with the Gravatar, the name and the QR code already placed. 100 × 150 mm.',
+								'camptix-badge-designer'
+							) }
+						</p>
+					</div>
+				</div>
+			</div>
+			<div
+				className={
+					'ctbd-wizard__option' +
+					( ! isDefault ? ' is-selected' : '' )
+				}
+			>
+				<div className="ctbd-wizard__option-picture">
+					<svg
+						width="56"
+						height="56"
+						viewBox="0 0 56 56"
+						fill="none"
+						stroke="#8c8f94"
+						strokeWidth="2"
+						aria-hidden="true"
+					>
+						<rect x="6" y="10" width="44" height="36" rx="3" />
+						<circle cx="20" cy="22" r="4" />
+						<path d="M6 40l14-12 10 9 8-6 12 10" />
+					</svg>
+				</div>
+				<div className="ctbd-wizard__option-text">
+					<input
+						type="radio"
+						id="ctbd-background-own"
+						name="ctbd-background"
+						checked={ ! isDefault }
+						onChange={ () => setBackground( null ) }
+					/>
+					<div>
+						<label htmlFor="ctbd-background-own">
+							{ __(
+								'Your own background',
+								'camptix-badge-designer'
+							) }
+						</label>
+						<p className="ctbd-wizard__help">
+							{ __(
+								'A PDF, PNG or JPG file with the badge artwork, including the bleed. The editor then asks for the print size. You can also choose it later in the editor.',
+								'camptix-badge-designer'
+							) }
+						</p>
+						{ ! isDefault && background && (
+							<p className="ctbd-wizard__file">
+								<strong>{ background.filename }</strong>
+								<Button
+									variant="tertiary"
+									isDestructive
+									onClick={ () => setBackground( null ) }
+								>
+									{ __( 'Remove', 'camptix-badge-designer' ) }
+								</Button>
+							</p>
+						) }
+						{ ! isDefault && (
+							<Button variant="secondary" onClick={ choose }>
+								{ background
+									? __( 'Replace', 'camptix-badge-designer' )
+									: __(
+											'Select or upload',
+											'camptix-badge-designer'
+										) }
+							</Button>
+						) }
+					</div>
+				</div>
+			</div>
+		</fieldset>
 	);
 }
 
@@ -569,7 +678,8 @@ function App() {
 	const [ columns, setColumns ] = useState( {} );
 	const [ excludedTickets, setExcludedTickets ] = useState( new Set() );
 	const [ excludedFlags, setExcludedFlags ] = useState( new Set() );
-	const [ background, setBackground ] = useState( null );
+	// The default badge design unless the organizer picks their own.
+	const [ background, setBackground ] = useState( 'default' );
 	const [ saving, setSaving ] = useState( false );
 	const [ error, setError ] = useState( null );
 	const latest = useRef( 0 );
@@ -688,7 +798,10 @@ function App() {
 				data: {
 					name,
 					source,
-					background: background ? background.id : 0,
+					background:
+						background === 'default'
+							? 'default'
+							: ( background && background.id ) || 0,
 				},
 			} );
 			window.location.href = created.editorUrl;
