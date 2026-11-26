@@ -28,7 +28,7 @@ Long-term goal: run on every WordCamp site, as part of WordCamp.org's badge plug
 - The design can be exported to a JSON file and imported from it, for example to reuse last year's design on next year's WordCamp site. The JSON does not include the background: after importing it, the organizer uploads the background again, and every field keeps its position, fonts, colors and styles.
   - The file (`badge-design.json`) holds the print size, the options and the elements. Not exported: the background and the fixed Gravatar image, which are files of the site's Media Library; after importing, the Gravatar falls back to none until an image is chosen again.
   - Importing asks for confirmation, keeps the current background, and is one undo step. Fonts the site does not have are listed (the text uses Inter until they are installed). Files that are not a badge design, or come from a newer plugin version, are refused.
-- Uninstalling the plugin deletes the badge designs (the `ctbd_badge` posts and their designs). The background and the images stay in the Media Library.
+- Uninstalling the plugin leaves the badge designs: they are posts, content of the site (decided by Nilo, milestone 14). The background and the images stay in the Media Library.
 
 ## Attendee data
 
