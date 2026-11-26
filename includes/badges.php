@@ -356,6 +356,19 @@ function ctbd_badge_row_actions( $actions, $post ) {
 add_filter( 'post_row_actions', 'ctbd_badge_row_actions', 10, 2 );
 
 /**
+ * A badge design restored from the Trash is published again. WordPress
+ * restores posts as drafts, and badge designs have no drafts.
+ *
+ * @param string $new_status Status WordPress restores it with.
+ * @param int    $post_id    Post ID.
+ * @return string Status.
+ */
+function ctbd_badge_untrash_status( $new_status, $post_id ) {
+	return ctbd_is_badge( $post_id ) ? 'publish' : $new_status;
+}
+add_filter( 'wp_untrash_post_status', 'ctbd_badge_untrash_status', 10, 2 );
+
+/**
  * No bulk Edit: a badge design has nothing to edit in bulk.
  *
  * @param array $actions Bulk actions.
