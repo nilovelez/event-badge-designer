@@ -541,14 +541,14 @@ function BackgroundStep( { background, setBackground, setError } ) {
 function stepLabels() {
 	if ( isCsv ) {
 		return [
-			__( 'Name and attendee list', 'camptix-badge-designer' ),
+			__( 'Title and attendee list', 'camptix-badge-designer' ),
 			__( 'Columns', 'camptix-badge-designer' ),
 			__( 'Background', 'camptix-badge-designer' ),
 			__( 'Design', 'camptix-badge-designer' ),
 		];
 	}
 	return [
-		__( 'Name and attendees', 'camptix-badge-designer' ),
+		__( 'Title and attendees', 'camptix-badge-designer' ),
 		__( 'Background', 'camptix-badge-designer' ),
 		__( 'Design', 'camptix-badge-designer' ),
 	];

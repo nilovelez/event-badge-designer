@@ -30,7 +30,8 @@ function ctbd_register_badge_post_type() {
 		'menu_name'          => __( 'Badge Designer', 'camptix-badge-designer' ),
 		'all_items'          => ctbd_camptix_is_active() ? __( 'Badge Designer', 'camptix-badge-designer' ) : __( 'All badge designs', 'camptix-badge-designer' ),
 		'add_new'            => __( 'Add new design', 'camptix-badge-designer' ),
-		'add_new_item'       => __( 'Add new badge design', 'camptix-badge-designer' ),
+		// WordPress uses it for the menu item and the button next to the title.
+		'add_new_item'       => __( 'Add new design', 'camptix-badge-designer' ),
 		'edit_item'          => __( 'Edit badge design', 'camptix-badge-designer' ),
 		'search_items'       => __( 'Search badge designs', 'camptix-badge-designer' ),
 		'not_found'          => __( 'No badge designs found.', 'camptix-badge-designer' ),
