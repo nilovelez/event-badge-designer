@@ -22,7 +22,6 @@ import { __, _n, sprintf } from '@wordpress/i18n';
 import {
 	Button,
 	CheckboxControl,
-	ExternalLink,
 	Notice,
 	SelectControl,
 	Spinner,
@@ -201,12 +200,12 @@ function CsvFileField( { file, onPick } ) {
 					'A CSV file with one attendee per row. It can be the attendee export of a WordCamp site (Tickets › Tools › Export, as CSV), with any columns you add, or a file of your own.',
 					'camptix-badge-designer'
 				) }{ ' ' }
-				<ExternalLink href={ settings.sampleUrl }>
+				<a href={ settings.sampleUrl } download>
 					{ __(
 						'Download the sample CSV file',
 						'camptix-badge-designer'
 					) }
-				</ExternalLink>{ ' ' }
+				</a>{ ' ' }
 				{ __(
 					'to use as a model for your own data.',
 					'camptix-badge-designer'
@@ -562,7 +561,10 @@ function App() {
 	const [ loading, setLoading ] = useState( false );
 	const [ loadError, setLoadError ] = useState( null );
 	const [ step, setStep ] = useState( 1 );
-	const [ name, setName ] = useState( '' );
+	// The title of a new badge design, filled in so it can be kept as it is.
+	const [ name, setName ] = useState(
+		isNew ? __( 'My badge design', 'camptix-badge-designer' ) : ''
+	);
 	const [ csv, setCsv ] = useState( null );
 	const [ columns, setColumns ] = useState( {} );
 	const [ excludedTickets, setExcludedTickets ] = useState( new Set() );
@@ -749,9 +751,9 @@ function App() {
 				__next40pxDefaultSize
 				__nextHasNoMarginBottom
 				className="ctbd-wizard__name"
-				label={ __( 'Name', 'camptix-badge-designer' ) }
+				label={ __( 'Title', 'camptix-badge-designer' ) }
 				help={ __(
-					'Only you see it, in the list of badges. For example: Attendees, or Volunteers.',
+					'Only you see it, in the list of badge designs. For example: Attendees, or Volunteers.',
 					'camptix-badge-designer'
 				) }
 				value={ name }

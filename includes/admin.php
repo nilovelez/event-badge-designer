@@ -51,8 +51,8 @@ function ctbd_register_admin_page() {
 	);
 	$GLOBALS['ctbd_new_badge_hook'] = add_submenu_page(
 		$parent,
-		__( 'Add new badge', 'camptix-badge-designer' ),
-		__( 'Add new badge', 'camptix-badge-designer' ),
+		__( 'Add new badge design', 'camptix-badge-designer' ),
+		__( 'Add new design', 'camptix-badge-designer' ),
 		'manage_options',
 		'ctbd-new-badge',
 		'ctbd_render_wizard_page'
@@ -99,7 +99,7 @@ function ctbd_highlight_submenu( $submenu_file ) {
 		return 'edit.php?post_type=' . CTBD_BADGE_POST_TYPE;
 	}
 	if ( 'ctbd-new-badge' === $page ) {
-		// Without CampTix, the menu has its own Add new badge item.
+		// Without CampTix, the menu has its own Add new design item.
 		return ctbd_camptix_is_active() ? 'edit.php?post_type=' . CTBD_BADGE_POST_TYPE : 'post-new.php?post_type=' . CTBD_BADGE_POST_TYPE;
 	}
 	return $submenu_file;
@@ -151,7 +151,7 @@ function ctbd_load_editor_page() {
  */
 function ctbd_load_new_badge_page() {
 	// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- The admin header prints this title.
-	$GLOBALS['title'] = __( 'Add new badge', 'camptix-badge-designer' );
+	$GLOBALS['title'] = __( 'Add new badge design', 'camptix-badge-designer' );
 }
 
 /**
@@ -177,7 +177,7 @@ function ctbd_render_wizard_page() {
 	if ( ctbd_is_source_page() ) {
 		echo '<h1>' . esc_html( $GLOBALS['title'] ) . '</h1>';
 	} else {
-		echo '<h1>' . esc_html__( 'Add new badge', 'camptix-badge-designer' ) . '</h1>';
+		echo '<h1>' . esc_html__( 'Add new badge design', 'camptix-badge-designer' ) . '</h1>';
 	}
 	if ( ! file_exists( CTBD_PLUGIN_DIR . 'build/wizard.asset.php' ) ) {
 		echo '<div class="notice notice-error"><p>';

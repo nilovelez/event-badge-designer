@@ -25,14 +25,14 @@ function ctbd_register_badge_post_type() {
 	$labels = array(
 		// The name WordPress shows for the post type, as in Tools › Export,
 		// and the list's title (decided by Nilo). The menu keeps its own names.
-		'name'               => __( 'Badge Design', 'camptix-badge-designer' ),
+		'name'               => __( 'Badge Designs', 'camptix-badge-designer' ),
 		'singular_name'      => __( 'Badge Design', 'camptix-badge-designer' ),
-		'menu_name'          => ctbd_camptix_is_active() ? __( 'Badge Designer', 'camptix-badge-designer' ) : __( 'Badges', 'camptix-badge-designer' ),
-		'all_items'          => ctbd_camptix_is_active() ? __( 'Badge Designer', 'camptix-badge-designer' ) : __( 'All badges', 'camptix-badge-designer' ),
-		'add_new'            => __( 'Add new badge', 'camptix-badge-designer' ),
-		'add_new_item'       => __( 'Add new badge', 'camptix-badge-designer' ),
+		'menu_name'          => __( 'Badge Designer', 'camptix-badge-designer' ),
+		'all_items'          => ctbd_camptix_is_active() ? __( 'Badge Designer', 'camptix-badge-designer' ) : __( 'All badge designs', 'camptix-badge-designer' ),
+		'add_new'            => __( 'Add new design', 'camptix-badge-designer' ),
+		'add_new_item'       => __( 'Add new badge design', 'camptix-badge-designer' ),
 		'edit_item'          => __( 'Edit badge design', 'camptix-badge-designer' ),
-		'search_items'       => __( 'Search badges', 'camptix-badge-designer' ),
+		'search_items'       => __( 'Search badge designs', 'camptix-badge-designer' ),
 		'not_found'          => __( 'No badge designs found.', 'camptix-badge-designer' ),
 		'not_found_in_trash' => __( 'No badge designs found in the Trash.', 'camptix-badge-designer' ),
 	);
@@ -215,7 +215,7 @@ function ctbd_badge_columns( $columns ) {
 	return array(
 		'cb'              => $columns['cb'],
 		'ctbd_background' => '<span class="screen-reader-text">' . esc_html__( 'Background', 'camptix-badge-designer' ) . '</span>',
-		'title'           => __( 'Name', 'camptix-badge-designer' ),
+		'title'           => __( 'Title', 'camptix-badge-designer' ),
 		'ctbd_attendees'  => __( 'Attendees', 'camptix-badge-designer' ),
 		'ctbd_count'      => __( 'Badges', 'camptix-badge-designer' ),
 		'ctbd_modified'   => __( 'Last modified', 'camptix-badge-designer' ),
@@ -468,8 +468,8 @@ function ctbd_render_badge_list_empty() {
 	echo '<div class="notice ctbd-empty" style="border-left-width: 1px;">';
 	echo '<svg width="64" height="80" viewBox="0 0 64 80" fill="none" stroke="#8c8f94" stroke-width="2" aria-hidden="true"><rect x="4" y="12" width="56" height="64" rx="4"/><circle cx="32" cy="12" r="4"/><circle cx="32" cy="38" r="9"/><line x1="18" y1="58" x2="46" y2="58"/><line x1="22" y1="66" x2="42" y2="66"/></svg>';
 	echo '<h2>' . esc_html__( 'No badge designs yet', 'camptix-badge-designer' ) . '</h2>';
-	echo '<p>' . esc_html__( 'Each badge design has its own attendee list, background and layout. Create one for all your attendees, and more for volunteers, organizers or speakers if they need a different badge.', 'camptix-badge-designer' ) . '</p>';
-	echo '<a class="button button-primary" href="' . esc_url( ctbd_new_badge_url() ) . '">' . esc_html__( 'Add new badge', 'camptix-badge-designer' ) . '</a>';
+	echo '<p>' . esc_html__( 'A badge design holds the background, the layout and the attendee list of your badges. One is usually enough: add more only if some attendees, such as volunteers or organizers, need a different badge.', 'camptix-badge-designer' ) . '</p>';
+	echo '<a class="button button-primary" href="' . esc_url( ctbd_new_badge_url() ) . '">' . esc_html__( 'Add new design', 'camptix-badge-designer' ) . '</a>';
 	echo '</div>';
 }
 
