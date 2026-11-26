@@ -254,21 +254,3 @@ function ctbd_csv_preview( $source ) {
 		'rows'     => count( $csv['rows'] ),
 	);
 }
-
-/**
- * Adds a random string to the name of every CSV file uploaded to the Media
- * Library, so the address of an attendee list cannot be guessed (decided by
- * Nilo, milestone 16). Media Library files can be downloaded by anyone who
- * knows their address.
- *
- * @param array $file Uploaded file, as in $_FILES.
- * @return array File.
- */
-function ctbd_randomize_csv_name( $file ) {
-	if ( isset( $file['name'] ) && 'csv' === strtolower( pathinfo( $file['name'], PATHINFO_EXTENSION ) ) ) {
-		$file['name'] = pathinfo( $file['name'], PATHINFO_FILENAME ) . '-' . strtolower( wp_generate_password( 12, false, false ) ) . '.csv';
-	}
-	return $file;
-}
-add_filter( 'wp_handle_upload_prefilter', 'ctbd_randomize_csv_name' );
-add_filter( 'wp_handle_sideload_prefilter', 'ctbd_randomize_csv_name' );

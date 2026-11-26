@@ -214,7 +214,7 @@ function CsvFileField( { file, onPick } ) {
 			</p>
 			<p className="ctbd-wizard__help">
 				{ __(
-					'The file is kept in the Media Library, with a random string added to its name so its address cannot be guessed. Delete it there to delete the data.',
+					'The file is kept in the Media Library. Delete it there to delete the data.',
 					'camptix-badge-designer'
 				) }
 			</p>
