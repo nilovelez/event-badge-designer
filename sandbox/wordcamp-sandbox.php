@@ -28,7 +28,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Version of the sandbox data. Raising it makes the next request delete the
  * sandbox attendees, tickets and questions and create them again.
  */
-const CTBD_SANDBOX_VERSION = 7;
+const CTBD_SANDBOX_VERSION = 8;
 
 /*
  * Stand-ins for the WordCamp.org functions CampTix calls. On WordCamp.org
@@ -683,11 +683,20 @@ function ctbd_sandbox_other_scripts( &$attendees ) {
 /**
  * Creates a sample badge design, so the editor opens with a badge ready to
  * print: the background in demo-background.pdf, next to this file, and the
- * Gravatar, the name, the job title and country, and the QR code. A design
- * the organizer already saved is left alone.
+ * Gravatar, the name, the job title and country, and the QR code. It is a
+ * badge design post, created only when the site has none, so the
+ * organizer's own badge designs are left alone.
  */
 function ctbd_sandbox_design() {
-	if ( false !== get_option( 'ctbd_design' ) ) {
+	$existing = get_posts(
+		array(
+			'post_type'   => 'ctbd_badge',
+			'post_status' => 'any,trash',
+			'numberposts' => 1,
+			'fields'      => 'ids',
+		)
+	);
+	if ( $existing ) {
 		return;
 	}
 
@@ -810,7 +819,16 @@ function ctbd_sandbox_design() {
 			return;
 		}
 	}
-	update_option( 'ctbd_design', $design, false );
+	$badge_id = wp_insert_post(
+		array(
+			'post_type'   => 'ctbd_badge',
+			'post_status' => 'publish',
+			'post_title'  => 'Attendees',
+		)
+	);
+	if ( $badge_id ) {
+		update_post_meta( $badge_id, '_ctbd_design', $design );
+	}
 }
 
 /**

@@ -36,7 +36,7 @@ The milestone 1 spike used this stack for its admin page, and it worked. The edi
 ## Editor behavior (decided by Nilo, milestone 3)
 
 - The editor lives inside the normal admin, with the admin bar and the admin menu (see the layout in `docs/milestones.md`).
-- The design is saved automatically, one second after the last change, in the `ctbd_design` option through the REST route `ctbd/v1/design`. The toolbar shows "Saved", "Unsaved changes", "Saving…" or "Not saved". Leaving the page with unsaved changes asks for confirmation.
+- The design is saved automatically, one second after the last change, in the `_ctbd_design` post meta of its badge design (a `ctbd_badge` post) through the REST route `ctbd/v1/badges/<id>/design` (milestone 14; before, one design per site in the `ctbd_design` option, with no migration because nobody used it at a real event, decided by Nilo). The toolbar shows "Saved", "Unsaved changes", "Saving…" or "Not saved". Leaving the page with unsaved changes asks for confirmation.
 - The safe area is configurable, 5 mm inside the trim by default.
 - The milestone 1 spike stayed under Badges › Technical test until real generation replaced it in milestone 6; its code was removed then (it is in the Git history).
 - One Media Library frame is created and reused: a new frame each time adds another modal to the page.

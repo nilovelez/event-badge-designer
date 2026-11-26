@@ -1,7 +1,8 @@
 <?php
 /**
- * The badge design: one per site, stored in an option and edited through
- * the REST route ctbd/v1/design.
+ * The design of a badge: stored as post meta of its badge design post
+ * (includes/badges.php) and edited through the REST route
+ * ctbd/v1/badges/<id>/design.
  *
  * All sizes are in millimeters.
  *
@@ -25,6 +26,11 @@ const CTBD_DESIGN_VERSION = 2;
  * Smallest QR code side, in millimeters.
  */
 const CTBD_QR_MIN_SIZE = 20;
+
+/**
+ * Post meta key that holds the design of a badge design post.
+ */
+const CTBD_DESIGN_META = '_ctbd_design';
 
 /**
  * Design used before the organizer saves anything. Its elements are null:
@@ -242,12 +248,13 @@ function ctbd_sanitize_background( $input ) {
 }
 
 /**
- * The saved design, or the default one.
+ * The saved design of a badge design post, or the default one.
  *
+ * @param int $post_id Badge design.
  * @return array Design.
  */
-function ctbd_get_design() {
-	$design = get_option( 'ctbd_design' );
+function ctbd_get_design( $post_id ) {
+	$design = get_post_meta( $post_id, CTBD_DESIGN_META, true );
 	if ( ! is_array( $design ) ) {
 		return ctbd_default_design();
 	}
@@ -294,22 +301,28 @@ function ctbd_design_response( $design ) {
 }
 
 /**
- * Registers GET and POST /wp-json/ctbd/v1/design.
+ * Registers GET and POST /wp-json/ctbd/v1/badges/<id>/design.
  */
 function ctbd_register_design_route() {
 	register_rest_route(
 		'ctbd/v1',
-		'/design',
+		'/badges/(?P<id>\d+)/design',
 		array(
+			'args' => array(
+				'id' => array(
+					'type'     => 'integer',
+					'required' => true,
+				),
+			),
 			array(
 				'methods'             => WP_REST_Server::READABLE,
 				'callback'            => 'ctbd_rest_get_design',
-				'permission_callback' => 'ctbd_can_edit_badges',
+				'permission_callback' => 'ctbd_can_edit_badge',
 			),
 			array(
 				'methods'             => WP_REST_Server::EDITABLE,
 				'callback'            => 'ctbd_rest_save_design',
-				'permission_callback' => 'ctbd_can_edit_badges',
+				'permission_callback' => 'ctbd_can_edit_badge',
 			),
 		)
 	);
@@ -326,12 +339,27 @@ function ctbd_can_edit_badges() {
 }
 
 /**
+ * REST permission: the badge design exists and the user can edit it.
+ *
+ * @param WP_REST_Request $request Request with the id of the badge design.
+ * @return bool|WP_Error Whether the user can.
+ */
+function ctbd_can_edit_badge( $request ) {
+	$post_id = (int) $request['id'];
+	if ( ! ctbd_is_badge( $post_id ) ) {
+		return new WP_Error( 'ctbd_badge_not_found', __( 'This badge design does not exist.', 'camptix-badge-designer' ), array( 'status' => 404 ) );
+	}
+	return current_user_can( 'edit_post', $post_id );
+}
+
+/**
  * REST callback: the saved design.
  *
+ * @param WP_REST_Request $request Request with the id of the badge design.
  * @return WP_REST_Response The design.
  */
-function ctbd_rest_get_design() {
-	return rest_ensure_response( ctbd_design_response( ctbd_get_design() ) );
+function ctbd_rest_get_design( $request ) {
+	return rest_ensure_response( ctbd_design_response( ctbd_get_design( (int) $request['id'] ) ) );
 }
 
 /**
@@ -341,12 +369,15 @@ function ctbd_rest_get_design() {
  * @return WP_REST_Response|WP_Error The saved design.
  */
 function ctbd_rest_save_design( $request ) {
-	$params = $request->get_json_params();
-	$design = ctbd_sanitize_design( $params['design'] ?? null );
+	$post_id = (int) $request['id'];
+	$params  = $request->get_json_params();
+	$design  = ctbd_sanitize_design( $params['design'] ?? null );
 	if ( is_wp_error( $design ) ) {
 		return $design;
 	}
 
-	update_option( 'ctbd_design', $design, false );
+	update_post_meta( $post_id, CTBD_DESIGN_META, $design );
+	// Updates the post's last modified date, shown in the list.
+	wp_update_post( array( 'ID' => $post_id ) );
 	return rest_ensure_response( ctbd_design_response( $design ) );
 }

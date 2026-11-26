@@ -23,12 +23,12 @@ Long-term goal: run on every WordCamp site, as part of WordCamp.org's badge plug
 
 ## Saved work
 
-- One design per site (one WordCamp, one design) in the first phase. The rare event that needs variants, for example for organizers, exports the JSON, adjusts the design, generates those badges and goes back.
+- Several badge designs per site (milestone 14, decided by Nilo): each is a `ctbd_badge` post with its own design, listed under Tickets › Badge Designer (Badges without CampTix), with the row actions Edit design, Data source, Duplicate and Trash. The PDF is generated in the editor of each badge design, never from the list. From milestone 15 each one has its own attendees, filtered by ticket type and admin flag.
 - The badge design (background, print size, bleed, fields and their styles) is saved on the site. When the organizer opens the editor again, it shows the work exactly as they left it. Example: the organizers of WordCamp Valencia upload their background, prepare their badges, and find everything as it was the next time they open the editor.
 - The design can be exported to a JSON file and imported from it, for example to reuse last year's design on next year's WordCamp site. The JSON does not include the background: after importing it, the organizer uploads the background again, and every field keeps its position, fonts, colors and styles.
   - The file (`badge-design.json`) holds the print size, the options and the elements. Not exported: the background and the fixed Gravatar image, which are files of the site's Media Library; after importing, the Gravatar falls back to none until an image is chosen again.
   - Importing asks for confirmation, keeps the current background, and is one undo step. Fonts the site does not have are listed (the text uses Inter until they are installed). Files that are not a badge design, or come from a newer plugin version, are refused.
-- Uninstalling the plugin deletes the design (the `ctbd_design` option). The background and the images stay in the Media Library.
+- Uninstalling the plugin deletes the badge designs (the `ctbd_badge` posts and their designs). The background and the images stay in the Media Library.
 
 ## Attendee data
 

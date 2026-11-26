@@ -5,7 +5,7 @@
 		"author": "nilovelez",
 		"description": "A site that looks like a WordCamp.org site: the real CampTix from the WordPress/wordcamp.org repo, with invented tickets, questions and attendees (sandbox/wordcamp-sandbox.php). The plugin itself is mounted from the repository, not installed by this blueprint."
 	},
-	"landingPage": "/wp-admin/edit.php?post_type=tix_ticket&page=ctbd-badges",
+	"landingPage": "/wp-admin/edit.php?post_type=ctbd_badge",
 	"preferredVersions": {
 		"php": "8.3",
 		"wp": "latest"

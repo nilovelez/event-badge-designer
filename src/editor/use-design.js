@@ -11,6 +11,11 @@ const HISTORY_LIMIT = 100;
 // Changes in the same group closer than this form one undo step (typing in a field).
 const GROUP_WINDOW = 1500;
 
+// REST route of the design of the badge design being edited.
+const DESIGN_PATH = `/ctbd/v1/badges/${
+	window.ctbdSettings?.badge || 0
+}/design`;
+
 export function useDesign() {
 	const [ loading, setLoading ] = useState( true );
 	const [ loadError, setLoadError ] = useState( null );
@@ -40,7 +45,7 @@ export function useDesign() {
 			setSaveStatus( 'saving' );
 			try {
 				await apiFetch( {
-					path: '/ctbd/v1/design',
+					path: DESIGN_PATH,
 					method: 'POST',
 					data: { design: latest.current },
 				} );
@@ -73,7 +78,7 @@ export function useDesign() {
 	);
 
 	useEffect( () => {
-		apiFetch( { path: '/ctbd/v1/design' } )
+		apiFetch( { path: DESIGN_PATH } )
 			.then( ( response ) => {
 				setBackgroundFile( response.background );
 				setImages( response.images || {} );

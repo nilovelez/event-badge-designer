@@ -38,7 +38,7 @@ Features:
 
 * Attendee email addresses never leave the server: the editor receives a SHA-256 hash of each address, as Gravatar requires. On WordCamp.org, it also receives the hash of the attendee's WordPress.org account address, used when the ticket address has no Gravatar.
 * To show and print Gravatars, your browser requests the images from gravatar.com with those hashes. See the Gravatar privacy policy: https://automattic.com/privacy/
-* The plugin stores only the badge design, in the `ctbd_design` option, which is deleted when the plugin is uninstalled.
+* The plugin stores only the badge designs, as posts of its own `ctbd_badge` type, which are deleted when the plugin is uninstalled.
 
 == Frequently Asked Questions ==
 
