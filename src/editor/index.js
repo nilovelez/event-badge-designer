@@ -1,7 +1,13 @@
 /**
  * Badge editor: toolbar, canvas and the Document and Element sidebar.
  */
-import { createRoot, useEffect, useMemo, useState } from '@wordpress/element';
+import {
+	createRoot,
+	useEffect,
+	useMemo,
+	useRef,
+	useState,
+} from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 import { Notice } from '@wordpress/components';
 import { Toolbar } from './components/toolbar';
@@ -276,6 +282,7 @@ function App() {
 		backgroundFile,
 		setBackgroundFile,
 		images,
+		pendingBackground,
 		addImage,
 		saveStatus,
 		saveError,
@@ -454,6 +461,16 @@ function App() {
 		}
 		document.addEventListener( 'keydown', onKeyDown );
 		return () => document.removeEventListener( 'keydown', onKeyDown );
+	} );
+
+	// A background chosen in the new badge wizard is applied once, as if
+	// just picked: the editor reads its size and asks for the print size.
+	const pendingApplied = useRef( false );
+	useEffect( () => {
+		if ( ! loading && pendingBackground && ! pendingApplied.current ) {
+			pendingApplied.current = true;
+			pickBackground( pendingBackground );
+		}
 	} );
 
 	if ( loading ) {
@@ -636,7 +653,6 @@ function App() {
 					backgroundFile={ backgroundFile }
 					images={ images }
 					attendees={ people }
-					flags={ ( attendees.data && attendees.data.flags ) || [] }
 					overflows={ overflows }
 					missing={ textCheck.missing }
 					onClose={ () => setPdfDialog( null ) }

@@ -25,7 +25,7 @@ Background, the name, and the steps to get there: "Name, and the road to WordCam
 flowchart LR
 	subgraph Server["WordPress (PHP)"]
 		CT["CampTix<br>tix_attendee posts"] --> AT["includes/camptix.php<br>includes/attendees.php"]
-		AT -->|"ctbd/v1/attendees"| API(("REST API"))
+		AT -->|"ctbd/v1/badges/id/attendees"| API(("REST API"))
 		DS["includes/design.php<br>ctbd_badge post meta"] <-->|"ctbd/v1/badges/id/design"| API
 	end
 	subgraph Browser["Browser (JavaScript)"]
@@ -43,7 +43,8 @@ flowchart LR
 
 - **Attendees** (`includes/camptix.php`, `includes/attendees.php`): with CampTix active, read live from its `tix_attendee` posts and built as the same table CampTix's own CSV export produces, with the same functions and filters, so both sources go through one reader. Without CampTix (development only), read from a CampTix CSV export in `test-data/`. Only paid tickets get a badge, numbered in `Attendee ID` order so new tickets never shift printed ones; activity tickets (Contributor Day) belong to the main ticket and get none. Names written all in capitals or all in lowercase are normalized, unless the design turns it off.
 - **What reaches the browser** (REST route `ctbd/v1/attendees`, `manage_options` only): the badge number, the attendee ID, the normalized names (and the names as typed), the validated WordPress.org username and profile URL, the SHA-256 Gravatar hash (on WordCamp.org, also the WordPress.org account's), the answers to the event's own questions (no other export column becomes a variable) and the CampTix admin flags. Never email addresses, buyer or payment data, or the sensitive common questions (allergies, accessibility needs).
-- **Badge designs** (`includes/badges.php`): each badge design is a post of the `ctbd_badge` type, listed in a normal WordPress list table (Tickets › Badge Designer, or Badges without CampTix) with the actions Edit design, Duplicate and Trash.
+- **Badge designs** (`includes/badges.php`): each badge design is a post of the `ctbd_badge` type, listed in a normal WordPress list table (Tickets › Badge Designer, or Badges without CampTix) with the actions Edit design, Data source, Duplicate and Trash. New badges go through a wizard (`src/wizard/`): the name and the attendees, then the background.
+- **Data source** (`includes/source.php`): which attendees get each badge design. With CampTix, filters by ticket type and admin flag, stored as what is unchecked in the `_ctbd_source` post meta; the editor gets only those attendees from `ctbd/v1/badges/<id>/attendees`.
 - **Fonts and colors** (`includes/fonts.php`): Inter, shipped in `fonts/inter/`, plus every font installed with the Font Library, active or not, and the site's color palette (any custom color can be picked too). Every attendee's text is checked against the box's font (`src/shared/scripts.js`): when the font lacks characters, the text prints in the first fallback that has them all, Inter and then the Noto font of the script if it is installed, loaded only when needed; otherwise the editor warns, with a checklist by script of the Noto fonts to install, linked to the Font Library screen (WordPress 7.0) unless the site turns it off. The editor loads WordPress's `regenerator-runtime`, which fontkit's Indic shaper needs.
 
 ### Browser

@@ -92,6 +92,22 @@ function ctbd_new_badge_url() {
 }
 
 /**
+ * URL of the Data source page of a badge design.
+ *
+ * @param int $post_id Badge design.
+ * @return string URL.
+ */
+function ctbd_badge_source_url( $post_id ) {
+	return add_query_arg(
+		array(
+			'page'  => 'ctbd-data-source',
+			'badge' => (int) $post_id,
+		),
+		admin_url( 'admin.php' )
+	);
+}
+
+/**
  * URL of the editor of a badge design.
  *
  * @param int $post_id Badge design.
@@ -199,6 +215,8 @@ function ctbd_badge_columns( $columns ) {
 		'cb'              => $columns['cb'],
 		'ctbd_background' => '<span class="screen-reader-text">' . esc_html__( 'Background', 'camptix-badge-designer' ) . '</span>',
 		'title'           => __( 'Name', 'camptix-badge-designer' ),
+		'ctbd_attendees'  => __( 'Attendees', 'camptix-badge-designer' ),
+		'ctbd_count'      => __( 'Badges', 'camptix-badge-designer' ),
 		'ctbd_modified'   => __( 'Last modified', 'camptix-badge-designer' ),
 	);
 }
@@ -217,7 +235,7 @@ function ctbd_badge_sortable_columns( $columns ) {
 add_filter( 'manage_edit-' . CTBD_BADGE_POST_TYPE . '_sortable_columns', 'ctbd_badge_sortable_columns' );
 
 /**
- * Prints the background and last modified columns.
+ * Prints the background, attendees, badges and last modified columns.
  *
  * @param string $column  Column.
  * @param int    $post_id Badge design.
@@ -235,6 +253,32 @@ function ctbd_badge_column( $column, $post_id ) {
 		} else {
 			echo '<span class="ctbd-badge-thumb ctbd-badge-thumb--empty" aria-hidden="true"></span>';
 		}
+		return;
+	}
+
+	if ( 'ctbd_attendees' === $column || 'ctbd_count' === $column ) {
+		// The attendees are read once for the whole list (ctbd_get_attendees()).
+		$options = ctbd_source_options();
+		if ( is_wp_error( $options ) ) {
+			echo '—';
+			return;
+		}
+		$source = ctbd_get_source( $post_id );
+		if ( 'ctbd_attendees' === $column ) {
+			echo esc_html( ctbd_source_summary( $source, $options ) );
+			return;
+		}
+		$count = 0;
+		foreach ( $options['matches'] as $match ) {
+			$attendee = array(
+				'ticket' => $match[0],
+				'flags'  => $match[1],
+			);
+			if ( ctbd_attendee_in_source( $attendee, $source ) ) {
+				++$count;
+			}
+		}
+		echo esc_html( number_format_i18n( $count ) );
 		return;
 	}
 
@@ -276,8 +320,13 @@ function ctbd_badge_row_actions( $actions, $post ) {
 		esc_html__( 'Edit design', 'camptix-badge-designer' )
 	);
 
-	// Choosing the attendees of each badge design comes in milestone 15.
-	$row['ctbd_source'] = '<span class="ctbd-row-action-disabled">' . esc_html__( 'Data source', 'camptix-badge-designer' ) . '</span>';
+	$row['ctbd_source'] = sprintf(
+		'<a href="%1$s" aria-label="%2$s">%3$s</a>',
+		esc_url( ctbd_badge_source_url( $post->ID ) ),
+		/* translators: %s: badge design name. */
+		esc_attr( sprintf( __( 'Change the name and attendees of “%s”', 'camptix-badge-designer' ), $title ) ),
+		esc_html__( 'Data source', 'camptix-badge-designer' )
+	);
 
 	$row['ctbd_duplicate'] = sprintf(
 		'<a href="%1$s" aria-label="%2$s">%3$s</a>',
@@ -376,7 +425,6 @@ function ctbd_enqueue_badge_list_styles() {
 		.ctbd-badge-thumb { display: block; width: 44px; height: 60px; border: 1px solid #c3c4c7; border-radius: 3px; background: #fff; overflow: hidden; }
 		.ctbd-badge-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
 		.ctbd-badge-thumb--empty { background: #f6f7f7; }
-		.ctbd-row-action-disabled { color: #646970; }
 		.ctbd-no-badges .wp-list-table, .ctbd-no-badges .tablenav, .ctbd-no-badges .subsubsub, .ctbd-no-badges .search-box { display: none; }
 		.ctbd-empty { margin: 24px 0 0; padding: 56px 24px; background: #fff; border: 1px solid #c3c4c7; text-align: center; }
 		.ctbd-empty svg { display: block; margin: 0 auto 8px; }
@@ -412,14 +460,17 @@ function ctbd_render_badge_list_empty() {
 }
 
 /**
- * Notice after duplicating a badge design.
+ * Notices after duplicating a badge design or saving its data source.
  */
 function ctbd_badge_list_notices() {
-	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only shows a message.
-	if ( empty( $_GET['ctbd_duplicated'] ) ) {
-		return;
+	// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Only shows a message.
+	if ( ! empty( $_GET['ctbd_duplicated'] ) ) {
+		echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'Badge design duplicated.', 'camptix-badge-designer' ) . '</p></div>';
 	}
-	echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'Badge design duplicated.', 'camptix-badge-designer' ) . '</p></div>';
+	if ( ! empty( $_GET['ctbd_saved'] ) ) {
+		echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'Data source saved.', 'camptix-badge-designer' ) . '</p></div>';
+	}
+	// phpcs:enable
 }
 
 /**
@@ -440,28 +491,9 @@ function ctbd_handle_duplicate_badge() {
 	if ( is_wp_error( $copy ) ) {
 		wp_die( esc_html( $copy->get_error_message() ) );
 	}
+	update_post_meta( $copy, CTBD_SOURCE_META, ctbd_get_source( $post_id ) );
 
 	wp_safe_redirect( add_query_arg( 'ctbd_duplicated', 1, ctbd_badges_list_url() ) );
 	exit;
 }
 add_action( 'admin_post_ctbd_duplicate_badge', 'ctbd_handle_duplicate_badge' );
-
-/**
- * Creates a badge design from the new badge page and opens its editor.
- */
-function ctbd_handle_create_badge() {
-	check_admin_referer( 'ctbd_create_badge' );
-	if ( ! current_user_can( 'manage_options' ) ) {
-		wp_die( esc_html__( 'You cannot create badge designs.', 'camptix-badge-designer' ), '', array( 'response' => 403 ) );
-	}
-
-	$name    = isset( $_POST['ctbd_name'] ) ? sanitize_text_field( wp_unslash( $_POST['ctbd_name'] ) ) : '';
-	$post_id = ctbd_create_badge( $name );
-	if ( is_wp_error( $post_id ) ) {
-		wp_die( esc_html( $post_id->get_error_message() ) );
-	}
-
-	wp_safe_redirect( ctbd_badge_editor_url( $post_id ) );
-	exit;
-}
-add_action( 'admin_post_ctbd_create_badge', 'ctbd_handle_create_badge' );

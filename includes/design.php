@@ -359,7 +359,27 @@ function ctbd_can_edit_badge( $request ) {
  * @return WP_REST_Response The design.
  */
 function ctbd_rest_get_design( $request ) {
-	return rest_ensure_response( ctbd_design_response( ctbd_get_design( (int) $request['id'] ) ) );
+	$post_id  = (int) $request['id'];
+	$response = ctbd_design_response( ctbd_get_design( $post_id ) );
+
+	// A background chosen in the new badge wizard: the editor applies it as
+	// if the organizer had just picked it, which asks for the print size.
+	$pending = absint( get_post_meta( $post_id, CTBD_PENDING_BACKGROUND_META, true ) );
+	if ( $pending && isset( ctbd_background_types()[ (string) get_post_mime_type( $pending ) ] ) ) {
+		$attachment = wp_prepare_attachment_for_js( $pending );
+		if ( $attachment ) {
+			$response['pendingBackground'] = array(
+				'id'       => $attachment['id'],
+				'mime'     => $attachment['mime'],
+				'url'      => $attachment['url'],
+				'filename' => $attachment['filename'],
+				'width'    => $attachment['width'] ?? 0,
+				'height'   => $attachment['height'] ?? 0,
+			);
+		}
+	}
+
+	return rest_ensure_response( $response );
 }
 
 /**
@@ -377,6 +397,8 @@ function ctbd_rest_save_design( $request ) {
 	}
 
 	update_post_meta( $post_id, CTBD_DESIGN_META, $design );
+	// Once the editor saves, the wizard's background has been offered.
+	delete_post_meta( $post_id, CTBD_PENDING_BACKGROUND_META );
 	// Updates the post's last modified date, shown in the list.
 	wp_update_post( array( 'ID' => $post_id ) );
 	return rest_ensure_response( ctbd_design_response( $design ) );

@@ -24,6 +24,8 @@ function ctbd_camptix_standard_columns() {
 	return array(
 		'Attendee ID',
 		'Ticket Type',
+		// Not in the export: added by ctbd_read_camptix() to filter by ticket.
+		'Ticket ID',
 		'First Name',
 		'Last Name',
 		'E-mail Address',
@@ -286,10 +288,28 @@ function ctbd_profile_url( $column, $account, $username ) {
 }
 
 /**
+ * Turns key => label pairs into a list of {key, label}, with string keys
+ * (PHP turns numeric keys, such as ticket IDs, into integers).
+ *
+ * @param array $pairs Labels by key.
+ * @return array[] List.
+ */
+function ctbd_key_label_list( $pairs ) {
+	$list = array();
+	foreach ( $pairs as $key => $label ) {
+		$list[] = array(
+			'key'   => (string) $key,
+			'label' => (string) $label,
+		);
+	}
+	return $list;
+}
+
+/**
  * Turns a CampTix export into the attendee list for badges.
  *
  * @param array $csv Result of ctbd_read_csv().
- * @return array|WP_Error {attendees, questions, flags, stats}.
+ * @return array|WP_Error {attendees, questions, flags, tickets, stats}.
  */
 function ctbd_parse_attendees( $csv ) {
 	$header = $csv['header'];
@@ -349,6 +369,7 @@ function ctbd_parse_attendees( $csv ) {
 	}
 
 	$attendees = array();
+	$tickets   = array();
 	foreach ( $csv['rows'] as $row ) {
 		$data = array_combine( $header, $row );
 
@@ -411,6 +432,14 @@ function ctbd_parse_attendees( $csv ) {
 			$answers[ $question['key'] ] = trim( $data[ $question['label'] ] );
 		}
 
+		// The ticket type, to filter each badge design's attendees by it: the
+		// CampTix ticket ID when known, so renaming a ticket changes nothing.
+		$ticket_label = isset( $data['Ticket Type'] ) ? trim( $data['Ticket Type'] ) : '';
+		$ticket_key   = isset( $data['Ticket ID'] ) && '' !== trim( $data['Ticket ID'] ) ? trim( $data['Ticket ID'] ) : $ticket_label;
+		if ( '' !== $ticket_key && ! isset( $tickets[ $ticket_key ] ) ) {
+			$tickets[ $ticket_key ] = '' !== $ticket_label ? $ticket_label : $ticket_key;
+		}
+
 		// Admin flags the attendee has: the export writes "Yes" or "No".
 		$attendee_flags = array();
 		foreach ( $flag_columns as $flag_key => $flag_label ) {
@@ -427,6 +456,7 @@ function ctbd_parse_attendees( $csv ) {
 			'profileUrl'   => $profile_url,
 			'gravatarHash' => $gravatar_hash,
 			'answers'      => $answers,
+			'ticket'       => $ticket_key,
 			'flags'        => $attendee_flags,
 		);
 		if ( $first_typed !== $first_name ) {
@@ -458,6 +488,8 @@ function ctbd_parse_attendees( $csv ) {
 		'attendees' => $attendees,
 		'questions' => $questions,
 		'flags'     => $flags,
+		// Ticket types the attendees have, as {key, label}.
+		'tickets'   => ctbd_key_label_list( $tickets ),
 		'stats'     => $stats,
 	);
 }
@@ -469,6 +501,20 @@ function ctbd_parse_attendees( $csv ) {
  * @return array|WP_Error {source, attendees, questions, stats}.
  */
 function ctbd_get_attendees() {
+	// Read once per request: the list of badge designs needs it for every row.
+	static $cache = null;
+	if ( null === $cache ) {
+		$cache = ctbd_read_attendees();
+	}
+	return $cache;
+}
+
+/**
+ * Reads the attendee list from the current source (see ctbd_get_attendees()).
+ *
+ * @return array|WP_Error {source, attendees, questions, flags, tickets, stats}.
+ */
+function ctbd_read_attendees() {
 	if ( ctbd_camptix_is_active() ) {
 		$result = ctbd_parse_attendees( ctbd_read_camptix() );
 		if ( ! is_wp_error( $result ) ) {
@@ -493,32 +539,42 @@ function ctbd_get_attendees() {
 }
 
 /**
- * Registers GET /wp-json/ctbd/v1/attendees.
+ * Registers GET /wp-json/ctbd/v1/badges/<id>/attendees: the attendees of
+ * one badge design, those its data source lets through.
  */
 function ctbd_register_attendees_route() {
 	register_rest_route(
 		'ctbd/v1',
-		'/attendees',
+		'/badges/(?P<id>\d+)/attendees',
 		array(
 			'methods'             => WP_REST_Server::READABLE,
 			'callback'            => 'ctbd_rest_get_attendees',
-			'permission_callback' => 'ctbd_can_edit_badges',
+			'permission_callback' => 'ctbd_can_edit_badge',
+			'args'                => array(
+				'id' => array(
+					'type'     => 'integer',
+					'required' => true,
+				),
+			),
 		)
 	);
 }
 add_action( 'rest_api_init', 'ctbd_register_attendees_route' );
 
 /**
- * REST callback for the attendee list.
+ * REST callback for the attendee list of a badge design.
  *
+ * @param WP_REST_Request $request Request with the id of the badge design.
  * @return WP_REST_Response|WP_Error The attendees.
  */
-function ctbd_rest_get_attendees() {
+function ctbd_rest_get_attendees( $request ) {
 	$result = ctbd_get_attendees();
 	if ( is_wp_error( $result ) ) {
 		$result->add_data( array( 'status' => 404 ) );
 		return $result;
 	}
+
+	$result = ctbd_filter_attendees( $result, ctbd_get_source( (int) $request['id'] ) );
 
 	$response = rest_ensure_response( $result );
 	$response->header( 'Cache-Control', 'no-store' );

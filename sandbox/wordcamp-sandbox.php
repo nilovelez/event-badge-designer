@@ -28,7 +28,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Version of the sandbox data. Raising it makes the next request delete the
  * sandbox attendees, tickets and questions and create them again.
  */
-const CTBD_SANDBOX_VERSION = 8;
+const CTBD_SANDBOX_VERSION = 9;
 
 /*
  * Stand-ins for the WordCamp.org functions CampTix calls. On WordCamp.org
@@ -819,15 +819,32 @@ function ctbd_sandbox_design() {
 			return;
 		}
 	}
-	$badge_id = wp_insert_post(
-		array(
-			'post_type'   => 'ctbd_badge',
-			'post_status' => 'publish',
-			'post_title'  => 'Attendees',
-		)
+	// Two badge designs with the same design, as Nilo asked (milestone 15):
+	// Attendees, for everyone without a flag, and Organizers & Volunteers,
+	// for the flagged team. What is stored is what is unchecked.
+	$badges = array(
+		'Attendees'               => array( 'volunteer', 'organizer' ),
+		'Organizers & Volunteers' => array( ':none' ),
 	);
-	if ( $badge_id ) {
-		update_post_meta( $badge_id, '_ctbd_design', $design );
+	foreach ( $badges as $title => $excluded_flags ) {
+		$badge_id = wp_insert_post(
+			array(
+				'post_type'   => 'ctbd_badge',
+				'post_status' => 'publish',
+				'post_title'  => $title,
+			)
+		);
+		if ( $badge_id ) {
+			update_post_meta( $badge_id, '_ctbd_design', $design );
+			update_post_meta(
+				$badge_id,
+				'_ctbd_source',
+				array(
+					'excludedTickets' => array(),
+					'excludedFlags'   => $excluded_flags,
+				)
+			);
+		}
 	}
 }
 

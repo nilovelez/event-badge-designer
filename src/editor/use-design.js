@@ -11,10 +11,10 @@ const HISTORY_LIMIT = 100;
 // Changes in the same group closer than this form one undo step (typing in a field).
 const GROUP_WINDOW = 1500;
 
-// REST route of the design of the badge design being edited.
-const DESIGN_PATH = `/ctbd/v1/badges/${
-	window.ctbdSettings?.badge || 0
-}/design`;
+// REST routes of the badge design being edited.
+const BADGE_PATH = `/ctbd/v1/badges/${ window.ctbdSettings?.badge || 0 }`;
+const DESIGN_PATH = BADGE_PATH + '/design';
+const ATTENDEES_PATH = BADGE_PATH + '/attendees';
 
 export function useDesign() {
 	const [ loading, setLoading ] = useState( true );
@@ -24,6 +24,8 @@ export function useDesign() {
 	const [ backgroundFile, setBackgroundFile ] = useState( null );
 	// URLs of the Gravatar fallback images, by attachment id.
 	const [ images, setImages ] = useState( {} );
+	// A background chosen in the new badge wizard, applied once loaded.
+	const [ pendingBackground, setPendingBackground ] = useState( null );
 	const [ saveStatus, setSaveStatus ] = useState( 'saved' );
 	const [ saveError, setSaveError ] = useState( null );
 	const [ history, setHistory ] = useState( {
@@ -82,6 +84,7 @@ export function useDesign() {
 			.then( ( response ) => {
 				setBackgroundFile( response.background );
 				setImages( response.images || {} );
+				setPendingBackground( response.pendingBackground || null );
 				const upgraded = upgradeDesign( response.design );
 				if ( upgraded ) {
 					// Saved right away, but not an undo step.
@@ -170,6 +173,7 @@ export function useDesign() {
 		backgroundFile,
 		setBackgroundFile,
 		images,
+		pendingBackground,
 		addImage: ( id, url ) =>
 			setImages( ( current ) => ( { ...current, [ id ]: url } ) ),
 		saveStatus,
@@ -225,7 +229,7 @@ export function useAttendees() {
 	const [ data, setData ] = useState( null );
 	const [ error, setError ] = useState( null );
 	useEffect( () => {
-		apiFetch( { path: '/ctbd/v1/attendees' } )
+		apiFetch( { path: ATTENDEES_PATH } )
 			.then( setData )
 			.catch( ( e ) => setError( e.message || String( e ) ) );
 	}, [] );

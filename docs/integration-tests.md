@@ -16,10 +16,10 @@ Runs when `wcorg_get_user_by_canonical_names()` exists.
 1. An attendee whose ticket email has a Gravatar: the badge shows the ticket's Gravatar, and the browser asks Gravatar only once for that badge.
 2. An attendee whose ticket email has no Gravatar, but whose WordPress.org account email has one: the badge shows the account's Gravatar, on the canvas, in Preview badge and in the generated PDF.
 3. The same attendee with the Gravatar fallback set to a generated image (identicon) and to the fixed image: the account's Gravatar still wins over the fallback; with neither Gravatar, the fallback is used.
-4. An attendee whose ticket email is the same as the account's: no `accountGravatarHash` in `/wp-json/ctbd/v1/attendees`.
+4. An attendee whose ticket email is the same as the account's: no `accountGravatarHash` in `/wp-json/ctbd/v1/badges/<id>/attendees`.
 5. A username that matches no account, and a ticket still at `[[ unconfirmed ]]`: no `accountGravatarHash`, no errors in the PHP log.
 6. The REST response has no email address anywhere, only hashes.
-7. A big event (a few thousand attendees): time `/wp-json/ctbd/v1/attendees` before and after, since it now looks up one account per attendee with a username.
+7. A big event (a few thousand attendees): time `/wp-json/ctbd/v1/badges/<id>/attendees` before and after, since it now looks up one account per attendee with a username.
 
 ## Profile URL in the QR code
 
@@ -36,5 +36,5 @@ Runs when `wcorg_get_user_by_canonical_names()` exists.
 ## Activity tickets
 
 1. With camptix-companion-tickets active, an attendee with a main ticket and a Contributor Day seat gets one badge, and the attendee list counts the seat as an activity ticket left out.
-2. The admin flag the add-on sets for the activity is offered in the Generate PDF dialog, and filtering by it prints the main attendees who signed up.
+2. The admin flag the add-on sets for the activity is offered in the data source of a badge design (new badge wizard or Data source), and a badge design with only that flag checked gets the main attendees who signed up.
 3. A seat whose main ticket was refunded or cancelled gives no badge.

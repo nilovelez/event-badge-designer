@@ -9,7 +9,6 @@ import {
 	Modal,
 	Notice,
 	RadioControl,
-	SelectControl,
 	Spinner,
 } from '@wordpress/components';
 import { pageGeometry } from '../geometry';
@@ -314,7 +313,6 @@ export function GenerateDialog( {
 	backgroundFile,
 	images,
 	attendees,
-	flags,
 	overflows,
 	missing,
 	onClose,
@@ -323,20 +321,12 @@ export function GenerateDialog( {
 	const [ range, setRange ] = useState( 'all' );
 	const [ from, setFrom ] = useState( '1' );
 	const [ to, setTo ] = useState( String( total ) );
-	// A CampTix admin flag, to print only the attendees who have it.
-	const [ flag, setFlag ] = useState( '' );
 	const { state, start, cancel } = useBuild();
 
 	const first = range === 'all' ? 1 : parseInt( from, 10 );
 	const last = range === 'all' ? total : parseInt( to, 10 );
 	const validRange = first >= 1 && last <= total && first <= last;
-	const selected = validRange
-		? attendees
-				.slice( first - 1, last )
-				.filter(
-					( a ) => ! flag || ( a.flags && a.flags.includes( flag ) )
-				)
-		: [];
+	const selected = validRange ? attendees.slice( first - 1, last ) : [];
 	const valid = selected.length > 0;
 	const count = selected.length;
 	const geometry = pageGeometry( design );
@@ -348,8 +338,7 @@ export function GenerateDialog( {
 		selectedNumbers.has( item.number )
 	).length;
 	const withoutQr = selected.filter( ( a ) => ! a.username ).length;
-	const filename =
-		'badges-' + first + '-' + last + ( flag ? '-' + flag : '' ) + '.pdf';
+	const filename = 'badges-' + first + '-' + last + '.pdf';
 	const pageSizes = [
 		geometry.width,
 		geometry.height,
@@ -457,44 +446,6 @@ export function GenerateDialog( {
 							/>
 						</div>
 					) }
-					{ flags.length > 0 && (
-						<SelectControl
-							__next40pxDefaultSize
-							__nextHasNoMarginBottom
-							className="ctbd-generate-dialog__flag"
-							label={ __(
-								'Attendees',
-								'camptix-badge-designer'
-							) }
-							value={ flag }
-							disabled={ running }
-							options={ [
-								{
-									label: __(
-										'Everyone',
-										'camptix-badge-designer'
-									),
-									value: '',
-								},
-								...flags.map( ( item ) => ( {
-									label: sprintf(
-										/* translators: %s: name of a CampTix admin flag, such as Volunteer. */
-										__(
-											'Only those flagged: %s',
-											'camptix-badge-designer'
-										),
-										item.label
-									),
-									value: item.key,
-								} ) ),
-							] }
-							onChange={ setFlag }
-							help={ __(
-								'Admin flags are set on each attendee in CampTix.',
-								'camptix-badge-designer'
-							) }
-						/>
-					) }
 					<div className="ctbd-summary">
 						{ valid ? (
 							<>
@@ -558,19 +509,14 @@ export function GenerateDialog( {
 							</>
 						) : (
 							<span className="is-warning">
-								{ validRange
-									? __(
-											'No attendee in these pages has this flag.',
-											'camptix-badge-designer'
-										)
-									: sprintf(
-											/* translators: %d: number of the last page. */
-											__(
-												'Choose pages between 1 and %d, the first not after the last.',
-												'camptix-badge-designer'
-											),
-											total
-										) }
+								{ sprintf(
+									/* translators: %d: number of the last page. */
+									__(
+										'Choose pages between 1 and %d, the first not after the last.',
+										'camptix-badge-designer'
+									),
+									total
+								) }
 							</span>
 						) }
 					</div>

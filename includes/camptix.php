@@ -77,6 +77,7 @@ function ctbd_read_camptix() {
 	$columns = array(
 		'id'         => 'Attendee ID',
 		'ticket'     => 'Ticket Type',
+		'ticket_id'  => 'Ticket ID',
 		'first_name' => 'First Name',
 		'last_name'  => 'Last Name',
 		'email'      => 'E-mail Address',
@@ -131,6 +132,7 @@ function ctbd_read_camptix() {
 			$line = array(
 				'id'         => $attendee->ID,
 				'ticket'     => $camptix->get_ticket_title( intval( get_post_meta( $attendee->ID, 'tix_ticket_id', true ) ) ),
+				'ticket_id'  => intval( get_post_meta( $attendee->ID, 'tix_ticket_id', true ) ),
 				'first_name' => get_post_meta( $attendee->ID, 'tix_first_name', true ),
 				'last_name'  => get_post_meta( $attendee->ID, 'tix_last_name', true ),
 				'email'      => get_post_meta( $attendee->ID, 'tix_email', true ),
