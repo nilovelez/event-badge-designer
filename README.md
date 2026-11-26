@@ -49,7 +49,7 @@ flowchart LR
 
 ### Browser
 
-- **Editor** (`src/editor/`): React with `@wordpress/components`, built with `@wordpress/scripts`. Toolbar, canvas and a Document/Element sidebar; drag, resize, snap, nudge, undo and redo; text boxes with variables; Gravatar and QR code options; export and import of the design as JSON. Every string is translatable (`@wordpress/i18n`).
+- **Editor** (`src/editor/`): React with `@wordpress/components`, built with `@wordpress/scripts`. Toolbar, canvas and a Document/Element sidebar; drag, resize, snap, nudge, undo and redo; text boxes with variables; Gravatar and QR code options. Every string is translatable (`@wordpress/i18n`).
 - **Same result on screen and on paper** (`src/shared/`): one text layout, measured with fontkit from the same font files the PDF embeds, one QR path and one Gravatar URL builder, used by the editor and the PDF generator.
 - **PDF** (`src/editor/build-pdf.js`): [pdf-lib](https://pdf-lib.js.org/). A PDF background is embedded once as a vector object and reused on every page; fonts are subset; each Gravatar is downloaded and embedded once; QR codes are vector paths. Text that does not fit its box shrinks to 80% at most, then is cut at a whole character and ends with an ellipsis, exactly as in the editor. pdf-lib is loaded only when a PDF is made, so the editor loads without it. A folded badge draws the same face twice per page, the top one turned 180°, both clipped at the fold. WOFF2 fonts from the Font Library are converted to TTF first.
 - **Preview**: [PDF.js](https://mozilla.github.io/pdf.js/) shows the PDF background in the editor and the one-page preview.

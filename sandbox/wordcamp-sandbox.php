@@ -28,7 +28,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Version of the sandbox data. Raising it makes the next request delete the
  * sandbox attendees, tickets and questions and create them again.
  */
-const CTBD_SANDBOX_VERSION = 9;
+const CTBD_SANDBOX_VERSION = 10;
 
 /*
  * Stand-ins for the WordCamp.org functions CampTix calls. On WordCamp.org
@@ -239,8 +239,10 @@ add_action( 'init', 'ctbd_sandbox_fonts', 110 );
 
 /**
  * Admin flags, when the CampTix Admin Flags plugin is active, as both
- * blueprints install it. Two flags: Volunteer, on the attendees with a
- * Volunteer ticket, and Organizer, on every 12th attendee.
+ * blueprints install it. Two flags: Volunteer, on every 8th attendee, and
+ * Organizer, on every 12th, so some attendees have both. The ticket types
+ * are only General and Microsponsor, so a Volunteer ticket is not confused
+ * with the Volunteer flag (asked for by Nilo).
  */
 function ctbd_sandbox_maybe_flag() {
 	if ( ! class_exists( 'CampTix_Admin_Flags_Addon' ) || get_option( 'ctbd_sandbox_flags' ) ) {
@@ -259,15 +261,7 @@ function ctbd_sandbox_maybe_flag() {
 	);
 	update_option( 'camptix_options', $options );
 
-	$volunteer_ticket = get_posts(
-		array(
-			'post_type'      => 'tix_ticket',
-			'title'          => 'Volunteer',
-			'posts_per_page' => 1,
-			'fields'         => 'ids',
-		)
-	);
-	$attendees        = get_posts(
+	$attendees = get_posts(
 		array(
 			'post_type'      => 'tix_attendee',
 			'post_status'    => 'any',
@@ -279,7 +273,7 @@ function ctbd_sandbox_maybe_flag() {
 	);
 	foreach ( $attendees as $position => $attendee_id ) {
 		delete_post_meta( $attendee_id, 'camptix-admin-flag' );
-		if ( $volunteer_ticket && (int) get_post_meta( $attendee_id, 'tix_ticket_id', true ) === $volunteer_ticket[0] ) {
+		if ( 0 === ( $position + 1 ) % 8 ) {
 			add_post_meta( $attendee_id, 'camptix-admin-flag', 'volunteer' );
 		}
 		if ( 0 === ( $position + 1 ) % 12 ) {
@@ -412,10 +406,8 @@ function ctbd_sandbox_seed() {
 
 	$tickets = array();
 	foreach ( array(
-		'General'   => 25,
-		'Speaker'   => 0,
-		'Sponsor'   => 0,
-		'Volunteer' => 0,
+		'General'      => 25,
+		'Microsponsor' => 100,
 	) as $name => $price ) {
 		$tickets[ $name ] = ctbd_sandbox_insert(
 			'tix_ticket',
@@ -503,7 +495,8 @@ function ctbd_sandbox_attendees( $questions, $tickets ) {
 	$cities      = array( 'Madrid', 'Barcelona', 'Sevilla', 'Valencia', 'Bilbao', 'Zaragoza', 'A Coruña', 'Las Palmas de Gran Canaria', 'Lisboa', 'Porto', 'Lyon', 'Milano', 'Berlin', 'Dublin', '' );
 	$countries   = ctbd_sandbox_countries();
 	$sizes       = array( 'XS', 'S', 'M', 'L', 'XL', 'XXL' );
-	$ticket_mix  = array( 'General', 'General', 'General', 'General', 'General', 'General', 'Speaker', 'Sponsor', 'Volunteer' );
+	// Nine entries, as before, so the seeded random names stay the same.
+	$ticket_mix = array( 'General', 'General', 'General', 'General', 'General', 'General', 'General', 'General', 'Microsponsor' );
 
 	// The first attendee, and so the first badge: a real person with a public
 	// Gravatar and WordPress.org profile. The ticket and the T-shirt size are
@@ -520,7 +513,7 @@ function ctbd_sandbox_attendees( $questions, $tickets ) {
 				'tix_last_name'      => 'Mullenweg',
 				'tix_email'          => 'matt@mullenweg.com',
 				'tix_receipt_email'  => 'matt@mullenweg.com',
-				'tix_ticket_id'      => $tickets['Speaker'],
+				'tix_ticket_id'      => $tickets['General'],
 				'tix_timestamp'      => strtotime( '2026-08-01 09:00:00' ),
 				'tix_access_token'   => md5( 'ctbd-sandbox-order-matt' ),
 				'tix_edit_token'     => md5( 'ctbd-sandbox-edit-matt' ),
@@ -602,7 +595,7 @@ function ctbd_sandbox_attendees( $questions, $tickets ) {
 					'tix_timestamp'      => $timestamp,
 					'tix_access_token'   => $access_token,
 					'tix_edit_token'     => md5( 'ctbd-sandbox-edit-' . $index ),
-					'tix_payment_method' => 'General' === $ticket ? 'stripe' : 'none',
+					'tix_payment_method' => 'stripe',
 					'tix_username'       => $username,
 					'tix_questions'      => array(
 						$questions['country'] => $countries[ mt_rand( 0, count( $countries ) - 1 ) ],

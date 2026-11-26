@@ -23,9 +23,10 @@ const CTBD_BADGE_POST_TYPE = 'ctbd_badge';
  */
 function ctbd_register_badge_post_type() {
 	$labels = array(
-		// The list's title, the same as its menu item.
-		'name'               => ctbd_camptix_is_active() ? __( 'Badge Designer', 'camptix-badge-designer' ) : __( 'Badges', 'camptix-badge-designer' ),
-		'singular_name'      => __( 'Badge design', 'camptix-badge-designer' ),
+		// The name WordPress shows for the post type, as in Tools › Export,
+		// and the list's title (decided by Nilo). The menu keeps its own names.
+		'name'               => __( 'Badge Design', 'camptix-badge-designer' ),
+		'singular_name'      => __( 'Badge Design', 'camptix-badge-designer' ),
 		'menu_name'          => ctbd_camptix_is_active() ? __( 'Badge Designer', 'camptix-badge-designer' ) : __( 'Badges', 'camptix-badge-designer' ),
 		'all_items'          => ctbd_camptix_is_active() ? __( 'Badge Designer', 'camptix-badge-designer' ) : __( 'All badges', 'camptix-badge-designer' ),
 		'add_new'            => __( 'Add new badge', 'camptix-badge-designer' ),

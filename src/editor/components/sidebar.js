@@ -22,7 +22,6 @@ import {
 import { MmField } from './mm-field';
 import { AttendeesList } from './attendees-list';
 import { ElementPanel } from './element-panel';
-import { DesignPanel } from './design-panel';
 import { scriptById, sortScripts } from '../../shared/scripts';
 import { fontLibraryUrl, isInstalled } from '../fonts';
 import { FontLink } from './font-link';
@@ -695,10 +694,6 @@ function DocumentTab( props ) {
 				missing={ props.missing }
 				scriptStats={ props.scriptStats }
 				onGoTo={ props.onGoTo }
-				design={ props.design }
-				updateDesign={ props.updateDesign }
-			/>
-			<DesignPanel
 				design={ props.design }
 				updateDesign={ props.updateDesign }
 			/>
