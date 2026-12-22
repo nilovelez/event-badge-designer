@@ -4,7 +4,7 @@ Tags: camptix, wordcamp, badges, pdf, events
 Requires at least: 7.0
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 0.1.0
+Stable tag: 1.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -35,11 +35,27 @@ Features:
 * The PDF is made in your browser: nothing is generated or stored on the server.
 * Badge designs are posts: export them with Tools › Export to reuse them on next year's site.
 
+[User guide](https://nilovelez.github.io/event-badge-designer/), with every step from the background to the print shop.
+
 == Privacy ==
 
 * Attendee email addresses never leave the server: the editor receives a SHA-256 hash of each address, as Gravatar requires. On WordCamp.org, it also receives the hash of the attendee's WordPress.org account address, used when the ticket address has no Gravatar.
-* To show and print Gravatars, your browser requests the images from gravatar.com with those hashes. See the Gravatar privacy policy: https://automattic.com/privacy/
+* A CSV file you upload is a normal file of the Media Library: anyone who knows its address can download it. Delete it once the badges are printed.
 * The plugin stores only the badge designs, as posts of its own `ctbd_badge` type. Like any other content of the site, they stay when the plugin is uninstalled.
+
+== External services ==
+
+The plugin uses [Gravatar](https://gravatar.com/), by Automattic, to get the attendees' photos. When a badge design has a Gravatar box, your browser requests each attendee's image from gravatar.com, both in the editor and when it makes the PDF. The request carries the SHA-256 hash of the attendee's email address, never the address itself, and the image size and fallback you chose. Without a Gravatar box, nothing is requested.
+
+[Terms of service](https://wordpress.com/tos/), [privacy policy](https://automattic.com/privacy/).
+
+== Source code ==
+
+The JavaScript files in `build/` are compiled. Their source code, and the rest of the development files, are at https://github.com/nilovelez/event-badge-designer, in `src/`. To build them, with Node.js 20.18 or later:
+
+`npm install && npm run build`
+
+The build includes [pdf-lib](https://github.com/Hopding/pdf-lib) and [its fontkit](https://github.com/Hopding/fontkit) (MIT), [PDF.js](https://github.com/mozilla/pdf.js) (Apache 2.0), [woff2-encoder](https://www.npmjs.com/package/woff2-encoder) (MIT) and the QR code encoder of [LadyQR](https://github.com/nilovelez/ladyqr) (GPLv2 or later). Their licenses are in `build/licenses.txt`. The Inter font comes with its license (SIL Open Font License) in `fonts/inter/`.
 
 == Frequently Asked Questions ==
 
@@ -51,11 +67,24 @@ From CampTix, live, when it is active on the site: only paid tickets get a badge
 
 The QR code links to the attendee's WordPress.org profile, so it needs their WordPress.org username. Tickets without a valid username get no QR code; the Generate PDF dialog says how many.
 
+= Can I use a badge design on another site? =
+
+Yes: export it with Tools > Export (Badge Designs) and import it with the WordPress importer. The files are not in the export, so the editor asks you to choose the background again, unless the same file is already there. With a CSV file, choose it again in Data source.
+
 = What happens with names that do not fit? =
 
 Text shrinks to 80% of its size at most. If it still does not fit, it is cut after the last whole letter and ends with an ellipsis (…). The editor marks it and the Attendees panel lists who is affected.
 
+== Screenshots ==
+
+1. The editor: place the attendee's name, photo and QR code over your badge artwork.
+2. Several badge designs, each for its own attendees.
+3. Choose who gets each badge, by CampTix ticket type and admin flag.
+4. Start from the default badge or from your own artwork.
+5. Preview any badge as it will print.
+6. Generate one print-ready PDF, for everyone or for a range.
+
 == Changelog ==
 
-= 0.1.0 =
-* Initial development version.
+= 1.0.0 =
+* First version.

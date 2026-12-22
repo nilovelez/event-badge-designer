@@ -47,6 +47,7 @@ require CTBD_PLUGIN_DIR . 'includes/camptix.php';
 require CTBD_PLUGIN_DIR . 'includes/attendees.php';
 require CTBD_PLUGIN_DIR . 'includes/csv.php';
 require CTBD_PLUGIN_DIR . 'includes/source.php';
+require CTBD_PLUGIN_DIR . 'includes/import.php';
 
 $failures = 0;
 function check( $label, $actual, $expected ) {
@@ -238,6 +239,26 @@ check( 'csv: only the last name', array( $parsed['attendees'][0]['firstName'], $
 $sample = ctbd_read_csv( CTBD_PLUGIN_DIR . 'sample-data/attendees-sample.csv' );
 $sample = ctbd_parse_attendees( ctbd_apply_csv_columns( $sample, ctbd_csv_columns( $sample['header'], array() ) ) );
 check( 'sample csv: Matt with username and questions', array( $sample['attendees'][0]['firstName'], $sample['attendees'][0]['username'], $sample['attendees'][0]['answers'] ), array( 'Matt', 'matt', array( 'job-title' => 'Co-founder of WordPress', 'city' => 'Houston' ) ) );
+
+// Badge designs imported on another site (milestone 18).
+$imported = array(
+	'background' => array( 'id' => 7 ),
+	'elements'   => array(
+		array(
+			'fallback'      => 'image',
+			'fallbackImage' => 8,
+		),
+		array(
+			'fallback'      => 'retro',
+			'fallbackImage' => 9,
+		),
+	),
+);
+check( 'import: nothing missing, nothing changes', ctbd_design_without_files( $imported, array() ), $imported );
+$cleaned = ctbd_design_without_files( $imported, array( 7, 8 ) );
+check( 'import: missing background taken out', $cleaned['background'], null );
+check( 'import: missing image taken out', $cleaned['elements'][0], array( 'fallback' => '404', 'fallbackImage' => 0 ) );
+check( 'import: the image that is there stays', $cleaned['elements'][1], $imported['elements'][1] );
 
 echo $failures ? "\n$failures failed\n" : "\nAll passed\n";
 exit( $failures ? 1 : 0 );

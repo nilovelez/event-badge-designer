@@ -27,7 +27,8 @@ This file is the single source of working rules for any agent or person picking 
 | `fonts/inter/` | Inter 4.1 static TTF files and their license. |
 | `src/editor/` | The badge editor (Badges admin page). |
 | `src/shared/` | Code shared by the editor and the PDF generator: text layout, QR codes, Gravatar URLs. |
-| `tools/` | Build helpers, and `make-fixtures.mjs` for the test backgrounds. |
+| `tools/` | Build helpers, `make-release.mjs` (`npm run release`, the release zip) and `make-fixtures.mjs` for the test backgrounds. |
+| `assets/`, `assets-src/` | Icon, banner and screenshots of the WordPress.org page, and the HTML pages and script they are made with. Not in the zip: they go to the `assets/` folder of the SVN. |
 | `tests/` | Test fixtures, all invented (backgrounds, a WOFF2 font), PHP tests (`php tests/php/attendees-test.php`) and JavaScript tests (`npm run test:js`, after `npm run fetch-test-fonts` downloads the Noto fonts into the ignored `tests/fonts/`). |
 | `test-data/` | Real CampTix exports for testing. Ignored by Git: never commit them. |
 | `sample-data/` | `attendees-sample.csv`, the sample attendee list linked from the new badge wizard and included in the plugin: invented except for Matt Mullenweg's public email address and username. The only CSV allowed in Git. |
@@ -60,6 +61,14 @@ The project follows the `wp-agentic-workflow` skill (https://github.com/nilovele
 - WordPress Coding Standards: `composer install` once, then `composer lint` before every commit that touches PHP (`composer fix` for automatic fixes). Plugin Check must be clean before any release.
 - Readable, simple code: a plain loop or `if` over clever one-liners.
 - Development files stay out of the release zip through `export-ignore` in `.gitattributes`. Add any new development file or folder there.
+
+### Releases
+
+1. Same version in the plugin header, `CTBD_VERSION`, `Stable tag` and `package.json`, with its changelog in `readme.txt`. Commit.
+2. `npm run release` makes `event-badge-designer-<version>.zip` (ignored by Git). It stops if something does not match.
+3. Plugin Check on the extracted zip. On Windows it fails in the Playground CLI (WordPress/wordpress-playground#4998); use the Studio site: `studio wp --path <site> plugin check <extracted folder> --include-experimental`.
+4. With Nilo's OK: merge into `main` and tag the version in Git.
+5. Once the plugin is in the directory: `trunk/` and `tags/<version>/` get the zip's files, and the SVN `assets/` folder gets the repo's `assets/`. Only finished versions, also in `trunk`: WordCamp.org may load it. An agent prepares it; Nilo makes the SVN commit.
 
 ### Test sites
 

@@ -26,17 +26,29 @@ Where the work stands, so anyone can pick it up. Update it at the end of every s
    - Fixed the same day, from MakarandMane's feedback in #2286 (2026-12-03): the editor going blank before WordPress 7.2 when the "text is cut" notice showed or hid while the font notice was on screen (`FontNotice` needed a plain-text `spokenMessage`), and the attendee number field, too narrow for three digits. His suggestions are not decided yet: scale a PDF background proportionally, a note in the guide about exporting from Canva with bleed and no crop marks, and a documented "Name on badge" ticket question. A background per role is covered by one badge design per role.
    - The Playground blueprints use the latest WordPress and ignore `--wp`: to test 7.0 or 7.1, use a copy of the blueprint with that version in `preferredVersions`.
 2. Nilo's review of milestones 14 to 17, already in `main`.
-3. Milestone 18, the WordPress.org directory release (`docs/milestones.md`), after Nilo's OK. It includes checking attachments when a badge design is imported on another site.
+3. Milestone 18, the WordPress.org directory release: done, waiting for Nilo's review (below).
 4. Nilo's review of milestones 9 to 13, still pending, and presenting milestone 10.
-### Left for the directory release (milestone 18)
+### Directory release (milestone 18)
 
-- Icon, banner and screenshots for WordPress.org (`assets/`).
-- `readme.txt`: links to the source code and how to build it (`build/` is compiled), a Screenshots section, the changelog for 1.0.0.
-- README: how to contribute.
-- A script that builds the release zip (`git archive` plus `build/`), and Plugin Check on it.
-- Checking the attachments when a badge design is imported on another site.
-- The version, 1.0.0, in the plugin header, `readme.txt` and `package.json`.
-- Once published, the demo can install the plugin from the directory and the `dist` branch can go.
+In `main` and tagged `1.0.0` since 2026-12-22, not submitted yet: imported badge designs keep only the files that are the same (`includes/import.php`), `readme.txt`, contributing notes, version 1.0.0, `npm run release`, and the images in `assets/`. Plugin Check is clean on the zip, and the zip works on a clean WordPress 7.0.
+
+Left:
+
+- The final icon: Nilo has the design and will provide it; `assets/icon-*.png` is a placeholder.
+- The banner and the directory screenshots are provisional too (Nilo): they get redone with a test user he will provide, Manolito, instead of the drawn portrait (`assets-src/avatar.svg`).
+- Nilo tells the Plugins team about the new name and submits the zip to the directory.
+- After the approval: the first SVN commit (see "Releases" in `AGENTS.md`). Then the demo can install the plugin from the directory and the `dist` branch can go.
+
+### Moving to another computer (2026-12-22)
+
+Nilo is moving the project from a Windows computer to a Mac, copying the folder as it is. On the Mac:
+
+- Install the dependencies again, since `node_modules/` and `vendor/` come from Windows: `rm -rf node_modules vendor && npm ci && composer install && npm run build`. Then run the checks in `README.md`.
+- The Studio site is not in the folder: create it again if needed, now as `event-badge-designer`.
+- `assets-src/render-assets.mjs` uses Edge unless told otherwise: `node assets-src/render-assets.mjs chrome`.
+- `test-data/scripts/` (ignored by Git) has the working scripts used for the guide and directory screenshots and for the import test. They have Windows paths and addresses to adapt.
+- Plugin Check was run with version 2.1.0, in Studio. Run it again on the zip with the latest version, which failed here only because of Playground on Windows.
+- To add to `docs/lessons-learned.md` in `wp-agentic-workflow`, which was not on the Windows computer: the Playground CLI on Windows cannot run Plugin Check 2.2.0 (WordPress/wordpress-playground#4998); a blueprint's `preferredVersions` wins over `--wp`; before WordPress 7.2, a `Notice` with JSX children needs a plain-text `spokenMessage` or it can crash the editor; wait for "Ready!" in the Playground output, since the port answers earlier.
 
 ### Decided for the directory release (Nilo, 2026-12-22)
 

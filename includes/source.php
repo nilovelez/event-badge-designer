@@ -103,6 +103,7 @@ function ctbd_validate_source( $source ) {
  * @return array Data source.
  */
 function ctbd_get_source( $post_id ) {
+	ctbd_check_imported_badge( $post_id );
 	return ctbd_sanitize_source( get_post_meta( $post_id, CTBD_SOURCE_META, true ) );
 }
 

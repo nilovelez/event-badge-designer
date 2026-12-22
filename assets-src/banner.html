@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Banner</title>
+<!-- WordPress.org banner, designed at 1544x500. editor.png is a capture of the editor at double size. -->
+<style>
+	@font-face {
+		font-family: Inter;
+		font-weight: 400;
+		src: url( ../fonts/inter/Inter-Regular.ttf );
+	}
+
+	@font-face {
+		font-family: Inter;
+		font-weight: 700;
+		src: url( ../fonts/inter/Inter-Bold.ttf );
+	}
+
+	body {
+		margin: 0;
+		width: 1544px;
+		height: 500px;
+		overflow: hidden;
+		position: relative;
+		background: #1a2fa8;
+		color: #fff;
+		font-family: Inter;
+	}
+
+	/* The stripes of the default badge. */
+	.stripes {
+		position: absolute;
+		inset: 0;
+	}
+
+	.text {
+		position: absolute;
+		left: 72px;
+		top: 0;
+		height: 500px;
+		width: 540px;
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+	}
+
+	h1 {
+		margin: 0;
+		font-size: 84px;
+		line-height: 0.98;
+		letter-spacing: -0.035em;
+	}
+
+	p {
+		margin: 28px 0 0;
+		font-size: 29px;
+		line-height: 1.35;
+		color: #dfe5ff;
+		text-wrap: balance;
+	}
+
+	/* The editor without the admin menu, running off the bottom edge. */
+	.editor {
+		position: absolute;
+		left: 660px;
+		top: 44px;
+		width: 812px;
+		height: 480px;
+		overflow: hidden;
+		border-radius: 12px 12px 0 0;
+		box-shadow: 0 18px 50px rgba( 6, 14, 70, 0.55 );
+	}
+
+	.editor img {
+		position: absolute;
+		width: 934px;
+		left: -120px;
+		top: -24px;
+	}
+</style>
+</head>
+<body>
+	<svg class="stripes" viewBox="0 0 1544 500" aria-hidden="true">
+		<path d="M780 500 1280 0h264v500z" fill="#3858e9"/>
+		<path d="M1130 500 1544 86v414z" fill="#7b90f2"/>
+		<path d="M1370 500l174-174v174z" fill="#c9d3fb"/>
+	</svg>
+	<div class="text">
+		<h1>Event Badge Designer</h1>
+		<p>Design your attendees' badges in WordPress and get one print-ready PDF.</p>
+	</div>
+	<div class="editor"><img src="editor.png" alt=""></div>
+</body>
+</html>

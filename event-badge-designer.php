@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Event Badge Designer
  * Description:       Design printed badges for your event's attendees, from CampTix or a CSV file, and get a print-ready PDF generated in the browser.
- * Version:           0.1.0
+ * Version:           1.0.0
  * Requires at least: 7.0
  * Requires PHP:      8.3
  * Author:            Nilo Vélez
@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'CTBD_VERSION', '0.1.0' );
+define( 'CTBD_VERSION', '1.0.0' );
 define( 'CTBD_PLUGIN_FILE', __FILE__ );
 define( 'CTBD_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'CTBD_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
@@ -30,6 +30,7 @@ require_once CTBD_PLUGIN_DIR . 'includes/design.php';
 require_once CTBD_PLUGIN_DIR . 'includes/default-design.php';
 require_once CTBD_PLUGIN_DIR . 'includes/badges.php';
 require_once CTBD_PLUGIN_DIR . 'includes/source.php';
+require_once CTBD_PLUGIN_DIR . 'includes/import.php';
 require_once CTBD_PLUGIN_DIR . 'includes/fonts.php';
 
 if ( is_admin() ) {
