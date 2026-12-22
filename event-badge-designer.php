@@ -27,6 +27,7 @@ require_once CTBD_PLUGIN_DIR . 'includes/camptix.php';
 require_once CTBD_PLUGIN_DIR . 'includes/attendees.php';
 require_once CTBD_PLUGIN_DIR . 'includes/csv.php';
 require_once CTBD_PLUGIN_DIR . 'includes/design.php';
+require_once CTBD_PLUGIN_DIR . 'includes/pdf-preview.php';
 require_once CTBD_PLUGIN_DIR . 'includes/default-design.php';
 require_once CTBD_PLUGIN_DIR . 'includes/badges.php';
 require_once CTBD_PLUGIN_DIR . 'includes/source.php';

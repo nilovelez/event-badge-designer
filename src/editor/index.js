@@ -8,6 +8,7 @@ import {
 	useRef,
 	useState,
 } from '@wordpress/element';
+import apiFetch from '@wordpress/api-fetch';
 import { __, sprintf } from '@wordpress/i18n';
 import { Notice } from '@wordpress/components';
 import { Toolbar } from './components/toolbar';
@@ -17,8 +18,8 @@ import { BackgroundSizeDialog } from './components/background-size-dialog';
 import { GenerateDialog, PreviewDialog } from './components/pdf-dialogs';
 import { useAttendees, useDesign, withNameOption } from './use-design';
 import { layoutTextBox, useFonts } from './fonts';
-import { newElement } from './elements';
-import { readPdfPageSize } from './pdf';
+import { areDefaultElements, defaultElements, newElement } from './elements';
+import { readPdfPageSize, savePdfPreview } from './pdf';
 import { round1 } from './geometry';
 import { sortScripts } from '../shared/scripts';
 import './editor.scss';
@@ -48,6 +49,18 @@ const MEDIA_FRAMES = {
 };
 const mediaFrames = {};
 const mediaCallbacks = {};
+
+/**
+ * URL of the preview image of a file picked in the Media Library.
+ *
+ * @param {Object} attachment Attachment, as the Media Library gives it.
+ * @return {string} URL, empty for a PDF without a preview.
+ */
+function attachmentPreview( attachment ) {
+	const sizes = attachment.sizes || {};
+	const size = sizes.medium || sizes.full;
+	return size ? size.url : '';
+}
 
 /**
  * Opens the Media Library to pick a file.
@@ -280,7 +293,7 @@ function App() {
 		redo,
 		history,
 		backgroundFile,
-		setBackgroundFile,
+		addBackgroundFile,
 		images,
 		pendingBackground,
 		addImage,
@@ -295,6 +308,7 @@ function App() {
 	// A background waiting for the organizer to confirm its print size.
 	const [ pending, setPending ] = useState( null );
 	const [ error, setError ] = useState( null );
+	const [ loadingDefault, setLoadingDefault ] = useState( false );
 	// 'preview' or 'generate' while a PDF dialog is open.
 	const [ pdfDialog, setPdfDialog ] = useState( null );
 
@@ -470,6 +484,32 @@ function App() {
 		return () => document.removeEventListener( 'keydown', onKeyDown );
 	} );
 
+	// A PDF background without a preview image, because the server cannot make
+	// it, gets one for the sidebar, the list of badge designs and the Media
+	// Library. Tried once; if it fails, the background works the same.
+	const previewTried = useRef( new Set() );
+	const currentBackground = design && design.background;
+	useEffect( () => {
+		if (
+			! currentBackground ||
+			currentBackground.type !== 'pdf' ||
+			! backgroundFile ||
+			backgroundFile.preview ||
+			previewTried.current.has( currentBackground.id )
+		) {
+			return;
+		}
+		previewTried.current.add( currentBackground.id );
+		savePdfPreview( currentBackground.id, backgroundFile.url )
+			.then( ( preview ) =>
+				addBackgroundFile( currentBackground.id, {
+					...backgroundFile,
+					preview,
+				} )
+			)
+			.catch( () => {} );
+	}, [ currentBackground, backgroundFile, addBackgroundFile ] );
+
 	// A background chosen in the new badge wizard is applied once, as if
 	// just picked: the editor reads its size and asks for the print size.
 	const pendingApplied = useRef( false );
@@ -501,12 +541,19 @@ function App() {
 	}
 
 	function applyBackground( background, file, size, folded ) {
-		setBackgroundFile( file );
+		if ( background ) {
+			addBackgroundFile( background.id, file );
+		}
 		updateDesign( ( current ) => ( {
 			...current,
 			background,
 			size: size || current.size,
 			folded: folded === undefined ? current.folded : folded,
+			// The elements a new design starts with, laid out for the new size.
+			elements:
+				size && areDefaultElements( current.elements, current.size )
+					? defaultElements( size )
+					: current.elements,
 		} ) );
 	}
 
@@ -553,10 +600,40 @@ function App() {
 			return;
 		}
 
-		// The dialog asks for the badge type, and for the size when the
-		// background does not fit the current page.
-		const file = { url: attachment.url, filename: attachment.filename };
+		// The dialog asks for the print size and the badge type.
+		const file = {
+			url: attachment.url,
+			filename: attachment.filename,
+			preview: attachmentPreview( attachment ),
+		};
 		setPending( { background, file } );
+	}
+
+	// The default background, copied to the Media Library if it is not there,
+	// with its own print size. The elements stay where they are, unless nobody
+	// changed them: then they are those of the default badge.
+	async function pickDefaultBackground() {
+		setError( null );
+		setLoadingDefault( true );
+		try {
+			const response = await apiFetch( {
+				path: '/ctbd/v1/default-background',
+				method: 'POST',
+			} );
+			const { background, size } = response.design;
+			addBackgroundFile( background.id, response.background );
+			updateDesign( ( current ) => ( {
+				...current,
+				background,
+				size,
+				elements: areDefaultElements( current.elements, current.size )
+					? response.design.elements
+					: current.elements,
+			} ) );
+		} catch ( e ) {
+			setError( e.message || String( e ) );
+		}
+		setLoadingDefault( false );
 	}
 
 	const selectBackground = () =>
@@ -606,6 +683,8 @@ function App() {
 					design={ design }
 					backgroundFile={ backgroundFile }
 					onSelectBackground={ selectBackground }
+					onDefaultBackground={ pickDefaultBackground }
+					loadingDefault={ loadingDefault }
 					attendee={ attendee }
 					fonts={ fonts }
 					layouts={ layouts }
@@ -636,13 +715,9 @@ function App() {
 					onPickImage={ pickFallbackImage }
 					onDelete={ deleteElement }
 					onSelectBackground={ selectBackground }
+					onDefaultBackground={ pickDefaultBackground }
+					loadingDefault={ loadingDefault }
 					onRemove={ () => applyBackground( null, null ) }
-					onFixSize={ () =>
-						setPending( {
-							background: design.background,
-							file: backgroundFile,
-						} )
-					}
 				/>
 			</div>
 			{ pdfDialog === 'preview' && (
@@ -668,6 +743,7 @@ function App() {
 			{ pending && (
 				<BackgroundSizeDialog
 					background={ pending.background }
+					previous={ design.background }
 					size={ design.size }
 					folded={ design.folded }
 					onCancel={ () => setPending( null ) }

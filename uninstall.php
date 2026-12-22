@@ -19,3 +19,4 @@ delete_option( 'ctbd_design' );
 // Which attachment is the default background. The attachment itself stays,
 // like the rest of the Media Library: badge designs may use it.
 delete_option( 'ctbd_default_background' );
+delete_option( 'ctbd_default_background_camptix' );

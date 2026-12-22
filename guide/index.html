@@ -188,7 +188,7 @@ th { background: var(--soft); }
 <p class="lead">Design your attendee badges in wp-admin, place the attendees' names, Gravatars and QR codes over your own artwork, and get one print-ready PDF for the print shop. The PDF is made in your browser: no extra software, no spreadsheets, no scripts.</p>
 
 <figure>
-	<a href="images/editor.webp"><img src="images/editor.webp" alt="The Badge Designer editor in wp-admin: a WordCamp Europe badge with Matt Mullenweg's photo, name, job title and QR code, the toolbar on top and the settings sidebar on the right." width="1440" height="900"></a>
+	<a href="images/editor-overview.webp"><img src="images/editor-overview.webp" alt="The Badge Designer editor in wp-admin: a WordCamp Europe badge with Manuel Stone's photo, name, job title and QR code, the toolbar on top and the settings sidebar on the right." width="1440" height="900"></a>
 	<figcaption>The editor, under Tickets › Badge Designer, showing the first attendee of the demo site.</figcaption>
 </figure>
 
@@ -216,7 +216,7 @@ th { background: var(--soft); }
 <p><a class="button" href="https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/nilovelez/event-badge-designer/main/sandbox/demo-blueprint.json">Open the live demo</a></p>
 <ul>
 	<li>It takes about 40 seconds to load: it installs WordPress, CampTix from the WordCamp.org code and this plugin, and creates the tickets and the attendees.</li>
-	<li>It opens the list of badge designs, with two samples on the WordCamp Europe 2025 badge: Attendees, and Organizers &amp; Volunteers. Click one to open the editor, or <strong>Add new design</strong> to make your own.</li>
+	<li>It opens the list of badge designs, with two samples on the default badge: Attendees, and Organizers &amp; Volunteers. Click one to open the editor, or <strong>Add new design</strong> to make your own.</li>
 	<li>The 140 attendees are invented, except the first one, Matt Mullenweg, with his public Gravatar and WordPress.org profile, so you can see a complete badge.</li>
 	<li>Everything happens in your browser and nothing is kept: reload the page and you get a fresh site. Change anything you like.</li>
 </ul>
@@ -248,10 +248,11 @@ th { background: var(--soft); }
 <h3 id="csv">Without CampTix: a CSV file</h3>
 <p>On a site without CampTix, the attendee list is a CSV file you upload to the Media Library: the attendee export of a WordCamp site (Tickets › Tools › Export), or a file of your own. The first step links to a sample file. A <strong>Columns</strong> step then asks what each column holds:</p>
 <ul>
-	<li>The columns of a CampTix export are recognized. For any other file, choose at least the first or the last name.</li>
+	<li>The columns of a CampTix export are recognized, in English or in the language of your WordPress profile: to use the export of a WordCamp in Spanish, set your profile to Spanish. For any other file, choose at least the first or the last name.</li>
 	<li>The email address is needed for the Gravatars, and the WordPress.org username or profile URL for the QR codes.</li>
-	<li>Any other column, such as a job title or a Wi-Fi password, can be a variable for the text boxes.</li>
+	<li>Any other column, such as a job title or a Wi-Fi password, is a variable for the text boxes. Set those you do not need to <strong>Don't use</strong>. Questions about allergies, food or accessibility start that way.</li>
 	<li>When a column holds the ticket type, you can choose which types get the badge.</li>
+	<li>The columns can be separated by commas, semicolons (as Excel does in many languages) or tabs.</li>
 </ul>
 <figure>
 	<a href="images/wizard-columns.webp"><img src="images/wizard-columns.webp" alt="The Columns step with the sample file: each column, its value in the first row, and what it is used as: purchase date, ticket type, first name, last name, email address, WordPress.org username, and two variables." loading="lazy"></a>
@@ -290,19 +291,21 @@ th { background: var(--soft); }
 <h3 id="background-format">File format</h3>
 <ul>
 	<li><strong>PDF (recommended):</strong> export your artwork as a PDF with bleed. It stays vector in the final PDF, so it prints sharp at any size, and the badges file stays small. Only the first page is used. Export it without crop marks: the plugin adds them.</li>
+	<li><strong>From Canva:</strong> create the design in millimeters, not in pixels, or the PDF comes out much smaller than your badge. When you download it as PDF Print, include the bleed but not the crop marks: Canva joins both in one option, so set your design to the size with bleed, extend the artwork to its edges and leave that option off.</li>
 	<li><strong>PNG or JPG:</strong> fine too, at 300 dpi for print. The editor shows the resolution and warns when it is too low: 100 × 150 mm with 3 mm bleed needs 1252 × 1843 pixels.</li>
 </ul>
 
 <h3 id="background-upload">Choose the background</h3>
-<p>In the <strong>Document</strong> tab, open <strong>Background</strong> and choose the file from the Media Library (or upload it there).</p>
+<p>In the <strong>Document</strong> tab, open <strong>Background</strong> and choose the file from the Media Library (or upload it there). <strong>Use default</strong> puts the default badge background, included with the plugin (with the WordPress logo on sites with CampTix), with its own print size; your elements stay where they are.</p>
 <figure class="is-narrow">
 	<a href="images/panel-background.webp"><img src="images/panel-background.webp" alt="The Background panel with demo-background.pdf, PDF vector, 112.5 × 159.2 mm, and the Replace and Remove buttons." loading="lazy"></a>
 </figure>
-<p>The editor then asks for the badge type, single or folded, and checks the background against the print size:</p>
+<p>The editor then asks for the print size, how much of the file is bleed, and the badge type, single or folded:</p>
 <ul>
-	<li>A PDF knows its physical size. If it matches the page with bleed, it is used as it is. If not, the editor shows the PDF's size and asks how much of it is bleed, and sets the print size from it.</li>
-	<li>An image only has pixels. If its proportions match, it is used as it is. If not, the editor asks for the badge width and the bleed, and the height follows the image's proportions.</li>
-	<li>If you change the print size later and the background no longer fits, the editor warns that it is stretched and offers to adjust the print size.</li>
+	<li>The width and the height are linked, as the chain under them shows: change one and the other follows. The background always keeps its proportions, so it is never stretched or cropped.</li>
+	<li>The proportions are those of the whole file, bleed included. A file of 110 × 160 mm with 5 mm of bleed makes a badge of 100 × 150 mm; at 200 mm wide, it is 295.5 mm high.</li>
+	<li>For a PDF, the editor proposes its real size. For an image, which only has pixels, it proposes the current width.</li>
+	<li>You can change the size later in <strong>Print size</strong>. If you need other proportions, change the artwork and choose the new file.</li>
 </ul>
 
 <h2 id="editor">The editor at a glance</h2>
@@ -314,7 +317,7 @@ th { background: var(--soft); }
 <p>Your work is saved automatically a second after each change, and the toolbar says so ("Saved"). Close the page and come back later: everything is as you left it.</p>
 
 <h3 id="print-size">Print size</h3>
-<p>Width, height and bleed in millimeters of one side, the badge type (single or folded), the safe area, crop marks (on by default), a mark for the lanyard hole (on by default) and whether the guides are shown.</p>
+<p>Width, height and bleed in millimeters of one side (the width and the height are linked when there is a background), the badge type (single or folded), the safe area, crop marks (on by default), a mark for the lanyard hole (on by default) and whether the guides are shown.</p>
 <ul>
 	<li><strong>Mark for the lanyard hole:</strong> a small line at the top center of every badge, about 15 mm long, to help punch the hole in the center. On a folded badge it starts at the fold. Turn it off if your artwork already marks the hole.</li>
 	<li>If you make the badge smaller and some elements end up past its edge, they are marked in red and listed in the <strong>Print size</strong> and <strong>Elements</strong> panels. <strong>Move them inside</strong> brings them back within the safe area; an element wider than the safe area is centered on the badge.</li>
@@ -374,6 +377,15 @@ th { background: var(--soft); }
 	<a href="images/text-cut.webp"><img src="images/text-cut.webp" alt="A badge where the long last name Rodríguez de Castro y Montenegro Fernández does not fit: it is cut with an ellipsis, the box has a red dashed border and a warning icon, and the Attendees panel lists the attendee with text that is cut." loading="lazy"></a>
 	<figcaption>The box is marked in red on the canvas, and the Attendees panel lists every attendee affected. Click a name to jump to that badge.</figcaption>
 </figure>
+
+<h3 id="name-on-badge">Let attendees choose the name on their badge</h3>
+<p>The name on a ticket is not always the one people use. For example, many South Indian names are long, and the part used every day is the last one, the first to be cut. The best solution is to ask:</p>
+<ol>
+	<li>Before you sell tickets, add a question to them, for example "Name on badge".</li>
+	<li>Make it <strong>required</strong>: an attendee who leaves it empty gets a badge without a name.</li>
+	<li>In the badge editor, use its variable, <code>{question:name-on-badge}</code>, in the text box of the name.</li>
+</ol>
+<p>In a CSV file, a column with that name works the same way.</p>
 
 <h3 id="other-scripts">Names in other scripts</h3>
 <p>Inter, the font included with the plugin, covers Latin (Vietnamese included), Greek and Cyrillic. It has no Japanese, Chinese, Korean, Indic scripts, Arabic, Hebrew or Thai. A font can only print the characters it has, so when the font of a text box lacks some characters of an attendee, that attendee's text prints in a fallback font, the first of these that has them all:</p>
@@ -438,7 +450,7 @@ th { background: var(--soft); }
 <h3 id="preview">Preview one badge</h3>
 <p><strong>Preview badge</strong> makes the PDF of the attendee on screen and shows it, exactly as the print shop will get it, crop marks included. Download it to print a test copy.</p>
 <figure class="is-dialog">
-	<a href="images/preview.webp"><img src="images/preview.webp" alt="The Preview dialog showing the one-page PDF of Matt Mullenweg's badge with crop marks, 124.5 × 171.2 mm." loading="lazy"></a>
+	<a href="images/preview.webp"><img src="images/preview.webp" alt="The Preview dialog showing the one-page PDF of Manuel Stone's badge with crop marks, 124.5 × 171.2 mm." loading="lazy"></a>
 </figure>
 
 <h3 id="generate">Generate all the badges</h3>

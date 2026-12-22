@@ -142,6 +142,8 @@ bor0 found in WordPress/wordcamp.org#2286 that CJK text printed "NO GLYPH" boxes
 - **The GitHub repository is renamed too.** GitHub redirects the old addresses of the repository and of its raw files, so the demo link already published keeps working, as long as no repository is created again with an old name. GitHub Pages does not redirect: the address of the user guide changed.
 - **Published from this repository:** no integration pull request any more. The package is `git archive` plus `build/`, copied to the plugin's SVN. The first published version is 1.0.0. WordCamp.org may load `trunk` (as it does with Akismet), so `trunk` only gets stable versions.
 - **Branches:** work on `development`; `main` is the stable version.
+- **Test user in the pictures:** the screenshots of the guide, the README and the WordPress.org directory, and the banner, show Manuel Stone (Manolito), Nilo's test user. The demo and the sample CSV keep Matt Mullenweg. The directory images are made on a sandbox where the invented attendees have short names and texts, so no warning about cut text shows.
+- **No job title in the default badge design:** not every event asks for it. If one day every event has that question, the plugin can be updated to add it.
 
 ## Build and the dist branch (decided by Nilo, milestone 9)
 
@@ -151,7 +153,7 @@ bor0 found in WordPress/wordcamp.org#2286 that CJK text printed "NO GLYPH" boxes
 ## Public demo (milestone 9)
 
 - `sandbox/demo-blueprint.json`: the same WordCamp sandbox as `sandbox/blueprint.json`, but everything comes from GitHub (CampTix from `WordPress/wordcamp.org` at a fixed commit, the sandbox folder from `main`, the plugin from `dist`), so it runs on playground.wordpress.net from a link. It loads in about 40 s.
-- The sandbox creates a sample design on the WordCamp Europe 2025 badge (102.5 × 149.2 mm with 5 mm bleed; background and layout provided by Nilo), unless the site already has a design. The design is written already complete, because the plugin may not be active yet, so its sanitizer does not run.
+- The sandbox creates two sample designs on the default badge of the plugin, with the job title and the location added (layout by Nilo), unless the site already has a design. It waits for the plugin to be active, to use its default background. Until 2026-12-22 it used the WordCamp Europe 2025 badge.
 - The first attendee is Matt Mullenweg, with the email address and username he publishes himself (decided by Nilo): the demo opens on a badge with a real Gravatar and QR code. The other attendees are invented and have neither.
 - Some ad blockers stop playground.wordpress.net from starting ("WordPress request transport did not start"); the demo then needs the blocker off for that site.
 

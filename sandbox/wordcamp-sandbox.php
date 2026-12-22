@@ -28,7 +28,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Version of the sandbox data. Raising it makes the next request delete the
  * sandbox attendees, tickets and questions and create them again.
  */
-const CTBD_SANDBOX_VERSION = 10;
+const CTBD_SANDBOX_VERSION = 12;
 
 /*
  * Stand-ins for the WordCamp.org functions CampTix calls. On WordCamp.org
@@ -158,7 +158,6 @@ function ctbd_sandbox_maybe_seed() {
 
 	ctbd_sandbox_delete();
 	ctbd_sandbox_seed();
-	ctbd_sandbox_design();
 	update_option( 'ctbd_sandbox_version', CTBD_SANDBOX_VERSION );
 	delete_option( 'ctbd_sandbox_flags' );
 	delete_option( 'ctbd_sandbox_lock' );
@@ -674,13 +673,20 @@ function ctbd_sandbox_other_scripts( &$attendees ) {
 }
 
 /**
- * Creates a sample badge design, so the editor opens with a badge ready to
- * print: the background in demo-background.pdf, next to this file, and the
- * Gravatar, the name, the job title and country, and the QR code. It is a
- * badge design post, created only when the site has none, so the
- * organizer's own badge designs are left alone.
+ * Creates the sample badge designs, so the editor opens with a badge ready
+ * to print: the default badge included in the plugin, which takes the job title
+ * and the location from the questions of the event. They are created once, as soon
+ * as the plugin is active, and only when the site has no badge designs, so
+ * the organizer's own are left alone.
  */
-function ctbd_sandbox_design() {
+function ctbd_sandbox_maybe_design() {
+	if ( ! function_exists( 'ctbd_default_badge_design' ) || ! post_type_exists( 'ctbd_badge' ) ) {
+		return;
+	}
+	// add_option() only succeeds for one of the requests of the first page load.
+	if ( get_option( 'ctbd_sandbox_design' ) || ! add_option( 'ctbd_sandbox_design', 1 ) ) {
+		return;
+	}
 	$existing = get_posts(
 		array(
 			'post_type'   => 'ctbd_badge',
@@ -693,125 +699,19 @@ function ctbd_sandbox_design() {
 		return;
 	}
 
-	$file = __DIR__ . '/demo-background.pdf';
-	if ( ! is_readable( $file ) ) {
+	$background_id = ctbd_default_background_id();
+	if ( is_wp_error( $background_id ) ) {
 		return;
 	}
+	$design = ctbd_default_badge_design( $background_id );
 
-	// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- A local file.
-	$upload = wp_upload_bits( 'demo-background.pdf', null, file_get_contents( $file ) );
-	if ( ! empty( $upload['error'] ) ) {
-		return;
-	}
-
-	$background_id = wp_insert_attachment(
-		array(
-			'post_title'     => 'Sample badge background',
-			'post_mime_type' => 'application/pdf',
-			'post_status'    => 'inherit',
-		),
-		$upload['file']
-	);
-	if ( ! $background_id ) {
-		return;
-	}
-
-	// The WordCamp Europe 2025 badge, provided by Nilo for the demo: 102.5 × 149.2 mm with
-	// 5 mm bleed, so the background page is 112.5 × 159.2 mm. Laid out by Nilo.
-	$design = array(
-		'version'    => 2,
-		'size'       => array(
-			'width'  => 102.5,
-			'height' => 149.2,
-			'bleed'  => 5,
-			'safe'   => 8.5,
-		),
-		'cropMarks'  => true,
-		'holeMark'   => true,
-		'folded'     => false,
-		'guides'     => true,
-		'background' => array(
-			'id'         => $background_id,
-			'type'       => 'pdf',
-			'pageWidth'  => 112.5,
-			'pageHeight' => 159.2,
-		),
-		'elements'   => array(
-			array(
-				'id'            => 'sample-gravatar',
-				'type'          => 'gravatar',
-				'x'             => 51.2,
-				'y'             => 21.4,
-				'width'         => 42.7,
-				'height'        => 42.7,
-				'shape'         => 'square',
-				'fallback'      => 'robohash',
-				'fallbackImage' => 0,
-			),
-			array(
-				'id'        => 'sample-first-name',
-				'type'      => 'text',
-				'content'   => '{first_name}',
-				'x'         => 9,
-				'y'         => 68.1,
-				'width'     => 84.6,
-				'height'    => 12.5,
-				'weight'    => '700',
-				'size'      => 26,
-				'font'      => 'Inter',
-				'color'     => '#1e1e1e',
-				'align'     => 'center',
-				'uppercase' => false,
-			),
-			array(
-				'id'        => 'sample-last-name',
-				'type'      => 'text',
-				'content'   => '{last_name}',
-				'x'         => 9,
-				'y'         => 81.1,
-				'width'     => 84.6,
-				'height'    => 9,
-				'weight'    => '600',
-				'size'      => 16,
-				'font'      => 'Inter',
-				'color'     => '#1e1e1e',
-				'align'     => 'center',
-				'uppercase' => false,
-			),
-			array(
-				'id'        => 'sample-job-country',
-				'type'      => 'text',
-				'content'   => '{question:job-title} · {question:country}',
-				'x'         => 9.3,
-				'y'         => 99,
-				'width'     => 84.3,
-				'height'    => 7,
-				'weight'    => '400',
-				'size'      => 10,
-				'font'      => 'Inter',
-				'color'     => '#1e1e1e',
-				'align'     => 'center',
-				'uppercase' => false,
-			),
-			array(
-				'id'     => 'sample-qr',
-				'type'   => 'qr',
-				'x'      => 65.5,
-				'y'      => 109.7,
-				'width'  => 26,
-				'height' => 26,
-			),
-		),
-	);
-
-	// The plugin may not be active yet while Playground sets the site up, so
-	// the design above is already complete, as the plugin would store it.
-	if ( function_exists( 'ctbd_sanitize_design' ) ) {
-		$design = ctbd_sanitize_design( $design );
-		if ( is_wp_error( $design ) ) {
-			return;
+	// The invented attendees have no Gravatar: a robot for each one.
+	foreach ( $design['elements'] as $index => $element ) {
+		if ( 'gravatar' === $element['type'] ) {
+			$design['elements'][ $index ]['fallback'] = 'robohash';
 		}
 	}
+
 	// Two badge designs with the same design, as Nilo asked (milestone 15):
 	// Attendees, for everyone without a flag, and Organizers & Volunteers,
 	// for the flagged team. What is stored is what is unchecked.
@@ -840,6 +740,7 @@ function ctbd_sandbox_design() {
 		}
 	}
 }
+add_action( 'init', 'ctbd_sandbox_maybe_design', 102 );
 
 /**
  * The status of an order: almost all are paid, a few are not.

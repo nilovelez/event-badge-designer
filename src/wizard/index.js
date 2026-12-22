@@ -186,11 +186,21 @@ function Steps( { labels, step } ) {
 	);
 }
 
-function CsvFileField( { file, onPick } ) {
+function CsvFileField( { file, onPick, setError } ) {
 	function choose() {
-		pickFile( 'csv', ( attachment ) =>
-			onPick( { id: attachment.id, filename: attachment.filename } )
-		);
+		pickFile( 'csv', ( attachment ) => {
+			if ( ! /\.csv$/i.test( attachment.filename ) ) {
+				setError(
+					__(
+						'The attendee list must be a CSV file.',
+						'event-badge-designer'
+					)
+				);
+				return;
+			}
+			setError( null );
+			onPick( { id: attachment.id, filename: attachment.filename } );
+		} );
 	}
 	return (
 		<div className="ctbd-wizard__group">
@@ -501,6 +511,13 @@ function DefaultBadgePreview() {
 			<rect x="28" y="70" width="54" height="7" rx="1" fill="#1e1e1e" />
 			<rect x="38" y="83" width="34" height="4" rx="1" fill="#8c8f94" />
 			<rect x="62.5" y="107.5" width="30" height="30" fill="#c3c4c7" />
+			{ /* With CampTix, the background has the WordPress logo. */ }
+			{ ! isCsv && (
+				<g fill="#32373c">
+					<circle cx="19" cy="141" r="3.6" />
+					<rect x="24.5" y="139" width="26" height="4" rx="1" />
+				</g>
+			) }
 		</svg>
 	);
 }
@@ -864,7 +881,11 @@ function App() {
 				onChange={ setName }
 			/>
 			{ isCsv ? (
-				<CsvFileField file={ csv } onPick={ chooseCsv } />
+				<CsvFileField
+					file={ csv }
+					onPick={ chooseCsv }
+					setError={ setError }
+				/>
 			) : (
 				filters
 			) }
@@ -878,8 +899,10 @@ function App() {
 		nextDisabled = ! columnsReady;
 	}
 
+	const showColumns = isCsv && ( isNew ? step === columnsStep : !! csv );
+
 	return (
-		<div className="ctbd-wizard">
+		<div className={ 'ctbd-wizard' + ( showColumns ? ' is-wide' : '' ) }>
 			{ isNew && <Steps labels={ labels } step={ step } /> }
 			{ error && (
 				<Notice status="error" onRemove={ () => setError( null ) }>
@@ -887,7 +910,7 @@ function App() {
 				</Notice>
 			) }
 			{ ( step === 1 || ! isNew ) && firstCard }
-			{ isCsv && ( step === columnsStep || ( ! isNew && csv ) ) && (
+			{ showColumns && (
 				<div className="ctbd-wizard__more">{ columnsCard }</div>
 			) }
 			{ isNew && step === backgroundStep && (

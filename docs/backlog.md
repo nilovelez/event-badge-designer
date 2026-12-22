@@ -21,7 +21,7 @@ Decided on 2026-11-26 in WordPress/wordcamp.org#2286 (https://github.com/WordPre
 Before publishing it in the directory:
 
 - The standalone use without CampTix (below) must be done.
-- The plugin includes at least one default badge design of its own. Today the only sample design is the one on the WordCamp Europe 2025 badge, in the sandbox.
+- The plugin includes at least one default badge design of its own. Done in milestone 17.
 - Rethink the release process: deploy to SVN instead of zips on GitHub. `build/` is not in Git, and what WordCamp.org runs comes from SVN.
 - Publishing in the directory is Nilo's (he wants it treated as a community plugin), and so are the committers.
 

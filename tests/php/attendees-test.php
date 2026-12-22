@@ -22,6 +22,11 @@ function add_filter() {}
 function __( $text ) {
 	return $text;
 }
+$translations = array();
+function _x( $text ) {
+	global $translations;
+	return $translations[ $text ] ?? $text;
+}
 function absint( $value ) {
 	return abs( (int) $value );
 }
@@ -48,6 +53,7 @@ require CTBD_PLUGIN_DIR . 'includes/attendees.php';
 require CTBD_PLUGIN_DIR . 'includes/csv.php';
 require CTBD_PLUGIN_DIR . 'includes/source.php';
 require CTBD_PLUGIN_DIR . 'includes/import.php';
+require CTBD_PLUGIN_DIR . 'includes/default-design.php';
 
 $failures = 0;
 function check( $label, $actual, $expected ) {
@@ -259,6 +265,100 @@ $cleaned = ctbd_design_without_files( $imported, array( 7, 8 ) );
 check( 'import: missing background taken out', $cleaned['background'], null );
 check( 'import: missing image taken out', $cleaned['elements'][0], array( 'fallback' => '404', 'fallbackImage' => 0 ) );
 check( 'import: the image that is there stays', $cleaned['elements'][1], $imported['elements'][1] );
+
+// The export of a WordCamp in another language: CampTix translates the names
+// of its columns. These are its translations.
+$roles_in_english = ctbd_csv_columns( array( 'Attendee ID', 'Ticket Type', 'First Name', 'Last Name', 'E-mail Address', 'Purchase date', 'Last Modified date', 'Status', 'Transaction ID', 'Coupon', 'Ticket Buyer Name', 'Ticket Buyer E-mail Address', 'Payment Method', 'WordPress.org Profile URL', 'Username', 'Attended the event', 'Severe allergy', 'Accessibility needs', 'First Time Attending' ), array() );
+check( 'csv: roles of the export in English', array_values( $roles_in_english ), array( 'id', 'ticket', 'first', 'last', 'email', 'date', 'skip', 'status', 'skip', 'skip', 'skip', 'skip', 'skip', 'profile', 'username', 'skip', 'skip', 'skip', 'question' ) );
+$translations = array(
+	'Attendee ID' => 'ID de asistente',
+	'Ticket Type' => 'Tipo de entrada',
+	'First Name' => 'Nombre',
+	'Last Name' => 'Apellidos',
+	'E-mail Address' => 'Dirección de correo electrónico',
+	'Purchase date' => 'Fecha de compra',
+	'Last Modified date' => 'Fecha de la última modificación',
+	'Status' => 'Estado',
+	'Transaction ID' => 'ID de transacción',
+	'Coupon' => 'Cupón',
+	'Ticket Buyer Name' => 'Nombre del comprador de la entrada',
+	'Ticket Buyer E-mail Address' => 'Dirección de correo electrónico del comprador de la entrada',
+	'Payment Method' => 'Método de pago',
+	'WordPress.org Profile URL' => 'URL del perfil de WordPress.org',
+	'Username' => 'Nombre de usuario',
+	'Attended the event' => 'Asistió al evento',
+	'Severe allergy' => 'Alergia grave',
+	'Accessibility needs' => 'Necesidades de accesibilidad',
+	'First Time Attending' => 'Asistente por primera vez',
+);
+check( 'csv: export in Spanish', array_values( ctbd_csv_columns( array_values( $translations ), array() ) ), array_values( $roles_in_english ) );
+check( 'csv: export in English with the user in Spanish', ctbd_csv_columns( array_keys( $translations ), array() ), $roles_in_english );
+check( 'csv: dietary question in English', ctbd_csv_suggest_role( 'Dietary requirements' ), 'skip' );
+$translations['allerg, diet, food, meal, accessibility'] = 'alerg, alérg, diet, aliment, comida, accesibilidad';
+check( 'csv: sensitive questions in Spanish', array( ctbd_csv_suggest_role( 'Requerimientos de alimentación' ), ctbd_csv_suggest_role( 'Alergia severa' ), ctbd_csv_suggest_role( 'Cargo' ) ), array( 'skip', 'skip', 'question' ) );
+check( 'csv: other columns stay variables', ctbd_csv_suggest_role( '¿Vienes al Contributor Day?' ), 'question' );
+$translations = array(
+	'Attendee ID' => '参加者 ID',
+	'Ticket Type' => 'チケットの種類',
+	'First Name' => '名 (First Name)',
+	'Last Name' => '姓 (Last Name)',
+	'E-mail Address' => 'メールアドレス',
+	'Purchase date' => '購入日',
+	'Last Modified date' => '最終変更日',
+	'Status' => 'ステータス',
+	'Transaction ID' => 'トランザクション ID',
+	'Coupon' => 'クーポン',
+	'Ticket Buyer Name' => 'チケット購入者名',
+	'Ticket Buyer E-mail Address' => 'チケット購入者のメールアドレス',
+	'Payment Method' => '支払方法',
+	'WordPress.org Profile URL' => 'WordPress.org プロフィール URL',
+	'Username' => 'ユーザー名',
+	'Attended the event' => 'イベントに参加済み',
+	'Severe allergy' => '重度のアレルギー',
+	'Accessibility needs' => '特別な対応',
+	'First Time Attending' => '初めての参加',
+);
+check( 'csv: export in Japanese', array_values( ctbd_csv_columns( array_values( $translations ), array() ) ), array_values( $roles_in_english ) );
+$translations = array();
+
+// The questions the default badge prints, with CampTix.
+function questions( $list ) {
+	$questions = array();
+	foreach ( $list as $title => $type ) {
+		$questions[] = array(
+			'title' => $title,
+			'type'  => $type,
+		);
+	}
+	return array_values( ctbd_find_badge_questions( $questions ) );
+}
+check( 'default badge: job title, city and country', questions( array( 'Country' => 'country', 'T-shirt size' => 'select', 'Job title' => 'text', 'Hometown' => 'text' ) ), array( 'Job title', 'Hometown', 'Country' ) );
+check( 'default badge: longer questions', questions( array( 'What is your current position?' => 'text', 'Which city do you live in?' => 'text' ) ), array( 'What is your current position?', 'Which city do you live in?', '' ) );
+check( 'default badge: words inside other words do not count', questions( array( 'Room capacity' => 'text', 'Jobs board: may we contact you?' => 'checkbox', 'Velocity' => 'text' ) ), array( '', '', '' ) );
+check( 'default badge: the first one wins', questions( array( 'Job title' => 'text', 'Previous job' => 'text' ) ), array( 'Job title', '', '' ) );
+$translations = array(
+	'job, job title, position, occupation, profession' => 'cargo, puesto, profesión, ocupación',
+	'city, town, hometown, location'                   => 'ciudad, localidad, población',
+);
+check( 'default badge: questions in Spanish', questions( array( '¿Cuál es tu puesto?' => 'text', 'Ciudad de residencia' => 'text', 'País' => 'country' ) ), array( '¿Cuál es tu puesto?', 'Ciudad de residencia', 'País' ) );
+$translations = array();
+
+// Separators and encodings of CSV files.
+function read_text( $text ) {
+	$path = tempnam( sys_get_temp_dir(), 'ctbd' );
+	file_put_contents( $path, $text );
+	$csv = ctbd_read_csv( $path );
+	unlink( $path );
+	return array( $csv['header'], $csv['rows'] );
+}
+$expected = array( array( 'Name', 'Company' ), array( array( 'Iván', 'Muñoz, S.L.' ) ) );
+check( 'csv: commas', read_text( "Name,Company\nIván,\"Muñoz, S.L.\"\n" ), $expected );
+check( 'csv: semicolons', read_text( "Name;Company\r\nIván;Muñoz, S.L.\r\n" ), $expected );
+check( 'csv: tabs', read_text( "\n\nName\tCompany\nIván\tMuñoz, S.L.\n" ), $expected );
+check( 'csv: a semicolon inside a column name', read_text( "Name,\"Company; or school; or none\"\nIván,X\n" ), array( array( 'Name', 'Company; or school; or none' ), array( array( 'Iván', 'X' ) ) ) );
+check( 'csv: one column', read_text( "Name\nIván\n" ), array( array( 'Name' ), array( array( 'Iván' ) ) ) );
+check( 'csv: Windows-1252', read_text( mb_convert_encoding( "Name;Company\nIván;Muñoz, S.L.\n", 'Windows-1252', 'UTF-8' ) ), $expected );
+check( 'csv: byte order mark', read_text( "\xEF\xBB\xBFName;Company\nIván;Muñoz, S.L.\n" ), $expected );
 
 echo $failures ? "\n$failures failed\n" : "\nAll passed\n";
 exit( $failures ? 1 : 0 );

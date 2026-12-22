@@ -20,7 +20,8 @@ function NewTabLink( { href, children } ) {
 	return (
 		<a href={ href } target="_blank" rel="noopener noreferrer">
 			{ children }
-			<VisuallyHidden>
+			{ /* A span: the link can be inside a paragraph. */ }
+			<VisuallyHidden as="span">
 				{ __( '(opens in a new tab)', 'event-badge-designer' ) }
 			</VisuallyHidden>
 		</a>

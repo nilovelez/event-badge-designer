@@ -123,6 +123,23 @@ export function defaultElements( size ) {
 }
 
 /**
+ * Whether the elements are those a new design starts with, untouched.
+ *
+ * @param {Array}  elements Elements.
+ * @param {Object} size     Print size.
+ * @return {boolean} True when nobody changed them.
+ */
+export function areDefaultElements( elements, size ) {
+	const defaults = defaultElements( size );
+	const isDefault = ( element, index ) =>
+		Object.keys( defaults[ index ] ).every(
+			( key ) =>
+				key === 'id' || element[ key ] === defaults[ index ][ key ]
+		);
+	return elements.length === defaults.length && elements.every( isDefault );
+}
+
+/**
  * A new element of a type, centered in the badge.
  *
  * @param {string} type Element type.

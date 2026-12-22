@@ -20,8 +20,10 @@ export function useDesign() {
 	const [ loading, setLoading ] = useState( true );
 	const [ loadError, setLoadError ] = useState( null );
 	const [ design, setDesign ] = useState( null );
-	// Data about the background that is not stored in the design: its URL and file name.
-	const [ backgroundFile, setBackgroundFile ] = useState( null );
+	// Data about the backgrounds that is not stored in the design, by
+	// attachment id: their URL and file name. All those used since the editor
+	// opened, so undo finds the previous one.
+	const [ backgroundFiles, setBackgroundFiles ] = useState( {} );
 	// URLs of the Gravatar fallback images, by attachment id.
 	const [ images, setImages ] = useState( {} );
 	// A background chosen in the new badge wizard, applied once loaded.
@@ -82,7 +84,11 @@ export function useDesign() {
 	useEffect( () => {
 		apiFetch( { path: DESIGN_PATH } )
 			.then( ( response ) => {
-				setBackgroundFile( response.background );
+				if ( response.background ) {
+					setBackgroundFiles( {
+						[ response.design.background.id ]: response.background,
+					} );
+				}
 				setImages( response.images || {} );
 				setPendingBackground( response.pendingBackground || null );
 				const upgraded = upgradeDesign( response.design );
@@ -170,8 +176,21 @@ export function useDesign() {
 		undo,
 		redo,
 		history,
-		backgroundFile,
-		setBackgroundFile,
+		backgroundFile:
+			( design &&
+				design.background &&
+				backgroundFiles[ design.background.id ] ) ||
+			null,
+		addBackgroundFile: ( id, file ) =>
+			setBackgroundFiles( ( current ) => ( {
+				...current,
+				[ id ]: {
+					...file,
+					// The Media Library does not know yet about a preview
+					// made since the editor opened.
+					preview: file.preview || current[ id ]?.preview || '',
+				},
+			} ) ),
 		images,
 		pendingBackground,
 		addImage: ( id, url ) =>

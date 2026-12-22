@@ -20,6 +20,8 @@ import {
 	grid,
 } from '@wordpress/icons';
 import { MmField } from './mm-field';
+import { SizeFields } from './size-fields';
+import { DefaultBackgroundButton } from './default-background-button';
 import { AttendeesList } from './attendees-list';
 import { ElementPanel } from './element-panel';
 import { scriptById, sortScripts } from '../../shared/scripts';
@@ -30,7 +32,6 @@ import { elementLabel, isPastTrim, moveInsideSafeArea } from '../elements';
 import {
 	LIMITS,
 	RECOMMENDED_DPI,
-	backgroundFits,
 	effectiveDpi,
 	pageSize,
 	recommendedPixels,
@@ -39,12 +40,42 @@ import {
 const TYPE_NAMES = { pdf: 'PDF', png: 'PNG', jpg: 'JPG' };
 const ELEMENT_ICONS = { text: typography, gravatar: image, qr: grid };
 
+/**
+ * Miniature of the background: the image itself, or the preview image of a
+ * PDF. Without one, or if it does not load, the document icon of WordPress.
+ *
+ * @param {Object}      props
+ * @param {string}      props.type Type of the background.
+ * @param {Object|null} props.file {url, preview} of the background, or null.
+ */
+function BackgroundThumb( { type, file } ) {
+	const [ failedUrl, setFailedUrl ] = useState( null );
+	const url = file && ( type === 'pdf' ? file.preview : file.url );
+
+	if ( ! url || url === failedUrl ) {
+		return (
+			<span className="ctbd-background-card__thumb is-icon">
+				<img src={ window.ctbdSettings.documentIcon } alt="" />
+			</span>
+		);
+	}
+	return (
+		<img
+			className="ctbd-background-card__thumb"
+			src={ url }
+			alt=""
+			onError={ () => setFailedUrl( url ) }
+		/>
+	);
+}
+
 function BackgroundPanel( {
 	design,
 	backgroundFile,
 	onSelectBackground,
+	onDefaultBackground,
+	loadingDefault,
 	onRemove,
-	onFixSize,
 } ) {
 	const { background, size } = design;
 
@@ -57,15 +88,20 @@ function BackgroundPanel( {
 						'event-badge-designer'
 					) }
 				</p>
-				<Button variant="secondary" onClick={ onSelectBackground }>
-					{ __( 'Select background', 'event-badge-designer' ) }
-				</Button>
+				<div className="ctbd-button-row">
+					<Button variant="secondary" onClick={ onSelectBackground }>
+						{ __( 'Select background', 'event-badge-designer' ) }
+					</Button>
+					<DefaultBackgroundButton
+						onClick={ onDefaultBackground }
+						loading={ loadingDefault }
+					/>
+				</div>
 			</PanelBody>
 		);
 	}
 
 	const dpi = effectiveDpi( background, size );
-	const fits = backgroundFits( background, size );
 	let detail;
 	if ( background.type === 'pdf' ) {
 		detail = sprintf(
@@ -88,17 +124,10 @@ function BackgroundPanel( {
 	return (
 		<PanelBody title={ __( 'Background', 'event-badge-designer' ) }>
 			<div className="ctbd-background-card">
-				{ backgroundFile && background.type !== 'pdf' ? (
-					<img
-						className="ctbd-background-card__thumb"
-						src={ backgroundFile.url }
-						alt=""
-					/>
-				) : (
-					<span className="ctbd-background-card__thumb is-pdf">
-						PDF
-					</span>
-				) }
+				<BackgroundThumb
+					type={ background.type }
+					file={ backgroundFile }
+				/>
 				<span className="ctbd-background-card__text">
 					<strong>
 						{ backgroundFile
@@ -130,36 +159,16 @@ function BackgroundPanel( {
 					) }
 				</Notice>
 			) }
-			{ ! fits && (
-				<Notice
-					status="warning"
-					isDismissible={ false }
-					spokenMessage={ __(
-						'The background does not match the page with bleed, so it is stretched.',
-						'event-badge-designer'
-					) }
-				>
-					{ sprintf(
-						/* translators: 1: width, 2: height of the page with bleed, in millimeters. */
-						__(
-							'The background does not match the page with bleed (%1$s × %2$s mm), so it is stretched.',
-							'event-badge-designer'
-						),
-						pageSize( size ).width,
-						pageSize( size ).height
-					) }{ ' ' }
-					<Button variant="link" onClick={ onFixSize }>
-						{ __(
-							'Adjust the print size',
-							'event-badge-designer'
-						) }
-					</Button>
-				</Notice>
-			) }
 			<div className="ctbd-button-row">
 				<Button variant="secondary" onClick={ onSelectBackground }>
 					{ __( 'Replace', 'event-badge-designer' ) }
 				</Button>
+				{ ! backgroundFile && (
+					<DefaultBackgroundButton
+						onClick={ onDefaultBackground }
+						loading={ loadingDefault }
+					/>
+				) }
 				<Button variant="tertiary" isDestructive onClick={ onRemove }>
 					{ __( 'Remove', 'event-badge-designer' ) }
 				</Button>
@@ -223,36 +232,21 @@ function PastTrimNotice( { design, updateDesign } ) {
 function PrintSizePanel( { design, updateDesign } ) {
 	const { size } = design;
 	const page = pageSize( size );
-	const setSize = ( key ) => ( value ) =>
-		updateDesign( ( current ) => ( {
-			...current,
-			size: { ...current.size, [ key ]: value },
-		} ) );
 	const setFlag = ( key ) => ( value ) =>
 		updateDesign( ( current ) => ( { ...current, [ key ]: value } ) );
 
 	return (
 		<PanelBody title={ __( 'Print size', 'event-badge-designer' ) }>
-			<div className="ctbd-size-grid">
-				<MmField
-					label={ __( 'Width', 'event-badge-designer' ) }
-					value={ size.width }
-					{ ...LIMITS.width }
-					onChange={ setSize( 'width' ) }
-				/>
-				<MmField
-					label={ __( 'Height', 'event-badge-designer' ) }
-					value={ size.height }
-					{ ...LIMITS.height }
-					onChange={ setSize( 'height' ) }
-				/>
-				<MmField
-					label={ __( 'Bleed', 'event-badge-designer' ) }
-					value={ size.bleed }
-					{ ...LIMITS.bleed }
-					onChange={ setSize( 'bleed' ) }
-				/>
-			</div>
+			<SizeFields
+				background={ design.background }
+				size={ size }
+				onChange={ ( next ) =>
+					updateDesign( ( current ) => ( {
+						...current,
+						size: next,
+					} ) )
+				}
+			/>
 			<p className="ctbd-help">
 				{ sprintf(
 					/* translators: 1: width, 2: height of the page with bleed, in millimeters. */
@@ -274,7 +268,12 @@ function PrintSizePanel( { design, updateDesign } ) {
 				label={ __( 'Safe area', 'event-badge-designer' ) }
 				value={ size.safe }
 				{ ...LIMITS.safe }
-				onChange={ setSize( 'safe' ) }
+				onChange={ ( safe ) =>
+					updateDesign( ( current ) => ( {
+						...current,
+						size: { ...current.size, safe },
+					} ) )
+				}
 				help={ __(
 					'Margin inside the trim for text and images.',
 					'event-badge-designer'

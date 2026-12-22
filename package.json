@@ -10,7 +10,7 @@
 		"release": "npm run build && node tools/make-release.mjs",
 		"start": "wp-scripts start editor=./src/editor/index.js wizard=./src/wizard/index.js",
 		"lint:js": "wp-scripts lint-js src",
-		"test:js": "node --no-warnings tests/js/text-test.mjs",
+		"test:js": "node --no-warnings tests/js/text-test.mjs && node --no-warnings tests/js/geometry-test.mjs",
 		"fetch-test-fonts": "node tools/fetch-test-fonts.mjs"
 	},
 	"devDependencies": {
@@ -27,5 +27,11 @@
 		"pdf-lib": "^1.17.1",
 		"pdfjs-dist": "^6.4.299",
 		"woff2-encoder": "^2.0.0"
+	},
+	"allowScripts": {
+		"core-js": false,
+		"core-js-pure": false,
+		"unrs-resolver": false,
+		"@parcel/watcher": false
 	}
 }

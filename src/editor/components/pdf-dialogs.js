@@ -476,6 +476,14 @@ export function GenerateDialog( {
 										) }
 									</span>
 								) }
+								{ ! backgroundFile && (
+									<span className="is-warning">
+										{ __(
+											'No background: the badges will be printed on white.',
+											'event-badge-designer'
+										) }
+									</span>
+								) }
 								{ cut > 0 && (
 									<span className="is-warning">
 										{ sprintf(

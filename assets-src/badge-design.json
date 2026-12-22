@@ -1,0 +1,97 @@
+{
+	"version": 2,
+	"size": {
+		"width": 100,
+		"height": 150,
+		"bleed": 5,
+		"safe": 5
+	},
+	"cropMarks": true,
+	"guides": true,
+	"folded": false,
+	"holeMark": true,
+	"fixNames": true,
+	"background": null,
+	"elements": [
+		{
+			"id": "default-gravatar",
+			"type": "gravatar",
+			"x": 30,
+			"y": 17.8,
+			"width": 40,
+			"height": 40,
+			"shape": "round",
+			"fallback": "404",
+			"fallbackImage": 0
+		},
+		{
+			"id": "default-first-name",
+			"type": "text",
+			"x": 5,
+			"y": 63,
+			"width": 90,
+			"height": 12,
+			"content": "{first_name}",
+			"font": "Inter",
+			"weight": "700",
+			"size": 28,
+			"color": "#1e1e1e",
+			"align": "center",
+			"uppercase": false
+		},
+		{
+			"id": "default-last-name",
+			"type": "text",
+			"x": 5,
+			"y": 76,
+			"width": 90,
+			"height": 9,
+			"content": "{last_name}",
+			"font": "Inter",
+			"weight": "600",
+			"size": 24,
+			"color": "#1e1e1e",
+			"align": "center",
+			"uppercase": false
+		},
+		{
+			"id": "default-qr",
+			"type": "qr",
+			"x": 62.5,
+			"y": 112.9,
+			"width": 28.9,
+			"height": 28.9,
+			"transparent": true
+		},
+		{
+			"id": "text-mxyx867g-1",
+			"type": "text",
+			"x": 9.8,
+			"y": 96.7,
+			"width": 78.4,
+			"height": 12.3,
+			"content": "{question:job-title}",
+			"font": "Inter",
+			"weight": "400",
+			"size": 14,
+			"color": "#1e1e1e",
+			"align": "left",
+			"uppercase": false
+		},
+		{
+			"id": "text-mxyx9g3d-2",
+			"type": "text",
+			"x": 9.8,
+			"y": 106.6,
+			"width": 60,
+			"height": 10,
+			"content": "{question:hometown}, {question:country}",
+			"font": "Inter",
+			"weight": "400",
+			"size": 14,
+			"color": "#1e1e1e",
+			"align": "left",
+			"uppercase": false
+		}
+	]
+}
