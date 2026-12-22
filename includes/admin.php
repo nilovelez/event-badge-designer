@@ -4,7 +4,7 @@
  * page. The list of badge designs is the post type's own list
  * (includes/badges.php).
  *
- * @package CampTix_Badge_Designer
+ * @package Event_Badge_Designer
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -43,16 +43,16 @@ function ctbd_register_admin_page() {
 
 	$GLOBALS['ctbd_admin_hook']     = add_submenu_page(
 		$parent,
-		__( 'Badge editor', 'camptix-badge-designer' ),
-		__( 'Badge editor', 'camptix-badge-designer' ),
+		__( 'Badge editor', 'event-badge-designer' ),
+		__( 'Badge editor', 'event-badge-designer' ),
 		'manage_options',
 		'ctbd-badge',
 		'ctbd_render_editor_page'
 	);
 	$GLOBALS['ctbd_new_badge_hook'] = add_submenu_page(
 		$parent,
-		__( 'Add new badge design', 'camptix-badge-designer' ),
-		__( 'Add new design', 'camptix-badge-designer' ),
+		__( 'Add new badge design', 'event-badge-designer' ),
+		__( 'Add new design', 'event-badge-designer' ),
 		'manage_options',
 		'ctbd-new-badge',
 		'ctbd_render_wizard_page'
@@ -60,8 +60,8 @@ function ctbd_register_admin_page() {
 
 	$GLOBALS['ctbd_source_hook'] = add_submenu_page(
 		$parent,
-		__( 'Data source', 'camptix-badge-designer' ),
-		__( 'Data source', 'camptix-badge-designer' ),
+		__( 'Data source', 'event-badge-designer' ),
+		__( 'Data source', 'event-badge-designer' ),
 		'manage_options',
 		'ctbd-data-source',
 		'ctbd_render_wizard_page'
@@ -128,7 +128,7 @@ function ctbd_load_editor_page() {
 			wp_kses_post(
 				sprintf(
 					/* translators: %s: URL of the list of badge designs. */
-					__( 'This badge design does not exist, or is in the Trash. <a href="%s">Go to the badge designs</a>.', 'camptix-badge-designer' ),
+					__( 'This badge design does not exist, or is in the Trash. <a href="%s">Go to the badge designs</a>.', 'event-badge-designer' ),
 					esc_url( ctbd_badges_list_url() )
 				)
 			),
@@ -141,7 +141,7 @@ function ctbd_load_editor_page() {
 	// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- The admin header prints this title.
 	$GLOBALS['title'] = ctbd_is_source_page() ? sprintf(
 		/* translators: %s: badge design name. */
-		__( 'Data source: %s', 'camptix-badge-designer' ),
+		__( 'Data source: %s', 'event-badge-designer' ),
 		get_the_title( $post_id )
 	) : get_the_title( $post_id );
 }
@@ -151,7 +151,7 @@ function ctbd_load_editor_page() {
  */
 function ctbd_load_new_badge_page() {
 	// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- The admin header prints this title.
-	$GLOBALS['title'] = __( 'Add new badge design', 'camptix-badge-designer' );
+	$GLOBALS['title'] = __( 'Add new badge design', 'event-badge-designer' );
 }
 
 /**
@@ -177,11 +177,11 @@ function ctbd_render_wizard_page() {
 	if ( ctbd_is_source_page() ) {
 		echo '<h1>' . esc_html( $GLOBALS['title'] ) . '</h1>';
 	} else {
-		echo '<h1>' . esc_html__( 'Add new badge design', 'camptix-badge-designer' ) . '</h1>';
+		echo '<h1>' . esc_html__( 'Add new badge design', 'event-badge-designer' ) . '</h1>';
 	}
 	if ( ! file_exists( CTBD_PLUGIN_DIR . 'build/wizard.asset.php' ) ) {
 		echo '<div class="notice notice-error"><p>';
-		echo esc_html__( 'The JavaScript build is missing. Run "npm install" and "npm run build" in the plugin folder.', 'camptix-badge-designer' );
+		echo esc_html__( 'The JavaScript build is missing. Run "npm install" and "npm run build" in the plugin folder.', 'event-badge-designer' );
 		echo '</p></div></div>';
 		return;
 	}
@@ -255,7 +255,7 @@ function ctbd_render_editor_page() {
 	echo '<h1 class="screen-reader-text">' . esc_html( get_the_title( ctbd_current_badge() ) ) . '</h1>';
 	if ( ! file_exists( CTBD_PLUGIN_DIR . 'build/editor.asset.php' ) ) {
 		echo '<div class="wrap"><div class="notice notice-error"><p>';
-		echo esc_html__( 'The JavaScript build is missing. Run "npm install" and "npm run build" in the plugin folder.', 'camptix-badge-designer' );
+		echo esc_html__( 'The JavaScript build is missing. Run "npm install" and "npm run build" in the plugin folder.', 'event-badge-designer' );
 		echo '</p></div></div>';
 		return;
 	}
@@ -263,18 +263,18 @@ function ctbd_render_editor_page() {
 	// on a slow connection. The editor replaces it with the same bar.
 	echo '<div id="ctbd-editor" class="ctbd-editor">';
 	echo '<div class="ctbd-editor__loading"><div class="ctbd-loading" role="status">';
-	echo '<p>' . esc_html__( 'Loading the badge editor…', 'camptix-badge-designer' ) . '</p>';
+	echo '<p>' . esc_html__( 'Loading the badge editor…', 'event-badge-designer' ) . '</p>';
 	echo '<div class="ctbd-loading__bar"><div class="ctbd-loading__fill"></div></div>';
 	echo '</div></div>';
 	echo '</div>';
 
 	// Shown instead of the editor on small screens, by editor.css.
 	echo '<div class="ctbd-small-screen"><div class="ctbd-small-screen__box">';
-	echo '<h2>' . esc_html__( 'Your screen is too small for the badge editor', 'camptix-badge-designer' ) . '</h2>';
+	echo '<h2>' . esc_html__( 'Your screen is too small for the badge editor', 'event-badge-designer' ) . '</h2>';
 	echo '<p>' . esc_html(
 		sprintf(
 			/* translators: 1: minimum width, 2: minimum height, in pixels. */
-			__( 'The badge editor needs a window of at least %1$d × %2$d pixels, to show the badge and its settings side by side. Open this page on a computer, or make the window bigger.', 'camptix-badge-designer' ),
+			__( 'The badge editor needs a window of at least %1$d × %2$d pixels, to show the badge and its settings side by side. Open this page on a computer, or make the window bigger.', 'event-badge-designer' ),
 			CTBD_EDITOR_MIN_WIDTH,
 			CTBD_EDITOR_MIN_HEIGHT
 		)
@@ -319,7 +319,7 @@ function ctbd_enqueue_admin_assets( $hook_suffix ) {
 	$dependencies = array_merge( $asset['dependencies'], array( 'regenerator-runtime' ) );
 	wp_enqueue_script( 'ctbd-editor', CTBD_PLUGIN_URL . 'build/editor.js', $dependencies, $asset['version'], true );
 	// The editor's strings, translated on translate.wordpress.org like the PHP ones.
-	wp_set_script_translations( 'ctbd-editor', 'camptix-badge-designer' );
+	wp_set_script_translations( 'ctbd-editor', 'event-badge-designer' );
 	wp_enqueue_style( 'ctbd-editor', CTBD_PLUGIN_URL . 'build/editor.css', array( 'wp-components' ), $asset['version'] );
 
 	$settings = array(
@@ -352,7 +352,7 @@ function ctbd_enqueue_wizard_assets( $hook_suffix ) {
 	// The Media Library modal, to pick the background.
 	wp_enqueue_media();
 	wp_enqueue_script( 'ctbd-wizard', CTBD_PLUGIN_URL . 'build/wizard.js', $asset['dependencies'], $asset['version'], true );
-	wp_set_script_translations( 'ctbd-wizard', 'camptix-badge-designer' );
+	wp_set_script_translations( 'ctbd-wizard', 'event-badge-designer' );
 	wp_enqueue_style( 'ctbd-wizard', CTBD_PLUGIN_URL . 'build/wizard.css', array( 'wp-components' ), $asset['version'] );
 
 	$settings = array(

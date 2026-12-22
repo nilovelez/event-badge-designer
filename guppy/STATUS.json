@@ -1,12 +1,12 @@
 {
-  "id": "nilovelez-camptix-badge-designer",
-  "title": "CampTix Badge Designer",
-  "description": "WordPress plugin for WordCamp organizers: design attendee badges in a visual editor and generate a print-ready PDF in the browser from CampTix data.",
+  "id": "nilovelez-event-badge-designer",
+  "title": "Event Badge Designer",
+  "description": "WordPress plugin for event organizers: design attendee badges in a visual editor and generate a print-ready PDF in the browser, from CampTix or a CSV file.",
   "status": "active",
-  "status_text": "Restructured for the WordPress.org directory: badge designs as posts, CSV use without CampTix, a default design. Next: final default background, then the directory release.",
-  "last_update": "2026-11-27 00:11:17 +0100",
-  "last_update_unix": 1795734677,
-  "url": "https://github.com/nilovelez/camptix-badge-designer",
-  "status_url": "https://raw.githubusercontent.com/nilovelez/camptix-badge-designer/main/guppy/STATUS.md",
+  "status_text": "Renamed from CampTix Badge Designer. Works with CampTix or a CSV file, with a default badge design. Next: prepare version 1.0.0 for review in the WordPress.org directory.",
+  "last_update": "2026-12-22 13:15:29 +0100",
+  "last_update_unix": 1797941729,
+  "url": "https://github.com/nilovelez/event-badge-designer",
+  "status_url": "https://raw.githubusercontent.com/nilovelez/event-badge-designer/main/guppy/STATUS.md",
   "icon": null
 }

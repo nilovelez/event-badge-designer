@@ -7,7 +7,7 @@
  * Only the fields a badge may show leave this file: email addresses are
  * turned into Gravatar hashes here and never reach the browser.
  *
- * @package CampTix_Badge_Designer
+ * @package Event_Badge_Designer
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -74,7 +74,7 @@ function ctbd_excluded_questions() {
  */
 function ctbd_read_csv( $path ) {
 	if ( '' === $path || ! is_readable( $path ) ) {
-		return new WP_Error( 'ctbd_no_csv', __( 'The CSV file could not be read.', 'camptix-badge-designer' ) );
+		return new WP_Error( 'ctbd_no_csv', __( 'The CSV file could not be read.', 'event-badge-designer' ) );
 	}
 
 	$file = new SplFileObject( $path, 'r' );
@@ -106,7 +106,7 @@ function ctbd_read_csv( $path ) {
 	}
 
 	if ( null === $header ) {
-		return new WP_Error( 'ctbd_empty_csv', __( 'The CSV file is empty.', 'camptix-badge-designer' ) );
+		return new WP_Error( 'ctbd_empty_csv', __( 'The CSV file is empty.', 'event-badge-designer' ) );
 	}
 
 	return array(
@@ -297,7 +297,7 @@ function ctbd_parse_attendees( $csv ) {
 			return new WP_Error(
 				'ctbd_missing_column',
 				/* translators: %s: column name. */
-				sprintf( __( 'The CSV file has no "%s" column. Is it a CampTix attendees export?', 'camptix-badge-designer' ), $required )
+				sprintf( __( 'The CSV file has no "%s" column. Is it a CampTix attendees export?', 'event-badge-designer' ), $required )
 			);
 		}
 	}

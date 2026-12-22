@@ -181,12 +181,12 @@ export function isSquare( element ) {
 
 export function elementLabel( element ) {
 	if ( element.type === 'gravatar' ) {
-		return __( 'Gravatar', 'camptix-badge-designer' );
+		return __( 'Gravatar', 'event-badge-designer' );
 	}
 	if ( element.type === 'qr' ) {
-		return __( 'QR code: profile', 'camptix-badge-designer' );
+		return __( 'QR code: profile', 'event-badge-designer' );
 	}
-	return element.content || __( 'Empty text box', 'camptix-badge-designer' );
+	return element.content || __( 'Empty text box', 'event-badge-designer' );
 }
 
 /**

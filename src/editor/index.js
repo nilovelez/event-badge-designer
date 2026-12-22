@@ -33,16 +33,16 @@ const BACKGROUND_TYPES = {
 // as WordPress recommends: each new frame would add another modal.
 const MEDIA_FRAMES = {
 	background: {
-		title: __( 'Select the badge background', 'camptix-badge-designer' ),
-		button: __( 'Use as background', 'camptix-badge-designer' ),
+		title: __( 'Select the badge background', 'event-badge-designer' ),
+		button: __( 'Use as background', 'event-badge-designer' ),
 		types: Object.keys( BACKGROUND_TYPES ),
 	},
 	gravatarFallback: {
 		title: __(
 			'Select the image for attendees without a Gravatar',
-			'camptix-badge-designer'
+			'event-badge-designer'
 		),
-		button: __( 'Use this image', 'camptix-badge-designer' ),
+		button: __( 'Use this image', 'event-badge-designer' ),
 		types: [ 'image/png', 'image/jpeg' ],
 	},
 };
@@ -256,7 +256,7 @@ function LoadingBar() {
 				<p>
 					{ __(
 						'Loading the badge editor…',
-						'camptix-badge-designer'
+						'event-badge-designer'
 					) }
 				</p>
 				<div className="ctbd-loading__bar">
@@ -491,7 +491,7 @@ function App() {
 						/* translators: %s: error message. */
 						__(
 							'The design could not be loaded: %s',
-							'camptix-badge-designer'
+							'event-badge-designer'
 						),
 						loadError
 					) }
@@ -517,7 +517,7 @@ function App() {
 			setError(
 				__(
 					'The background must be a PDF, PNG or JPG file.',
-					'camptix-badge-designer'
+					'event-badge-designer'
 				)
 			);
 			return;
@@ -545,7 +545,7 @@ function App() {
 					/* translators: %s: error message. */
 					__(
 						'The background could not be read: %s',
-						'camptix-badge-designer'
+						'event-badge-designer'
 					),
 					e.message || e
 				)
@@ -572,7 +572,7 @@ function App() {
 				setError(
 					__(
 						'The image must be a PNG or JPG file.',
-						'camptix-badge-designer'
+						'event-badge-designer'
 					)
 				);
 				return;

@@ -5,7 +5,7 @@
  *
  * All names and data are invented.
  *
- * @package CampTix_Badge_Designer
+ * @package Event_Badge_Designer
  */
 
 // phpcs:disable WordPress.WP.AlternativeFunctions, WordPress.Security.EscapeOutput, WordPress.NamingConventions.PrefixAllGlobals
@@ -46,6 +46,7 @@ function is_wp_error( $thing ) {
 require CTBD_PLUGIN_DIR . 'includes/camptix.php';
 require CTBD_PLUGIN_DIR . 'includes/attendees.php';
 require CTBD_PLUGIN_DIR . 'includes/csv.php';
+require CTBD_PLUGIN_DIR . 'includes/source.php';
 
 $failures = 0;
 function check( $label, $actual, $expected ) {
@@ -209,6 +210,23 @@ check( 'csv: ordered by purchase date, unreadable dates last', array_column( $pa
 check( 'csv: ticket types by name', array_column( $parsed['attendees'], 'ticket' ), array( 'General', 'Microsponsor', 'General' ) );
 check( 'csv: variable from a column', $parsed['attendees'][0]['answers'], array( 'job-title' => 'Developer' ) );
 check( 'csv: skipped column is not a variable', array_column( $parsed['questions'], 'label' ), array( 'Job title' ) );
+$filtered = ctbd_filter_attendees(
+	$parsed,
+	array(
+		'excludedTickets' => array( 'Microsponsor' ),
+		'excludedFlags'   => array(),
+	)
+);
+check( 'source: filtered and numbered again', array_column( $filtered['attendees'], 'number', 'firstName' ), array( 'Ana' => 1, 'Jon' => 2 ) );
+check( 'source: counts only the filtered attendees', $filtered['stats']['withoutUsername'], 1 );
+$filtered = ctbd_filter_attendees(
+	$parsed,
+	array(
+		'excludedTickets' => array( 'General' ),
+		'excludedFlags'   => array(),
+	)
+);
+check( 'source: everyone left has a username', $filtered['stats']['withoutUsername'], 0 );
 $no_name = $columns;
 $no_name['First Name'] = 'skip';
 $no_name['Last Name']  = 'skip';

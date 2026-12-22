@@ -1,6 +1,6 @@
-# CampTix Badge Designer: instructions for agents
+# Event Badge Designer: instructions for agents
 
-WordPress plugin to design printed badges for CampTix attendees in wp-admin, with a print-ready PDF generated in the browser.
+WordPress plugin to design printed badges for an event's attendees (from CampTix or a CSV file) in wp-admin, with a print-ready PDF generated in the browser.
 
 This file is the single source of working rules for any agent or person picking up the project. `CLAUDE.md` only imports it. Read `HANDOFF.md` next: it says where the work stands and what comes next.
 
@@ -8,14 +8,14 @@ This file is the single source of working rules for any agent or person picking 
 
 | Path | What it is |
 |---|---|
-| `camptix-badge-designer.php` | Main plugin file. |
+| `event-badge-designer.php` | Main plugin file. |
 | `readme.txt` | WordPress.org readme. |
 | `AGENTS.md` | Working rules (this file). |
 | `CLAUDE.md` | Imports `AGENTS.md` for Claude Code. |
 | `HANDOFF.md` | Current state, next steps and how to resume. Keep it up to date. |
 | `README.md` | Project overview for GitHub. |
 | `docs/` | Project documentation: specification, milestones, decisions, backlog. |
-| `guide/` | User guide for organizers and testers: one HTML page with its screenshots, published to GitHub Pages by `.github/workflows/pages.yml` (https://nilovelez.github.io/camptix-badge-designer/). Meant to become part of the WordCamp Organizer Handbook. |
+| `guide/` | User guide for organizers and testers: one HTML page with its screenshots, published to GitHub Pages by `.github/workflows/pages.yml` (https://nilovelez.github.io/event-badge-designer/). Meant to become part of the WordCamp Organizer Handbook. |
 | `guppy/` | Project status published to Guppy (see below). |
 | `blueprint.json` | WordPress Playground blueprint for the test site without CampTix: it uploads the newest CSV in `test-data/` to the Media Library, to pick in the new badge wizard. |
 | `sandbox/` | WordCamp sandbox: a Playground blueprint with the real CampTix from `WordPress/wordcamp.org` and a must-use plugin with invented tickets, questions and attendees (the first one is Matt Mullenweg, with his public email address and username, for a real Gravatar and QR code), some invented attendees with names in other scripts (Japanese, Korean, Hindi, Arabic and others, to show the font check) and Noto Sans JP installed in the Font Library, inactive (both blueprints download it from Google Fonts), and a sample badge design on the WordCamp Europe 2025 badge background (`demo-background.pdf`, provided by Nilo for the demo). Both blueprints also install CampTix Admin Flags, and the sandbox flags some attendees (Volunteer, Organizer). `demo-blueprint.json` is the public demo. Development only. |
@@ -54,7 +54,8 @@ Everything an agent needs to resume the work lives in this repository. Do not re
 
 The project follows the `wp-agentic-workflow` skill (https://github.com/nilovelez/wp-agentic-workflow), on top of the official WordPress agent skills (https://github.com/WordPress/agent-skills). Without the skill, the essentials are:
 
-- Slug and text domain: `camptix-badge-designer`. Prefix for functions, constants, options and hooks: `ctbd` (`CTBD_` for constants, `Ctbd_` or a `Ctbd` namespace for classes).
+- Not published on WordPress.org yet: its strings can change freely.
+- Slug and text domain: `event-badge-designer`. (CampTix Badge Designer until 2026-12-22; the prefix comes from that name and stays.) Prefix for functions, constants, options and hooks: `ctbd` (`CTBD_` for constants, `Ctbd_` or a `Ctbd` namespace for classes).
 - Requires WordPress 7.0 and PHP 8.3. 7.0 is the first version with the Font Library screen for every theme (Appearance › Fonts, `font-library.php`), where organizers install the fonts the badges need (decided by Nilo, milestone 13).
 - WordPress Coding Standards: `composer install` once, then `composer lint` before every commit that touches PHP (`composer fix` for automatic fixes). Plugin Check must be clean before any release.
 - Readable, simple code: a plain loop or `if` over clever one-liners.
@@ -69,12 +70,12 @@ Nilo often works from another computer, reaching this one through Tailscale. Eve
 - **Playground** (disposable), from the repo root:
 
   ```bash
-  npx @wp-playground/cli@latest server --blueprint ./blueprint.json --mount-dir . /wordpress/wp-content/plugins/camptix-badge-designer --site-url http://<Tailscale or LAN IP>:9400
+  npx @wp-playground/cli@latest server --blueprint ./blueprint.json --mount-dir . /wordpress/wp-content/plugins/event-badge-designer --site-url http://<Tailscale or LAN IP>:9400
   ```
 
 - **WordCamp sandbox** (Playground, disposable): the same command with `--blueprint ./sandbox/blueprint.json`. It installs the real CampTix, pinned to a commit of `WordPress/wordcamp.org`, stands in for the few WordCamp.org functions it needs, and creates the same invented data every time (`sandbox/wordcamp-sandbox.php`: raise `CTBD_SANDBOX_VERSION` to rebuild it). The editor is at Tickets › Badge Designer, with a sample design. PHP errors go to `sandbox/debug.log` (ignored by Git), because the site's own files live inside Playground.
 
-- **Public demo** (Playground in the browser): `https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/nilovelez/camptix-badge-designer/main/sandbox/demo-blueprint.json`. The same sandbox, but everything comes from GitHub: the sandbox folder from `main` and the built plugin from `dist`. Changes show up there only after they are pushed and the dist build has run.
+- **Public demo** (Playground in the browser): `https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/nilovelez/event-badge-designer/main/sandbox/demo-blueprint.json`. The same sandbox, but everything comes from GitHub: the sandbox folder from `main` and the built plugin from `dist`. Changes show up there only after they are pushed and the dist build has run.
 
 - **Studio** (persistent): created at `~/Studio/camptix-badge-designer`, with the repo linked as the plugin. Start it with `studio start --path <site> --skip-browser`; it is then at `http://camptix-badge-designer.local/` and the other computer needs `<IP> camptix-badge-designer.local` in its hosts file. WP-CLI: `studio wp --path <site> <command>`.
 

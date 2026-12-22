@@ -28,7 +28,7 @@ function SizeQuestion( { background, size } ) {
 					/* translators: 1: PDF page width, 2: PDF page height, 3: page width with bleed, 4: page height with bleed, all in millimeters. */
 					__(
 						'This PDF page is %1$s × %2$s mm, and the current page with bleed is %3$s × %4$s mm. How much of the PDF page is bleed?',
-						'camptix-badge-designer'
+						'event-badge-designer'
 					),
 					background.pageWidth,
 					background.pageHeight,
@@ -44,7 +44,7 @@ function SizeQuestion( { background, size } ) {
 				/* translators: 1: image width, 2: image height, in pixels; 3: page width with bleed, 4: page height with bleed, in millimeters. */
 				__(
 					'This image is %1$s × %2$s px, a different shape from the current page with bleed (%3$s × %4$s mm). At what size will it be printed?',
-					'camptix-badge-designer'
+					'event-badge-designer'
 				),
 				background.pixelWidth,
 				background.pixelHeight,
@@ -93,7 +93,7 @@ export function BackgroundSizeDialog( {
 
 	return (
 		<Modal
-			title={ __( 'Badge size and type', 'camptix-badge-designer' ) }
+			title={ __( 'Badge size and type', 'event-badge-designer' ) }
 			onRequestClose={ onCancel }
 			className="ctbd-size-dialog"
 		>
@@ -105,7 +105,7 @@ export function BackgroundSizeDialog( {
 							<MmField
 								label={ __(
 									'Width (mm)',
-									'camptix-badge-designer'
+									'event-badge-designer'
 								) }
 								value={ width }
 								min={ LIMITS.width.min }
@@ -114,10 +114,7 @@ export function BackgroundSizeDialog( {
 							/>
 						) }
 						<MmField
-							label={ __(
-								'Bleed (mm)',
-								'camptix-badge-designer'
-							) }
+							label={ __( 'Bleed (mm)', 'event-badge-designer' ) }
 							value={ bleed }
 							min={ LIMITS.bleed.min }
 							max={ LIMITS.bleed.max }
@@ -132,7 +129,7 @@ export function BackgroundSizeDialog( {
 					/* translators: 1: width, 2: height, 3: width with bleed, 4: height with bleed, all in millimeters. */
 					__(
 						'Print size: %1$s × %2$s mm. Page with bleed: %3$s × %4$s mm.',
-						'camptix-badge-designer'
+						'event-badge-designer'
 					),
 					newSize.width,
 					newSize.height,
@@ -150,7 +147,7 @@ export function BackgroundSizeDialog( {
 								/* translators: 1: resolution of the image, 2: recommended resolution, in dpi. */
 								__(
 									'%1$d dpi at this size: too low for print. %2$d dpi are recommended.',
-									'camptix-badge-designer'
+									'event-badge-designer'
 								),
 								dpi,
 								RECOMMENDED_DPI
@@ -159,7 +156,7 @@ export function BackgroundSizeDialog( {
 								/* translators: %d: resolution of the image, in dpi. */
 								__(
 									'%d dpi at this size.',
-									'camptix-badge-designer'
+									'event-badge-designer'
 								),
 								dpi
 							) }
@@ -171,7 +168,7 @@ export function BackgroundSizeDialog( {
 						/* translators: 1: minimum, 2: maximum size, in millimeters. */
 						__(
 							'The print size must be between %1$d and %2$d mm on each side.',
-							'camptix-badge-designer'
+							'event-badge-designer'
 						),
 						LIMITS.width.min,
 						LIMITS.width.max
@@ -187,14 +184,14 @@ export function BackgroundSizeDialog( {
 
 			<div className="ctbd-size-dialog__actions">
 				<Button variant="tertiary" onClick={ onCancel }>
-					{ __( 'Cancel', 'camptix-badge-designer' ) }
+					{ __( 'Cancel', 'event-badge-designer' ) }
 				</Button>
 				<Button
 					variant="primary"
 					disabled={ ! valid }
 					onClick={ () => onApply( newSize, folded ) }
 				>
-					{ __( 'Use this background', 'camptix-badge-designer' ) }
+					{ __( 'Use this background', 'event-badge-designer' ) }
 				</Button>
 			</div>
 		</Modal>

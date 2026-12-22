@@ -1,5 +1,5 @@
 {
-	"name": "camptix-badge-designer",
+	"name": "event-badge-designer",
 	"version": "0.1.0",
 	"description": "Design printed badges for CampTix attendees and get a print-ready PDF, generated in the browser.",
 	"author": "Nilo Vélez",

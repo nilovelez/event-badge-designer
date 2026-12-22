@@ -1,23 +1,23 @@
-# CampTix Badge Designer
+# Event Badge Designer
 
-Design printed badges for CampTix attendees in wp-admin, and get one print-ready PDF generated in the browser.
+Design printed badges for your event's attendees in wp-admin, and get one print-ready PDF generated in the browser. The attendees come from [CampTix](https://wordpress.org/plugins/camptix/), or from a CSV file.
 
-- **User guide** for organizers and testers: https://nilovelez.github.io/camptix-badge-designer/
-- **Live demo** in WordPress Playground, no install needed: [open it](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/nilovelez/camptix-badge-designer/main/sandbox/demo-blueprint.json) (about 40 seconds to load)
+- **User guide** for organizers and testers: https://nilovelez.github.io/event-badge-designer/
+- **Live demo** in WordPress Playground, no install needed: [open it](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/nilovelez/event-badge-designer/main/sandbox/demo-blueprint.json) (about 40 seconds to load)
 
 ![The editor in wp-admin, showing a WordCamp Europe badge with a photo, name, job title and QR code](guide/images/editor.webp)
 
 ## What it is
 
-Organizers place the attendees' data over their own badge artwork in a visual editor under Tickets › Badge Designer, with one badge design for each kind of badge they need: text boxes with the name and any ticket question, the attendee's Gravatar, and a QR code to their WordPress.org profile. The plugin turns that into a PDF with one badge per page, with bleed and crop marks, ready for the print shop. Badges to fold in half get the design twice per page, the top one upside down.
+Organizers place the attendees' data over their own badge artwork, or the default one, in a visual editor under Tickets › Badge Designer (Badge Designer in the main menu without CampTix), with one badge design for each kind of badge they need: text boxes with the name and any ticket question, the attendee's Gravatar, and a QR code to their WordPress.org profile. The plugin turns that into a PDF with one badge per page, with bleed and crop marks, ready for the print shop. Badges to fold in half get the design twice per page, the top one upside down.
 
 The PDF is built in the organizer's browser. The server only sends the design and the attendee data: no images are fetched, generated or stored on it, however big the event.
 
 ### Status and plan
 
-This is a standalone plugin, in testing. The goal is WordCamp.org: once it has been tested, it will be integrated into `camptix-badge-generator`, the badge plugin that every WordCamp site already runs (in the [`WordPress/wordcamp.org`](https://github.com/WordPress/wordcamp.org) repo), as a new way to make badges next to the HTML/CSS and InDesign ones. It replaces the server-side Canva export proposed in WordPress/wordcamp.org#2278, which embedded every image on the server. The proposal, with how to test it, is [WordPress/wordcamp.org#2286](https://github.com/WordPress/wordcamp.org/issues/2286): feedback goes there.
+In testing, and not published yet. It will be published in the WordPress.org plugin directory as a community plugin, and WordCamp.org will run it from there, next to CampTix (agreed in [WordPress/wordcamp.org#2286](https://github.com/WordPress/wordcamp.org/issues/2286), where feedback goes). The name was CampTix Badge Designer until December 2026: it no longer depends on CampTix, and later it may read other event plugins.
 
-Background, the name, and the steps to get there: "Name, and the road to WordCamp.org" in [`docs/decisions.md`](docs/decisions.md).
+This is the development repository. Work goes on the `development` branch; `main` is the stable version, which the public demo and the user guide show. Background and history: [`docs/decisions.md`](docs/decisions.md).
 
 ## How it works
 
@@ -60,7 +60,7 @@ Measured: 140 badges with Gravatars, 11 MB, in 6 to 8 seconds; 300 badges in abo
 
 | Path | What it is |
 |---|---|
-| `camptix-badge-designer.php`, `includes/` | The plugin's PHP. |
+| `event-badge-designer.php`, `includes/` | The plugin's PHP. |
 | `src/editor/`, `src/shared/` | The editor and the PDF generator. Built into `build/`, which is not in Git. |
 | `src/vendor/ladyqr/` | QR encoder from [LadyQR](https://github.com/nilovelez/ladyqr). |
 | `fonts/inter/` | Inter 4.1, static TTF, with its license. |
@@ -88,10 +88,10 @@ Both run in [WordPress Playground](https://wordpress.org/playground/), mount the
 ```bash
 # WordCamp sandbox: the real CampTix with invented attendees and a sample design.
 # The editor is at Tickets › Badge Designer.
-npx @wp-playground/cli@latest server --blueprint ./sandbox/blueprint.json --mount-dir . /wordpress/wp-content/plugins/camptix-badge-designer
+npx @wp-playground/cli@latest server --blueprint ./sandbox/blueprint.json --mount-dir . /wordpress/wp-content/plugins/event-badge-designer
 
 # Without CampTix: the blueprint uploads the newest CSV in test-data/ (ignored by Git) to the Media Library.
-npx @wp-playground/cli@latest server --blueprint ./blueprint.json --mount-dir . /wordpress/wp-content/plugins/camptix-badge-designer
+npx @wp-playground/cli@latest server --blueprint ./blueprint.json --mount-dir . /wordpress/wp-content/plugins/event-badge-designer
 ```
 
 Then open http://127.0.0.1:9400/. The sandbox creates the same data every time; raise `CTBD_SANDBOX_VERSION` in `sandbox/wordcamp-sandbox.php` to rebuild it.
@@ -106,7 +106,7 @@ Then open http://127.0.0.1:9400/. The sandbox creates the same data every time; 
 
 ### Builds and publishing
 
-- `.github/workflows/dist.yml` builds the plugin on every push to `main` and publishes it, ready to install, to the [`dist`](https://github.com/nilovelez/camptix-badge-designer/tree/dist) branch: `git archive` (development files are excluded in `.gitattributes`) plus `build/`. The public demo installs it from there. Never commit to `dist` by hand.
+- `.github/workflows/dist.yml` builds the plugin on every push to `main` and publishes it, ready to install, to the [`dist`](https://github.com/nilovelez/event-badge-designer/tree/dist) branch: `git archive` (development files are excluded in `.gitattributes`) plus `build/`. The public demo installs it from there. Never commit to `dist` by hand.
 - `.github/workflows/pages.yml` publishes `guide/` to GitHub Pages.
 
 ## Credits

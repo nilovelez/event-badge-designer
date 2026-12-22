@@ -8,7 +8,7 @@
  * hooks, so ctbd_parse_attendees() treats both sources the same way and a
  * design made with one works with the other.
  *
- * @package CampTix_Badge_Designer
+ * @package Event_Badge_Designer
  */
 
 if ( ! defined( 'ABSPATH' ) ) {

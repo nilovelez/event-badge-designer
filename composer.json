@@ -1,6 +1,6 @@
 {
-	"name": "nilovelez/camptix-badge-designer",
-	"description": "Development tools for CampTix Badge Designer. Not part of the plugin package.",
+	"name": "nilovelez/event-badge-designer",
+	"description": "Development tools for Event Badge Designer. Not part of the plugin package.",
 	"license": "GPL-2.0-or-later",
 	"require-dev": {
 		"wp-coding-standards/wpcs": "^3.0"

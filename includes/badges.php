@@ -4,7 +4,7 @@
  * WordPress list table. The design itself is stored as post meta
  * (includes/design.php) and edited in the badge editor (includes/admin.php).
  *
- * @package CampTix_Badge_Designer
+ * @package Event_Badge_Designer
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -25,17 +25,17 @@ function ctbd_register_badge_post_type() {
 	$labels = array(
 		// The name WordPress shows for the post type, as in Tools › Export,
 		// and the list's title (decided by Nilo). The menu keeps its own names.
-		'name'               => __( 'Badge Designs', 'camptix-badge-designer' ),
-		'singular_name'      => __( 'Badge Design', 'camptix-badge-designer' ),
-		'menu_name'          => __( 'Badge Designer', 'camptix-badge-designer' ),
-		'all_items'          => ctbd_camptix_is_active() ? __( 'Badge Designer', 'camptix-badge-designer' ) : __( 'All badge designs', 'camptix-badge-designer' ),
-		'add_new'            => __( 'Add new design', 'camptix-badge-designer' ),
+		'name'               => __( 'Badge Designs', 'event-badge-designer' ),
+		'singular_name'      => __( 'Badge Design', 'event-badge-designer' ),
+		'menu_name'          => __( 'Badge Designer', 'event-badge-designer' ),
+		'all_items'          => ctbd_camptix_is_active() ? __( 'Badge Designer', 'event-badge-designer' ) : __( 'All badge designs', 'event-badge-designer' ),
+		'add_new'            => __( 'Add new design', 'event-badge-designer' ),
 		// WordPress uses it for the menu item and the button next to the title.
-		'add_new_item'       => __( 'Add new design', 'camptix-badge-designer' ),
-		'edit_item'          => __( 'Edit badge design', 'camptix-badge-designer' ),
-		'search_items'       => __( 'Search badge designs', 'camptix-badge-designer' ),
-		'not_found'          => __( 'No badge designs found.', 'camptix-badge-designer' ),
-		'not_found_in_trash' => __( 'No badge designs found in the Trash.', 'camptix-badge-designer' ),
+		'add_new_item'       => __( 'Add new design', 'event-badge-designer' ),
+		'edit_item'          => __( 'Edit badge design', 'event-badge-designer' ),
+		'search_items'       => __( 'Search badge designs', 'event-badge-designer' ),
+		'not_found'          => __( 'No badge designs found.', 'event-badge-designer' ),
+		'not_found_in_trash' => __( 'No badge designs found in the Trash.', 'event-badge-designer' ),
 	);
 
 	$capabilities = array();
@@ -135,7 +135,7 @@ function ctbd_badge_editor_url( $post_id ) {
 function ctbd_create_badge( $name, $design = null ) {
 	$name = trim( $name );
 	if ( '' === $name ) {
-		$name = __( 'Badge design', 'camptix-badge-designer' );
+		$name = __( 'Badge design', 'event-badge-designer' );
 	}
 
 	$post_id = wp_insert_post(
@@ -215,11 +215,11 @@ add_filter( 'get_edit_post_link', 'ctbd_badge_edit_link', 10, 2 );
 function ctbd_badge_columns( $columns ) {
 	return array(
 		'cb'              => $columns['cb'],
-		'ctbd_background' => '<span class="screen-reader-text">' . esc_html__( 'Background', 'camptix-badge-designer' ) . '</span>',
-		'title'           => __( 'Title', 'camptix-badge-designer' ),
-		'ctbd_attendees'  => __( 'Attendees', 'camptix-badge-designer' ),
-		'ctbd_count'      => __( 'Badges', 'camptix-badge-designer' ),
-		'ctbd_modified'   => __( 'Last modified', 'camptix-badge-designer' ),
+		'ctbd_background' => '<span class="screen-reader-text">' . esc_html__( 'Background', 'event-badge-designer' ) . '</span>',
+		'title'           => __( 'Title', 'event-badge-designer' ),
+		'ctbd_attendees'  => __( 'Attendees', 'event-badge-designer' ),
+		'ctbd_count'      => __( 'Badges', 'event-badge-designer' ),
+		'ctbd_modified'   => __( 'Last modified', 'event-badge-designer' ),
 	);
 }
 add_filter( 'manage_' . CTBD_BADGE_POST_TYPE . '_posts_columns', 'ctbd_badge_columns' );
@@ -288,9 +288,9 @@ function ctbd_badge_column( $column, $post_id ) {
 		echo esc_html(
 			sprintf(
 				/* translators: 1: date, 2: time. */
-				__( '%1$s at %2$s', 'camptix-badge-designer' ),
-				get_the_modified_date( __( 'Y/m/d', 'camptix-badge-designer' ), $post_id ),
-				get_the_modified_time( __( 'g:i a', 'camptix-badge-designer' ), $post_id )
+				__( '%1$s at %2$s', 'event-badge-designer' ),
+				get_the_modified_date( __( 'Y/m/d', 'event-badge-designer' ), $post_id ),
+				get_the_modified_time( __( 'g:i a', 'event-badge-designer' ), $post_id )
 			)
 		);
 	}
@@ -318,16 +318,16 @@ function ctbd_badge_row_actions( $actions, $post ) {
 		'<a href="%1$s" aria-label="%2$s">%3$s</a>',
 		esc_url( ctbd_badge_editor_url( $post->ID ) ),
 		/* translators: %s: badge design name. */
-		esc_attr( sprintf( __( 'Edit the design of “%s”', 'camptix-badge-designer' ), $title ) ),
-		esc_html__( 'Edit design', 'camptix-badge-designer' )
+		esc_attr( sprintf( __( 'Edit the design of “%s”', 'event-badge-designer' ), $title ) ),
+		esc_html__( 'Edit design', 'event-badge-designer' )
 	);
 
 	$row['ctbd_source'] = sprintf(
 		'<a href="%1$s" aria-label="%2$s">%3$s</a>',
 		esc_url( ctbd_badge_source_url( $post->ID ) ),
 		/* translators: %s: badge design name. */
-		esc_attr( sprintf( __( 'Change the name and attendees of “%s”', 'camptix-badge-designer' ), $title ) ),
-		esc_html__( 'Data source', 'camptix-badge-designer' )
+		esc_attr( sprintf( __( 'Change the name and attendees of “%s”', 'event-badge-designer' ), $title ) ),
+		esc_html__( 'Data source', 'event-badge-designer' )
 	);
 
 	$row['ctbd_duplicate'] = sprintf(
@@ -345,8 +345,8 @@ function ctbd_badge_row_actions( $actions, $post ) {
 			)
 		),
 		/* translators: %s: badge design name. */
-		esc_attr( sprintf( __( 'Duplicate “%s”', 'camptix-badge-designer' ), $title ) ),
-		esc_html__( 'Duplicate', 'camptix-badge-designer' )
+		esc_attr( sprintf( __( 'Duplicate “%s”', 'event-badge-designer' ), $title ) ),
+		esc_html__( 'Duplicate', 'event-badge-designer' )
 	);
 
 	if ( isset( $actions['trash'] ) ) {
@@ -468,9 +468,9 @@ function ctbd_badge_list_empty_class( $classes ) {
 function ctbd_render_badge_list_empty() {
 	echo '<div class="notice ctbd-empty" style="border-left-width: 1px;">';
 	echo '<svg width="64" height="80" viewBox="0 0 64 80" fill="none" stroke="#8c8f94" stroke-width="2" aria-hidden="true"><rect x="4" y="12" width="56" height="64" rx="4"/><circle cx="32" cy="12" r="4"/><circle cx="32" cy="38" r="9"/><line x1="18" y1="58" x2="46" y2="58"/><line x1="22" y1="66" x2="42" y2="66"/></svg>';
-	echo '<h2>' . esc_html__( 'No badge designs yet', 'camptix-badge-designer' ) . '</h2>';
-	echo '<p>' . esc_html__( 'A badge design holds the background, the layout and the attendee list of your badges. One is usually enough: add more only if some attendees, such as volunteers or organizers, need a different badge.', 'camptix-badge-designer' ) . '</p>';
-	echo '<a class="button button-primary" href="' . esc_url( ctbd_new_badge_url() ) . '">' . esc_html__( 'Add new design', 'camptix-badge-designer' ) . '</a>';
+	echo '<h2>' . esc_html__( 'No badge designs yet', 'event-badge-designer' ) . '</h2>';
+	echo '<p>' . esc_html__( 'A badge design holds the background, the layout and the attendee list of your badges. One is usually enough: add more only if some attendees, such as volunteers or organizers, need a different badge.', 'event-badge-designer' ) . '</p>';
+	echo '<a class="button button-primary" href="' . esc_url( ctbd_new_badge_url() ) . '">' . esc_html__( 'Add new design', 'event-badge-designer' ) . '</a>';
 	echo '</div>';
 }
 
@@ -480,10 +480,10 @@ function ctbd_render_badge_list_empty() {
 function ctbd_badge_list_notices() {
 	// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Only shows a message.
 	if ( ! empty( $_GET['ctbd_duplicated'] ) ) {
-		echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'Badge design duplicated.', 'camptix-badge-designer' ) . '</p></div>';
+		echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'Badge design duplicated.', 'event-badge-designer' ) . '</p></div>';
 	}
 	if ( ! empty( $_GET['ctbd_saved'] ) ) {
-		echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'Data source saved.', 'camptix-badge-designer' ) . '</p></div>';
+		echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'Data source saved.', 'event-badge-designer' ) . '</p></div>';
 	}
 	// phpcs:enable
 }
@@ -495,12 +495,12 @@ function ctbd_handle_duplicate_badge() {
 	$post_id = isset( $_GET['badge'] ) ? absint( $_GET['badge'] ) : 0;
 	check_admin_referer( 'ctbd_duplicate_badge_' . $post_id );
 	if ( ! ctbd_is_badge( $post_id ) || ! current_user_can( 'edit_post', $post_id ) ) {
-		wp_die( esc_html__( 'You cannot duplicate this badge design.', 'camptix-badge-designer' ), '', array( 'response' => 403 ) );
+		wp_die( esc_html__( 'You cannot duplicate this badge design.', 'event-badge-designer' ), '', array( 'response' => 403 ) );
 	}
 
 	$copy = ctbd_create_badge(
 		/* translators: %s: badge design name. */
-		sprintf( __( '%s (copy)', 'camptix-badge-designer' ), get_the_title( $post_id ) ),
+		sprintf( __( '%s (copy)', 'event-badge-designer' ), get_the_title( $post_id ) ),
 		ctbd_get_design( $post_id )
 	);
 	if ( is_wp_error( $copy ) ) {

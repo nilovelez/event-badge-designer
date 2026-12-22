@@ -8,7 +8,7 @@
  * the names of the CampTix export, so ctbd_parse_attendees() reads them as
  * it reads CampTix.
  *
- * @package CampTix_Badge_Designer
+ * @package Event_Badge_Designer
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -128,7 +128,7 @@ function ctbd_apply_csv_columns( $csv, $columns ) {
 	}
 
 	if ( ! isset( $used['first'] ) && ! isset( $used['last'] ) ) {
-		return new WP_Error( 'ctbd_no_name', __( 'Choose the column with the first name or the last name.', 'camptix-badge-designer' ) );
+		return new WP_Error( 'ctbd_no_name', __( 'Choose the column with the first name or the last name.', 'event-badge-designer' ) );
 	}
 
 	$rows = array();
@@ -190,7 +190,7 @@ function ctbd_apply_csv_columns( $csv, $columns ) {
 function ctbd_csv_file( $attachment_id ) {
 	$path = $attachment_id ? get_attached_file( $attachment_id ) : '';
 	if ( ! $path || 'csv' !== strtolower( pathinfo( $path, PATHINFO_EXTENSION ) ) || ! is_readable( $path ) ) {
-		return new WP_Error( 'ctbd_no_csv', __( 'The attendee list of this badge design is not in the Media Library any more. Choose a CSV file in Data source.', 'camptix-badge-designer' ) );
+		return new WP_Error( 'ctbd_no_csv', __( 'The attendee list of this badge design is not in the Media Library any more. Choose a CSV file in Data source.', 'event-badge-designer' ) );
 	}
 	return $path;
 }

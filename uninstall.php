@@ -6,7 +6,7 @@
  * (decided by Nilo, milestone 14), and so do the backgrounds and images in
  * the Media Library.
  *
- * @package CampTix_Badge_Designer
+ * @package Event_Badge_Designer
  */
 
 if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {

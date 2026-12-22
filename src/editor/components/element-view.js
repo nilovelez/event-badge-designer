@@ -117,7 +117,7 @@ function QrView( { element, attendee } ) {
 		// Nothing is printed; the editor shows where the code would go.
 		return (
 			<span className="ctbd-element__placeholder">
-				{ __( 'No username: no QR code', 'camptix-badge-designer' ) }
+				{ __( 'No username: no QR code', 'event-badge-designer' ) }
 			</span>
 		);
 	}
@@ -127,7 +127,7 @@ function QrView( { element, attendee } ) {
 			className="ctbd-element__qr"
 			viewBox={ '0 0 ' + qr.size + ' ' + qr.size }
 			shapeRendering="crispEdges"
-			aria-label={ __( 'QR code', 'camptix-badge-designer' ) }
+			aria-label={ __( 'QR code', 'event-badge-designer' ) }
 		>
 			{ ! element.transparent && (
 				<rect width={ qr.size } height={ qr.size } fill="#fff" />
@@ -174,7 +174,7 @@ function GravatarView( { element, attendee, scale, images } ) {
 				className={ className + ' is-missing' }
 				title={ __(
 					'No Gravatar for this attendee',
-					'camptix-badge-designer'
+					'event-badge-designer'
 				) }
 			>
 				<svg viewBox="0 0 24 24" aria-hidden="true">

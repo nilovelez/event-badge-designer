@@ -21,7 +21,7 @@ function NewTabLink( { href, children } ) {
 		<a href={ href } target="_blank" rel="noopener noreferrer">
 			{ children }
 			<VisuallyHidden>
-				{ __( '(opens in a new tab)', 'camptix-badge-designer' ) }
+				{ __( '(opens in a new tab)', 'event-badge-designer' ) }
 			</VisuallyHidden>
 		</a>
 	);
@@ -50,13 +50,13 @@ export function InstallFontsHelp() {
 	if ( ! url ) {
 		return __(
 			'Install a font that has them from Appearance › Fonts, to be used as a fallback for those attendees. It can stay inactive on the site.',
-			'camptix-badge-designer'
+			'event-badge-designer'
 		);
 	}
 	return createInterpolateElement(
 		__(
 			'Install a font that has them from <a>Appearance › Fonts</a>, to be used as a fallback for those attendees. It can stay inactive on the site. Reload this page after installing it.',
-			'camptix-badge-designer'
+			'event-badge-designer'
 		),
 		{ a: <NewTabLink href={ url } /> }
 	);

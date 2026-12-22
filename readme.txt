@@ -1,8 +1,8 @@
-=== CampTix Badge Designer ===
+=== Event Badge Designer ===
 Contributors: nilovelez
 Tags: camptix, wordcamp, badges, pdf, events
 Requires at least: 7.0
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 8.3
 Stable tag: 0.1.0
 License: GPLv2 or later
@@ -12,10 +12,10 @@ Design printed badges for your event's attendees and get a PDF ready for the pri
 
 == Description ==
 
-CampTix Badge Designer turns your CampTix attendee list into printed badges, the way data merge works in a desktop publishing program.
+Event Badge Designer turns your event's attendee list into printed badges, the way data merge works in a desktop publishing program. The attendees come from CampTix, live, or from a CSV file on sites without it.
 
 1. Design the badge background in any drawing program (PDF, PNG or JPG) and upload it to the Media Library.
-2. In Tickets > Badge Designer, place the attendee fields over it: text boxes with the first name, the last name or the event's own questions, the attendee's Gravatar, and a QR code that links to their WordPress.org profile.
+2. In Tickets > Badge Designer (Badge Designer in the main menu without CampTix), place the attendee fields over it: text boxes with the first name, the last name or the event's own questions, the attendee's Gravatar, and a QR code that links to their WordPress.org profile.
 3. Step through the attendees to check long names, missing photos and missing usernames.
 4. Generate one PDF page per attendee, for all of them or a range, with bleed and crop marks, ready for the print shop.
 
@@ -23,7 +23,8 @@ Features:
 
 * Visual editor in the WordPress admin, saved automatically, with undo.
 * Any print size; 100 × 150 mm with 3 mm bleed by default.
-* A default badge design included, ready to print: just pick your attendees. you design one side, and each page gets it twice, the top one upside down.
+* A default badge design included, ready to print: just pick your attendees.
+* Single or folded badges: for folded ones you design one side, and each page gets it twice, the top one upside down.
 * A vector PDF background stays vector in the final PDF.
 * Text in Inter, included, or any font installed with the WordPress Font Library (it can stay inactive on the site), in the colors of your site's palette or any custom color.
 * Text that does not fit shrinks a little; if it still does not fit, it is cut with an ellipsis and listed, so it can be checked before printing.

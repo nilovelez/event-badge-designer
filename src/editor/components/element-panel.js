@@ -21,31 +21,31 @@ import { FontLink, InstallFontsHelp } from './font-link';
 import { isSquare, QR_MIN_SIZE } from '../elements';
 
 const WEIGHT_NAMES = {
-	100: __( 'Thin', 'camptix-badge-designer' ),
-	200: __( 'Extra light', 'camptix-badge-designer' ),
-	300: __( 'Light', 'camptix-badge-designer' ),
-	400: __( 'Regular', 'camptix-badge-designer' ),
-	500: __( 'Medium', 'camptix-badge-designer' ),
-	600: __( 'Semibold', 'camptix-badge-designer' ),
-	700: __( 'Bold', 'camptix-badge-designer' ),
-	800: __( 'Extra bold', 'camptix-badge-designer' ),
-	900: __( 'Black', 'camptix-badge-designer' ),
+	100: __( 'Thin', 'event-badge-designer' ),
+	200: __( 'Extra light', 'event-badge-designer' ),
+	300: __( 'Light', 'event-badge-designer' ),
+	400: __( 'Regular', 'event-badge-designer' ),
+	500: __( 'Medium', 'event-badge-designer' ),
+	600: __( 'Semibold', 'event-badge-designer' ),
+	700: __( 'Bold', 'event-badge-designer' ),
+	800: __( 'Extra bold', 'event-badge-designer' ),
+	900: __( 'Black', 'event-badge-designer' ),
 };
 
 const ALIGNMENTS = [
 	{
 		value: 'left',
-		label: __( 'Align left', 'camptix-badge-designer' ),
+		label: __( 'Align left', 'event-badge-designer' ),
 		icon: alignLeft,
 	},
 	{
 		value: 'center',
-		label: __( 'Align center', 'camptix-badge-designer' ),
+		label: __( 'Align center', 'event-badge-designer' ),
 		icon: alignCenter,
 	},
 	{
 		value: 'right',
-		label: __( 'Align right', 'camptix-badge-designer' ),
+		label: __( 'Align right', 'event-badge-designer' ),
 		icon: alignRight,
 	},
 ];
@@ -54,26 +54,26 @@ const palette = window.ctbdSettings.palette || [];
 
 const DESCRIPTIONS = {
 	text: [
-		__( 'Text box', 'camptix-badge-designer' ),
+		__( 'Text box', 'event-badge-designer' ),
 		__(
 			'Text with attendee variables, on one line.',
-			'camptix-badge-designer'
+			'event-badge-designer'
 		),
 	],
 	gravatar: [
-		__( 'Gravatar', 'camptix-badge-designer' ),
+		__( 'Gravatar', 'event-badge-designer' ),
 		__(
 			"The attendee's Gravatar, from their email address.",
-			'camptix-badge-designer'
+			'event-badge-designer'
 		),
 	],
 	qr: [
-		__( 'QR code', 'camptix-badge-designer' ),
+		__( 'QR code', 'event-badge-designer' ),
 		sprintf(
 			/* translators: 1: minimum size of the QR code, in millimeters. */
 			__(
 				"Links to the attendee's WordPress.org profile. Black, at least %1$d × %1$d mm. Nothing is printed for attendees without a username.",
-				'camptix-badge-designer'
+				'event-badge-designer'
 			),
 			QR_MIN_SIZE
 		),
@@ -84,12 +84,12 @@ function ContentPanel( { element, change, questions } ) {
 	const [ variable, setVariable ] = useState( '' );
 	const variables = textVariables( questions );
 	return (
-		<PanelBody title={ __( 'Content', 'camptix-badge-designer' ) }>
+		<PanelBody title={ __( 'Content', 'event-badge-designer' ) }>
 			<TextControl
 				__next40pxDefaultSize
 				__nextHasNoMarginBottom
 				className="ctbd-content-field"
-				label={ __( 'Text', 'camptix-badge-designer' ) }
+				label={ __( 'Text', 'event-badge-designer' ) }
 				value={ element.content }
 				onChange={ ( content ) => change( { content }, 'content' ) }
 			/>
@@ -97,13 +97,13 @@ function ContentPanel( { element, change, questions } ) {
 			<SelectControl
 				__next40pxDefaultSize
 				__nextHasNoMarginBottom
-				label={ __( 'Insert variable', 'camptix-badge-designer' ) }
+				label={ __( 'Insert variable', 'event-badge-designer' ) }
 				value={ variable }
 				options={ [
 					{
 						label: __(
 							'Choose a variable…',
-							'camptix-badge-designer'
+							'event-badge-designer'
 						),
 						value: '',
 					},
@@ -155,7 +155,7 @@ function FontNotice( { stats } ) {
 						'%1$d attendee prints in a fallback font, because this font lacks some of the letters: %2$s.',
 						'%1$d attendees print in a fallback font, because this font lacks some of their letters: %2$s.',
 						stats.fallback,
-						'camptix-badge-designer'
+						'event-badge-designer'
 					),
 					stats.fallback,
 					stats.families.join( ', ' )
@@ -173,7 +173,7 @@ function FontNotice( { stats } ) {
 					/* translators: %d: number of attendees. */
 					__(
 						'Emoji, symbols or other characters (%d)',
-						'camptix-badge-designer'
+						'event-badge-designer'
 					),
 					count
 				);
@@ -185,7 +185,7 @@ function FontNotice( { stats } ) {
 					/* translators: 1: a script, such as Latin, 2: number of attendees. */
 					__(
 						'%1$s mixed with another script (%2$d): no single font has both; split the box in two',
-						'camptix-badge-designer'
+						'event-badge-designer'
 					),
 					script.label,
 					count
@@ -196,7 +196,7 @@ function FontNotice( { stats } ) {
 				<>
 					{ sprintf(
 						/* translators: 1: a script, such as Japanese, 2: number of attendees. */
-						__( '%1$s (%2$d):', 'camptix-badge-designer' ),
+						__( '%1$s (%2$d):', 'event-badge-designer' ),
 						script.label,
 						count
 					) }{ ' ' }
@@ -210,7 +210,7 @@ function FontNotice( { stats } ) {
 		.map( ( id ) =>
 			sprintf(
 				/* translators: 1: a script, such as Japanese, 2: number of attendees, 3: a font name. */
-				__( '%1$s (%2$d): %3$s', 'camptix-badge-designer' ),
+				__( '%1$s (%2$d): %3$s', 'event-badge-designer' ),
 				scriptById( id ).label,
 				stats.resolved[ id ].count,
 				stats.resolved[ id ].family
@@ -223,7 +223,7 @@ function FontNotice( { stats } ) {
 			'The font of this box cannot print the characters of %d attendee.',
 			'The font of this box cannot print the characters of %d attendees.',
 			stats.missing,
-			'camptix-badge-designer'
+			'event-badge-designer'
 		),
 		stats.missing
 	);
@@ -251,7 +251,7 @@ function FontNotice( { stats } ) {
 						<li key={ line } className="is-done">
 							<span aria-hidden="true">✓ </span>
 							<span className="screen-reader-text">
-								{ __( 'Installed:', 'camptix-badge-designer' ) }
+								{ __( 'Installed:', 'event-badge-designer' ) }
 							</span>
 							{ line }
 						</li>
@@ -265,11 +265,11 @@ function TypographyPanel( { element, change, stats } ) {
 	const families = fontFamilies();
 	const weights = familyWeights( element.font );
 	return (
-		<PanelBody title={ __( 'Typography', 'camptix-badge-designer' ) }>
+		<PanelBody title={ __( 'Typography', 'event-badge-designer' ) }>
 			<SelectControl
 				__next40pxDefaultSize
 				__nextHasNoMarginBottom
-				label={ __( 'Font', 'camptix-badge-designer' ) }
+				label={ __( 'Font', 'event-badge-designer' ) }
 				value={ element.font }
 				options={ families.map( ( f ) => ( {
 					label:
@@ -278,7 +278,7 @@ function TypographyPanel( { element, change, stats } ) {
 									/* translators: %s: font family name. */
 									__(
 										'%s (Font Library)',
-										'camptix-badge-designer'
+										'event-badge-designer'
 									),
 									f.family
 								)
@@ -303,7 +303,7 @@ function TypographyPanel( { element, change, stats } ) {
 			<FontNotice stats={ stats } />
 			<div className="ctbd-two-columns">
 				<MmField
-					label={ __( 'Size (pt)', 'camptix-badge-designer' ) }
+					label={ __( 'Size (pt)', 'event-badge-designer' ) }
 					value={ element.size }
 					min={ 4 }
 					max={ 200 }
@@ -313,7 +313,7 @@ function TypographyPanel( { element, change, stats } ) {
 				<SelectControl
 					__next40pxDefaultSize
 					__nextHasNoMarginBottom
-					label={ __( 'Weight', 'camptix-badge-designer' ) }
+					label={ __( 'Weight', 'event-badge-designer' ) }
 					value={ String( element.weight ) }
 					options={ weights.map( ( w ) => ( {
 						label: WEIGHT_NAMES[ w ] || w,
@@ -323,12 +323,12 @@ function TypographyPanel( { element, change, stats } ) {
 				/>
 			</div>
 			<p className="ctbd-label">
-				{ __( 'Alignment', 'camptix-badge-designer' ) }
+				{ __( 'Alignment', 'event-badge-designer' ) }
 			</p>
 			<div
 				className="ctbd-segmented"
 				role="group"
-				aria-label={ __( 'Alignment', 'camptix-badge-designer' ) }
+				aria-label={ __( 'Alignment', 'event-badge-designer' ) }
 			>
 				{ ALIGNMENTS.map( ( a ) => (
 					<Button
@@ -342,12 +342,12 @@ function TypographyPanel( { element, change, stats } ) {
 			</div>
 			<ToggleControl
 				__nextHasNoMarginBottom
-				label={ __( 'Uppercase', 'camptix-badge-designer' ) }
+				label={ __( 'Uppercase', 'event-badge-designer' ) }
 				checked={ element.uppercase }
 				onChange={ ( uppercase ) => change( { uppercase } ) }
 			/>
 			<p className="ctbd-label">
-				{ __( 'Color', 'camptix-badge-designer' ) }
+				{ __( 'Color', 'event-badge-designer' ) }
 			</p>
 			{ /* The site palette plus a custom color, solid: the PDF draws
 			     text without transparency. */ }
@@ -378,7 +378,7 @@ function OverflowNotice( { layout } ) {
 				<Notice status="warning" isDismissible={ false }>
 					{ __(
 						'For this attendee the font cannot print some characters: they print as empty boxes, as shown. Pick a font that has them (see Typography).',
-						'camptix-badge-designer'
+						'event-badge-designer'
 					) }
 				</Notice>
 			) }
@@ -386,7 +386,7 @@ function OverflowNotice( { layout } ) {
 				<Notice status="warning" isDismissible={ false }>
 					{ __(
 						'For this attendee the text does not fit the box, even made smaller: it is cut. Make the box wider or the text smaller.',
-						'camptix-badge-designer'
+						'event-badge-designer'
 					) }
 				</Notice>
 			) }
@@ -395,41 +395,38 @@ function OverflowNotice( { layout } ) {
 }
 
 const SHAPES = [
-	{ value: 'round', label: __( 'Round', 'camptix-badge-designer' ) },
-	{ value: 'square', label: __( 'Square', 'camptix-badge-designer' ) },
+	{ value: 'round', label: __( 'Round', 'event-badge-designer' ) },
+	{ value: 'square', label: __( 'Square', 'event-badge-designer' ) },
 ];
 
 const FALLBACKS = [
 	{
 		value: '404',
-		label: __( 'None: print nothing', 'camptix-badge-designer' ),
+		label: __( 'None: print nothing', 'event-badge-designer' ),
 	},
 	{
 		value: 'identicon',
-		label: __( 'Identicon (generated)', 'camptix-badge-designer' ),
+		label: __( 'Identicon (generated)', 'event-badge-designer' ),
 	},
 	{
 		value: 'monsterid',
-		label: __( 'Monster (generated)', 'camptix-badge-designer' ),
+		label: __( 'Monster (generated)', 'event-badge-designer' ),
 	},
 	{
 		value: 'wavatar',
-		label: __( 'Wavatar (generated)', 'camptix-badge-designer' ),
+		label: __( 'Wavatar (generated)', 'event-badge-designer' ),
 	},
 	{
 		value: 'retro',
-		label: __( 'Retro (generated)', 'camptix-badge-designer' ),
+		label: __( 'Retro (generated)', 'event-badge-designer' ),
 	},
 	{
 		value: 'robohash',
-		label: __( 'Robot (generated)', 'camptix-badge-designer' ),
+		label: __( 'Robot (generated)', 'event-badge-designer' ),
 	},
 	{
 		value: 'image',
-		label: __(
-			'An image from the Media Library',
-			'camptix-badge-designer'
-		),
+		label: __( 'An image from the Media Library', 'event-badge-designer' ),
 	},
 ];
 
@@ -441,14 +438,14 @@ function GravatarPanel( { element, change, images, onPickImage } ) {
 		);
 
 	return (
-		<PanelBody title={ __( 'Gravatar', 'camptix-badge-designer' ) }>
+		<PanelBody title={ __( 'Gravatar', 'event-badge-designer' ) }>
 			<p className="ctbd-label">
-				{ __( 'Shape', 'camptix-badge-designer' ) }
+				{ __( 'Shape', 'event-badge-designer' ) }
 			</p>
 			<div
 				className="ctbd-segmented"
 				role="group"
-				aria-label={ __( 'Shape', 'camptix-badge-designer' ) }
+				aria-label={ __( 'Shape', 'event-badge-designer' ) }
 			>
 				{ SHAPES.map( ( shape ) => (
 					<Button
@@ -465,7 +462,7 @@ function GravatarPanel( { element, change, images, onPickImage } ) {
 				__nextHasNoMarginBottom
 				label={ __(
 					'When there is no Gravatar',
-					'camptix-badge-designer'
+					'event-badge-designer'
 				) }
 				value={ element.fallback }
 				options={ FALLBACKS }
@@ -490,21 +487,18 @@ function GravatarPanel( { element, change, images, onPickImage } ) {
 						/>
 					) : (
 						<span className="ctbd-help">
-							{ __(
-								'Image not found.',
-								'camptix-badge-designer'
-							) }
+							{ __( 'Image not found.', 'event-badge-designer' ) }
 						</span>
 					) }
 					<Button variant="secondary" onClick={ pickImage }>
-						{ __( 'Replace image', 'camptix-badge-designer' ) }
+						{ __( 'Replace image', 'event-badge-designer' ) }
 					</Button>
 				</div>
 			) }
 			<p className="ctbd-help">
 				{ __(
 					'Generated images are made by Gravatar from each email address, so every attendee gets a different one.',
-					'camptix-badge-designer'
+					'event-badge-designer'
 				) }
 			</p>
 		</PanelBody>
@@ -513,22 +507,19 @@ function GravatarPanel( { element, change, images, onPickImage } ) {
 
 function QrPanel( { element, change } ) {
 	return (
-		<PanelBody title={ __( 'Settings', 'camptix-badge-designer' ) }>
+		<PanelBody title={ __( 'Settings', 'event-badge-designer' ) }>
 			<ToggleControl
 				__nextHasNoMarginBottom
-				label={ __(
-					'Transparent background',
-					'camptix-badge-designer'
-				) }
+				label={ __( 'Transparent background', 'event-badge-designer' ) }
 				help={
 					element.transparent
 						? __(
 								'No white square behind the code. Phones only read it on a light, plain background: test a printed badge before printing them all.',
-								'camptix-badge-designer'
+								'event-badge-designer'
 							)
 						: __(
 								'The code is printed on a white square, which phones read on any background.',
-								'camptix-badge-designer'
+								'event-badge-designer'
 							)
 				}
 				checked={ !! element.transparent }
@@ -543,26 +534,26 @@ function PositionPanel( { element, change } ) {
 	const minSize = element.type === 'qr' ? QR_MIN_SIZE : 3;
 	return (
 		<PanelBody
-			title={ __( 'Position and size', 'camptix-badge-designer' ) }
+			title={ __( 'Position and size', 'event-badge-designer' ) }
 			initialOpen={ false }
 		>
 			<div className="ctbd-two-columns">
 				<MmField
-					label={ __( 'X (mm)', 'camptix-badge-designer' ) }
+					label={ __( 'X (mm)', 'event-badge-designer' ) }
 					value={ element.x }
 					min={ -500 }
 					max={ 1000 }
 					onChange={ ( x ) => change( { x }, 'x' ) }
 				/>
 				<MmField
-					label={ __( 'Y (mm)', 'camptix-badge-designer' ) }
+					label={ __( 'Y (mm)', 'event-badge-designer' ) }
 					value={ element.y }
 					min={ -500 }
 					max={ 1000 }
 					onChange={ ( y ) => change( { y }, 'y' ) }
 				/>
 				<MmField
-					label={ __( 'Width (mm)', 'camptix-badge-designer' ) }
+					label={ __( 'Width (mm)', 'event-badge-designer' ) }
 					value={ element.width }
 					min={ minSize }
 					max={ 1000 }
@@ -574,7 +565,7 @@ function PositionPanel( { element, change } ) {
 					}
 				/>
 				<MmField
-					label={ __( 'Height (mm)', 'camptix-badge-designer' ) }
+					label={ __( 'Height (mm)', 'event-badge-designer' ) }
 					value={ element.height }
 					min={ minSize }
 					max={ 1000 }
@@ -590,11 +581,11 @@ function PositionPanel( { element, change } ) {
 				{ square
 					? __(
 							'From the top-left corner of the trim. Width and height stay equal.',
-							'camptix-badge-designer'
+							'event-badge-designer'
 						)
 					: __(
 							'From the top-left corner of the trim.',
-							'camptix-badge-designer'
+							'event-badge-designer'
 						) }
 			</p>
 		</PanelBody>
@@ -616,7 +607,7 @@ export function ElementPanel( {
 			<p className="ctbd-sidebar__empty">
 				{ __(
 					'Select an element on the badge to edit it.',
-					'camptix-badge-designer'
+					'event-badge-designer'
 				) }
 			</p>
 		);
@@ -663,7 +654,7 @@ export function ElementPanel( {
 			<PositionPanel element={ element } change={ change } />
 			<div className="ctbd-sidebar__footer">
 				<Button variant="tertiary" isDestructive onClick={ onDelete }>
-					{ __( 'Delete element', 'camptix-badge-designer' ) }
+					{ __( 'Delete element', 'event-badge-designer' ) }
 				</Button>
 			</div>
 		</>

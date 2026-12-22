@@ -2,7 +2,7 @@
 /**
  * Fonts and colors offered by the editor.
  *
- * @package CampTix_Badge_Designer
+ * @package Event_Badge_Designer
  */
 
 if ( ! defined( 'ABSPATH' ) ) {

@@ -12,10 +12,10 @@ function Summary( { data } ) {
 	const { stats, attendees, questions, source } = data;
 	const skipped = Object.entries( stats.skippedByStatus );
 	const variables = [
-		__( 'First name', 'camptix-badge-designer' ),
-		__( 'Last name', 'camptix-badge-designer' ),
-		__( 'Full name', 'camptix-badge-designer' ),
-		__( 'WordPress.org username', 'camptix-badge-designer' ),
+		__( 'First name', 'event-badge-designer' ),
+		__( 'Last name', 'event-badge-designer' ),
+		__( 'Full name', 'event-badge-designer' ),
+		__( 'WordPress.org username', 'event-badge-designer' ),
 		...questions.map( ( q ) => q.label ),
 	];
 	return (
@@ -29,7 +29,7 @@ function Summary( { data } ) {
 						'Source: %1$s, %2$d row read.',
 						'Source: %1$s, %2$d rows read.',
 						stats.rows,
-						'camptix-badge-designer'
+						'event-badge-designer'
 					),
 					source,
 					stats.rows
@@ -43,7 +43,7 @@ function Summary( { data } ) {
 							'%d badge',
 							'%d badges',
 							attendees.length,
-							'camptix-badge-designer'
+							'event-badge-designer'
 						),
 						attendees.length
 					) }
@@ -51,7 +51,7 @@ function Summary( { data } ) {
 				{ ', ' +
 					__(
 						'in purchase order (Attendee ID).',
-						'camptix-badge-designer'
+						'event-badge-designer'
 					) }
 			</li>
 			{ skipped.length > 0 && (
@@ -60,7 +60,7 @@ function Summary( { data } ) {
 						/* translators: %s: list of ticket statuses with their counts. */
 						__(
 							'Left out by ticket status: %s.',
-							'camptix-badge-designer'
+							'event-badge-designer'
 						),
 						skipped
 							.map( ( [ status, n ] ) => status + ' (' + n + ')' )
@@ -74,7 +74,7 @@ function Summary( { data } ) {
 						/* translators: %d: number of tickets. */
 						__(
 							'Tickets bought for an unknown attendee, left out until claimed: %d.',
-							'camptix-badge-designer'
+							'event-badge-designer'
 						),
 						stats.placeholders
 					) }
@@ -86,7 +86,7 @@ function Summary( { data } ) {
 						/* translators: %d: number of tickets. */
 						__(
 							'Activity tickets, left out because they belong to a main ticket: %d.',
-							'camptix-badge-designer'
+							'event-badge-designer'
 						),
 						stats.activitySeats
 					) }
@@ -98,7 +98,7 @@ function Summary( { data } ) {
 						/* translators: %d: number of rows. */
 						__(
 							'Malformed rows skipped: %d.',
-							'camptix-badge-designer'
+							'event-badge-designer'
 						),
 						stats.malformed
 					) }
@@ -109,7 +109,7 @@ function Summary( { data } ) {
 					/* translators: %d: number of attendees. */
 					__(
 						'Without a valid WordPress.org username, so without QR code: %d.',
-						'camptix-badge-designer'
+						'event-badge-designer'
 					),
 					stats.withoutUsername
 				) }
@@ -119,7 +119,7 @@ function Summary( { data } ) {
 					/* translators: %d: number of attendees. */
 					__(
 						'Without a valid email address, so without Gravatar: %d.',
-						'camptix-badge-designer'
+						'event-badge-designer'
 					),
 					stats.withoutEmail
 				) }
@@ -129,7 +129,7 @@ function Summary( { data } ) {
 					/* translators: %d: number of names. */
 					__(
 						'Names written in all caps or all lowercase: %d.',
-						'camptix-badge-designer'
+						'event-badge-designer'
 					),
 					stats.namesNormalized
 				) }
@@ -137,7 +137,7 @@ function Summary( { data } ) {
 			<li>
 				{ sprintf(
 					/* translators: %s: list of variable names. */
-					__( 'Variables: %s.', 'camptix-badge-designer' ),
+					__( 'Variables: %s.', 'event-badge-designer' ),
 					variables.join( ', ' )
 				) }
 			</li>
@@ -166,24 +166,24 @@ export function AttendeesList( { data } ) {
 			<SelectControl
 				__next40pxDefaultSize
 				__nextHasNoMarginBottom
-				label={ __( 'Show', 'camptix-badge-designer' ) }
+				label={ __( 'Show', 'event-badge-designer' ) }
 				value={ filter }
 				options={ [
 					{
-						label: __( 'All attendees', 'camptix-badge-designer' ),
+						label: __( 'All attendees', 'event-badge-designer' ),
 						value: 'all',
 					},
 					{
 						label: __(
 							'Without username (no QR code)',
-							'camptix-badge-designer'
+							'event-badge-designer'
 						),
 						value: 'no-username',
 					},
 					{
 						label: __(
 							'The 20 longest names',
-							'camptix-badge-designer'
+							'event-badge-designer'
 						),
 						value: 'long',
 					},
@@ -196,25 +196,22 @@ export function AttendeesList( { data } ) {
 						<tr>
 							<th>#</th>
 							<th>
-								{ __(
-									'Attendee ID',
-									'camptix-badge-designer'
-								) }
+								{ __( 'Attendee ID', 'event-badge-designer' ) }
 							</th>
 							<th>
-								{ __( 'First name', 'camptix-badge-designer' ) }
+								{ __( 'First name', 'event-badge-designer' ) }
 							</th>
 							<th>
-								{ __( 'Last name', 'camptix-badge-designer' ) }
+								{ __( 'Last name', 'event-badge-designer' ) }
 							</th>
 							<th>
 								{ __(
 									'Username (QR)',
-									'camptix-badge-designer'
+									'event-badge-designer'
 								) }
 							</th>
 							<th>
-								{ __( 'Gravatar', 'camptix-badge-designer' ) }
+								{ __( 'Gravatar', 'event-badge-designer' ) }
 							</th>
 							{ data.questions.map( ( q ) => (
 								<th key={ q.key }>{ q.label }</th>
@@ -231,7 +228,7 @@ export function AttendeesList( { data } ) {
 								<td>{ a.username || '—' }</td>
 								<td>
 									{ a.gravatarHash
-										? __( 'Yes', 'camptix-badge-designer' )
+										? __( 'Yes', 'event-badge-designer' )
 										: '—' }
 								</td>
 								{ data.questions.map( ( q ) => (

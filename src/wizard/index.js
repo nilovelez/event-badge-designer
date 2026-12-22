@@ -85,13 +85,13 @@ function pickFile( purpose, onPick ) {
 		mediaFrames[ purpose ] = window.wp.media( {
 			title:
 				purpose === 'csv'
-					? __( 'Attendee list', 'camptix-badge-designer' )
-					: __( 'Badge background', 'camptix-badge-designer' ),
+					? __( 'Attendee list', 'event-badge-designer' )
+					: __( 'Badge background', 'event-badge-designer' ),
 			button: {
 				text:
 					purpose === 'csv'
-						? __( 'Use this list', 'camptix-badge-designer' )
-						: __( 'Use as background', 'camptix-badge-designer' ),
+						? __( 'Use this list', 'event-badge-designer' )
+						: __( 'Use as background', 'event-badge-designer' ),
 			},
 			library: {
 				type: purpose === 'csv' ? [ 'text/csv' ] : BACKGROUND_TYPES,
@@ -114,44 +114,44 @@ function pickFile( purpose, onPick ) {
  */
 function roleOptions() {
 	return [
-		{ value: 'first', label: __( 'First name', 'camptix-badge-designer' ) },
-		{ value: 'last', label: __( 'Last name', 'camptix-badge-designer' ) },
+		{ value: 'first', label: __( 'First name', 'event-badge-designer' ) },
+		{ value: 'last', label: __( 'Last name', 'event-badge-designer' ) },
 		{
 			value: 'email',
 			label: __(
 				'Email (Gravatar only, never printed)',
-				'camptix-badge-designer'
+				'event-badge-designer'
 			),
 		},
 		{
 			value: 'username',
-			label: __( 'WordPress.org username', 'camptix-badge-designer' ),
+			label: __( 'WordPress.org username', 'event-badge-designer' ),
 		},
 		{
 			value: 'ticket',
-			label: __( 'Ticket type', 'camptix-badge-designer' ),
+			label: __( 'Ticket type', 'event-badge-designer' ),
 		},
 		{
 			value: 'question',
-			label: __( 'Variable for text boxes', 'camptix-badge-designer' ),
+			label: __( 'Variable for text boxes', 'event-badge-designer' ),
 		},
-		{ value: 'id', label: __( 'Attendee ID', 'camptix-badge-designer' ) },
+		{ value: 'id', label: __( 'Attendee ID', 'event-badge-designer' ) },
 		{
 			value: 'date',
-			label: __( 'Purchase date', 'camptix-badge-designer' ),
+			label: __( 'Purchase date', 'event-badge-designer' ),
 		},
 		{
 			value: 'profile',
-			label: __( 'WordPress.org profile URL', 'camptix-badge-designer' ),
+			label: __( 'WordPress.org profile URL', 'event-badge-designer' ),
 		},
 		{
 			value: 'status',
 			label: __(
 				'Status (only confirmed tickets)',
-				'camptix-badge-designer'
+				'event-badge-designer'
 			),
 		},
-		{ value: 'skip', label: __( 'Don’t use', 'camptix-badge-designer' ) },
+		{ value: 'skip', label: __( 'Don’t use', 'event-badge-designer' ) },
 	];
 }
 
@@ -159,7 +159,7 @@ function Steps( { labels, step } ) {
 	return (
 		<ol
 			className="ctbd-steps"
-			aria-label={ __( 'Steps', 'camptix-badge-designer' ) }
+			aria-label={ __( 'Steps', 'event-badge-designer' ) }
 		>
 			{ labels.map( ( label, index ) => {
 				const number = index + 1;
@@ -194,43 +194,40 @@ function CsvFileField( { file, onPick } ) {
 	}
 	return (
 		<div className="ctbd-wizard__group">
-			<h2>{ __( 'Attendee list', 'camptix-badge-designer' ) }</h2>
+			<h2>{ __( 'Attendee list', 'event-badge-designer' ) }</h2>
 			<p className="ctbd-wizard__help">
 				{ __(
 					'A CSV file with one attendee per row. It can be the attendee export of a WordCamp site (Tickets › Tools › Export, as CSV), with any columns you add, or a file of your own.',
-					'camptix-badge-designer'
+					'event-badge-designer'
 				) }{ ' ' }
 				<a href={ settings.sampleUrl } download>
 					{ __(
 						'Download the sample CSV file',
-						'camptix-badge-designer'
+						'event-badge-designer'
 					) }
 				</a>{ ' ' }
 				{ __(
 					'to use as a model for your own data.',
-					'camptix-badge-designer'
+					'event-badge-designer'
 				) }
 			</p>
 			<p className="ctbd-wizard__help">
 				{ __(
 					'The file is kept in the Media Library. Delete it there to delete the data.',
-					'camptix-badge-designer'
+					'event-badge-designer'
 				) }
 			</p>
 			{ file ? (
 				<div className="ctbd-wizard__file">
 					<strong>{ file.filename }</strong>
 					<Button variant="secondary" onClick={ choose }>
-						{ __( 'Replace', 'camptix-badge-designer' ) }
+						{ __( 'Replace', 'event-badge-designer' ) }
 					</Button>
 				</div>
 			) : (
 				<div>
 					<Button variant="secondary" onClick={ choose }>
-						{ __(
-							'Select or upload CSV',
-							'camptix-badge-designer'
-						) }
+						{ __( 'Select or upload CSV', 'event-badge-designer' ) }
 					</Button>
 				</div>
 			) }
@@ -265,13 +262,13 @@ function variableOf( role, column, questions ) {
 function ColumnsTable( { preview, columns, setColumns, questions } ) {
 	return (
 		<div className="ctbd-wizard__group">
-			<h2>{ __( 'Columns', 'camptix-badge-designer' ) }</h2>
+			<h2>{ __( 'Columns', 'event-badge-designer' ) }</h2>
 			<p className="ctbd-wizard__help">
 				{ sprintf(
 					/* translators: %s: CSV file name. */
 					__(
 						'Tell Badge Designer what each column of %s holds. The columns of a CampTix export are recognized. Any other column you use becomes a variable for the text boxes.',
-						'camptix-badge-designer'
+						'event-badge-designer'
 					),
 					preview.file.filename
 				) }
@@ -283,22 +280,22 @@ function ColumnsTable( { preview, columns, setColumns, questions } ) {
 							<th scope="col">
 								{ __(
 									'Column in the file',
-									'camptix-badge-designer'
+									'event-badge-designer'
 								) }
 							</th>
 							<th scope="col">
 								{ __(
 									'First attendee',
-									'camptix-badge-designer'
+									'event-badge-designer'
 								) }
 							</th>
 							<th scope="col">
-								{ __( 'Use it as', 'camptix-badge-designer' ) }
+								{ __( 'Use it as', 'event-badge-designer' ) }
 							</th>
 							<th scope="col">
 								{ __(
 									'In text boxes',
-									'camptix-badge-designer'
+									'event-badge-designer'
 								) }
 							</th>
 						</tr>
@@ -323,7 +320,7 @@ function ColumnsTable( { preview, columns, setColumns, questions } ) {
 												/* translators: %s: column name. */
 												__(
 													'Use the column %s as',
-													'camptix-badge-designer'
+													'event-badge-designer'
 												),
 												column
 											) }
@@ -376,7 +373,7 @@ function AttendeesFields( {
 	const flagItems = [
 		{
 			key: NO_FLAGS,
-			label: __( 'Tickets without flags', 'camptix-badge-designer' ),
+			label: __( 'Tickets without flags', 'event-badge-designer' ),
 		},
 		...options.flags,
 	];
@@ -387,20 +384,20 @@ function AttendeesFields( {
 				<p className="ctbd-wizard__source">
 					{ __(
 						'Attendees come from CampTix on this site, always up to date.',
-						'camptix-badge-designer'
+						'event-badge-designer'
 					) }
 				</p>
 			) }
 			{ options.filterable && (
 				<fieldset className="ctbd-wizard__group">
 					<legend>
-						{ __( 'Ticket types', 'camptix-badge-designer' ) }
+						{ __( 'Ticket types', 'event-badge-designer' ) }
 					</legend>
 					{ isCsv && (
 						<p className="ctbd-wizard__help">
 							{ __(
 								'Shown because a column is the ticket type. Without that column, every row in the file gets a badge.',
-								'camptix-badge-designer'
+								'event-badge-designer'
 							) }
 						</p>
 					) }
@@ -411,10 +408,7 @@ function AttendeesFields( {
 								key={ ticket.key }
 								label={ sprintf(
 									/* translators: 1: ticket type, 2: number of attendees. */
-									__(
-										'%1$s (%2$d)',
-										'camptix-badge-designer'
-									),
+									__( '%1$s (%2$d)', 'event-badge-designer' ),
 									ticket.label,
 									ticketCounts[ ticket.key ] || 0
 								) }
@@ -436,12 +430,12 @@ function AttendeesFields( {
 			{ options.flags.length > 0 && (
 				<fieldset className="ctbd-wizard__group">
 					<legend>
-						{ __( 'Admin flags', 'camptix-badge-designer' ) }
+						{ __( 'Admin flags', 'event-badge-designer' ) }
 					</legend>
 					<p className="ctbd-wizard__help">
 						{ __(
 							'Uncheck the flags whose attendees do not get this badge. An attendee with several flags gets it if any of them is checked.',
-							'camptix-badge-designer'
+							'event-badge-designer'
 						) }
 					</p>
 					<div className="ctbd-wizard__checks">
@@ -451,10 +445,7 @@ function AttendeesFields( {
 								key={ flag.key }
 								label={ sprintf(
 									/* translators: 1: admin flag, 2: number of attendees. */
-									__(
-										'%1$s (%2$d)',
-										'camptix-badge-designer'
-									),
+									__( '%1$s (%2$d)', 'event-badge-designer' ),
 									flag.label,
 									flagCounts[ flag.key ] || 0
 								) }
@@ -480,7 +471,7 @@ function AttendeesFields( {
 						'%d attendee gets this badge.',
 						'%d attendees get this badge.',
 						total,
-						'camptix-badge-designer'
+						'event-badge-designer'
 					),
 					total
 				) }
@@ -532,7 +523,7 @@ function BackgroundStep( { background, setBackground, setError } ) {
 				setError(
 					__(
 						'The background must be a PDF, PNG or JPG file.',
-						'camptix-badge-designer'
+						'event-badge-designer'
 					)
 				);
 				return;
@@ -545,7 +536,7 @@ function BackgroundStep( { background, setBackground, setError } ) {
 	return (
 		<fieldset className="ctbd-wizard__options">
 			<legend className="screen-reader-text">
-				{ __( 'Background', 'camptix-badge-designer' ) }
+				{ __( 'Background', 'event-badge-designer' ) }
 			</legend>
 			<div
 				className={
@@ -565,12 +556,12 @@ function BackgroundStep( { background, setBackground, setError } ) {
 					/>
 					<div>
 						<label htmlFor="ctbd-background-default">
-							{ __( 'Default badge', 'camptix-badge-designer' ) }
+							{ __( 'Default badge', 'event-badge-designer' ) }
 						</label>
 						<p className="ctbd-wizard__help">
 							{ __(
 								'Included with the plugin, with the Gravatar, the name and the QR code already placed. 100 × 150 mm.',
-								'camptix-badge-designer'
+								'event-badge-designer'
 							) }
 						</p>
 					</div>
@@ -609,13 +600,13 @@ function BackgroundStep( { background, setBackground, setError } ) {
 						<label htmlFor="ctbd-background-own">
 							{ __(
 								'Your own background',
-								'camptix-badge-designer'
+								'event-badge-designer'
 							) }
 						</label>
 						<p className="ctbd-wizard__help">
 							{ __(
 								'A PDF, PNG or JPG file with the badge artwork, including the bleed. The editor then asks for the print size. You can also choose it later in the editor.',
-								'camptix-badge-designer'
+								'event-badge-designer'
 							) }
 						</p>
 						{ ! isDefault && background && (
@@ -626,17 +617,17 @@ function BackgroundStep( { background, setBackground, setError } ) {
 									isDestructive
 									onClick={ () => setBackground( null ) }
 								>
-									{ __( 'Remove', 'camptix-badge-designer' ) }
+									{ __( 'Remove', 'event-badge-designer' ) }
 								</Button>
 							</p>
 						) }
 						{ ! isDefault && (
 							<Button variant="secondary" onClick={ choose }>
 								{ background
-									? __( 'Replace', 'camptix-badge-designer' )
+									? __( 'Replace', 'event-badge-designer' )
 									: __(
 											'Select or upload',
-											'camptix-badge-designer'
+											'event-badge-designer'
 										) }
 							</Button>
 						) }
@@ -650,16 +641,16 @@ function BackgroundStep( { background, setBackground, setError } ) {
 function stepLabels() {
 	if ( isCsv ) {
 		return [
-			__( 'Title and attendee list', 'camptix-badge-designer' ),
-			__( 'Columns', 'camptix-badge-designer' ),
-			__( 'Background', 'camptix-badge-designer' ),
-			__( 'Design', 'camptix-badge-designer' ),
+			__( 'Title and attendee list', 'event-badge-designer' ),
+			__( 'Columns', 'event-badge-designer' ),
+			__( 'Background', 'event-badge-designer' ),
+			__( 'Design', 'event-badge-designer' ),
 		];
 	}
 	return [
-		__( 'Title and attendees', 'camptix-badge-designer' ),
-		__( 'Background', 'camptix-badge-designer' ),
-		__( 'Design', 'camptix-badge-designer' ),
+		__( 'Title and attendees', 'event-badge-designer' ),
+		__( 'Background', 'event-badge-designer' ),
+		__( 'Design', 'event-badge-designer' ),
 	];
 }
 
@@ -672,7 +663,7 @@ function App() {
 	const [ step, setStep ] = useState( 1 );
 	// The title of a new badge design, filled in so it can be kept as it is.
 	const [ name, setName ] = useState(
-		isNew ? __( 'My badge design', 'camptix-badge-designer' ) : ''
+		isNew ? __( 'My badge design', 'event-badge-designer' ) : ''
 	);
 	const [ csv, setCsv ] = useState( null );
 	const [ columns, setColumns ] = useState( {} );
@@ -760,7 +751,7 @@ function App() {
 					/* translators: %s: error message. */
 					__(
 						'The attendees could not be loaded: %s',
-						'camptix-badge-designer'
+						'event-badge-designer'
 					),
 					loadError
 				) }
@@ -864,10 +855,10 @@ function App() {
 				__next40pxDefaultSize
 				__nextHasNoMarginBottom
 				className="ctbd-wizard__name"
-				label={ __( 'Title', 'camptix-badge-designer' ) }
+				label={ __( 'Title', 'event-badge-designer' ) }
 				help={ __(
 					'Only you see it, in the list of badge designs. For example: Attendees, or Volunteers.',
-					'camptix-badge-designer'
+					'event-badge-designer'
 				) }
 				value={ name }
 				onChange={ setName }
@@ -909,7 +900,7 @@ function App() {
 			<div className="ctbd-wizard__footer">
 				{ step === 1 || ! isNew ? (
 					<Button variant="secondary" href={ settings.listUrl }>
-						{ __( 'Cancel', 'camptix-badge-designer' ) }
+						{ __( 'Cancel', 'event-badge-designer' ) }
 					</Button>
 				) : (
 					<Button
@@ -917,7 +908,7 @@ function App() {
 						onClick={ () => setStep( step - 1 ) }
 						disabled={ saving }
 					>
-						{ __( 'Back', 'camptix-badge-designer' ) }
+						{ __( 'Back', 'event-badge-designer' ) }
 					</Button>
 				) }
 				{ isNew && step < backgroundStep && (
@@ -927,11 +918,8 @@ function App() {
 						disabled={ nextDisabled }
 					>
 						{ step + 1 === columnsStep
-							? __( 'Next: columns', 'camptix-badge-designer' )
-							: __(
-									'Next: background',
-									'camptix-badge-designer'
-								) }
+							? __( 'Next: columns', 'event-badge-designer' )
+							: __( 'Next: background', 'event-badge-designer' ) }
 					</Button>
 				) }
 				{ isNew && step === backgroundStep && (
@@ -943,7 +931,7 @@ function App() {
 					>
 						{ __(
 							'Create and open the editor',
-							'camptix-badge-designer'
+							'event-badge-designer'
 						) }
 					</Button>
 				) }
@@ -956,7 +944,7 @@ function App() {
 							saving || ! named || ( isCsv && ! columnsReady )
 						}
 					>
-						{ __( 'Save', 'camptix-badge-designer' ) }
+						{ __( 'Save', 'event-badge-designer' ) }
 					</Button>
 				) }
 			</div>

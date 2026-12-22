@@ -31,7 +31,7 @@ function stepLabel( step, done, total ) {
 	if ( step === 'gravatars' && total ) {
 		return sprintf(
 			/* translators: 1: Gravatars fetched so far, 2: Gravatars to fetch. */
-			__( 'Fetching Gravatars %1$d of %2$d', 'camptix-badge-designer' ),
+			__( 'Fetching Gravatars %1$d of %2$d', 'event-badge-designer' ),
 			done,
 			total
 		);
@@ -39,17 +39,17 @@ function stepLabel( step, done, total ) {
 	if ( step === 'pages' && total ) {
 		return sprintf(
 			/* translators: 1: pages laid out so far, 2: pages to lay out. */
-			__( 'Laying out pages %1$d of %2$d', 'camptix-badge-designer' ),
+			__( 'Laying out pages %1$d of %2$d', 'event-badge-designer' ),
 			done,
 			total
 		);
 	}
 	const labels = {
-		fonts: __( 'Embedding fonts…', 'camptix-badge-designer' ),
-		background: __( 'Embedding the background…', 'camptix-badge-designer' ),
-		gravatars: __( 'Fetching Gravatars…', 'camptix-badge-designer' ),
-		pages: __( 'Laying out pages…', 'camptix-badge-designer' ),
-		saving: __( 'Saving the PDF…', 'camptix-badge-designer' ),
+		fonts: __( 'Embedding fonts…', 'event-badge-designer' ),
+		background: __( 'Embedding the background…', 'event-badge-designer' ),
+		gravatars: __( 'Fetching Gravatars…', 'event-badge-designer' ),
+		pages: __( 'Laying out pages…', 'event-badge-designer' ),
+		saving: __( 'Saving the PDF…', 'event-badge-designer' ),
 	};
 	return labels[ step ] || '';
 }
@@ -179,7 +179,7 @@ function GravatarNote( { stats } ) {
 					'%d Gravatar could not be downloaded (network error); that badge has none.',
 					'%d Gravatars could not be downloaded (network error); those badges have none.',
 					stats.gravatarsFailed,
-					'camptix-badge-designer'
+					'event-badge-designer'
 				),
 				stats.gravatarsFailed
 			) }
@@ -237,7 +237,7 @@ export function PreviewDialog( {
 		<Modal
 			title={ sprintf(
 				/* translators: %d: badge number. */
-				__( 'Preview: badge %d', 'camptix-badge-designer' ),
+				__( 'Preview: badge %d', 'event-badge-designer' ),
 				attendee.number
 			) }
 			onRequestClose={ onClose }
@@ -252,7 +252,7 @@ export function PreviewDialog( {
 						/* translators: %s: error message. */
 						__(
 							'The preview could not be made: %s',
-							'camptix-badge-designer'
+							'event-badge-designer'
 						),
 						state.message
 					) }
@@ -265,7 +265,7 @@ export function PreviewDialog( {
 							/* translators: 1: page width, 2: page height, in millimeters; 3: file size. */
 							__(
 								'The PDF as the print shop will get it: %1$s × %2$s mm, %3$s.',
-								'camptix-badge-designer'
+								'event-badge-designer'
 							),
 							pageGeometry( design ).width,
 							pageGeometry( design ).height,
@@ -280,7 +280,7 @@ export function PreviewDialog( {
 			) }
 			<div className="ctbd-pdf-dialog__actions">
 				<Button variant="tertiary" onClick={ onClose }>
-					{ __( 'Close', 'camptix-badge-designer' ) }
+					{ __( 'Close', 'event-badge-designer' ) }
 				</Button>
 				{ state.status === 'done' && (
 					<>
@@ -292,14 +292,14 @@ export function PreviewDialog( {
 						>
 							{ __(
 								'Open in a new tab',
-								'camptix-badge-designer'
+								'event-badge-designer'
 							) }
 						</Button>
 						<Button
 							variant="primary"
 							onClick={ () => download( state.url, filename ) }
 						>
-							{ __( 'Download', 'camptix-badge-designer' ) }
+							{ __( 'Download', 'event-badge-designer' ) }
 						</Button>
 					</>
 				) }
@@ -351,7 +351,7 @@ export function GenerateDialog( {
 				/* translators: 1: page width, 2: page height, 3: trim width, 4: trim height, 5: bleed, all in millimeters. */
 				__(
 					'%1$s × %2$s mm pages (%3$s × %4$s mm + %5$s mm bleed), with crop marks.',
-					'camptix-badge-designer'
+					'event-badge-designer'
 				),
 				...pageSizes
 			)
@@ -359,7 +359,7 @@ export function GenerateDialog( {
 				/* translators: 1: page width, 2: page height, 3: trim width, 4: trim height, 5: bleed, all in millimeters. */
 				__(
 					'%1$s × %2$s mm pages (%3$s × %4$s mm + %5$s mm bleed).',
-					'camptix-badge-designer'
+					'event-badge-designer'
 				),
 				...pageSizes
 			);
@@ -380,7 +380,7 @@ export function GenerateDialog( {
 
 	return (
 		<Modal
-			title={ __( 'Generate PDF', 'camptix-badge-designer' ) }
+			title={ __( 'Generate PDF', 'event-badge-designer' ) }
 			onRequestClose={ running ? cancel : onClose }
 			className="ctbd-pdf-dialog ctbd-generate-dialog"
 		>
@@ -389,30 +389,24 @@ export function GenerateDialog( {
 					<p className="ctbd-help">
 						{ __(
 							'One page per attendee, numbered in purchase order.',
-							'camptix-badge-designer'
+							'event-badge-designer'
 						) }
 					</p>
 					<RadioControl
-						label={ __( 'Pages', 'camptix-badge-designer' ) }
+						label={ __( 'Pages', 'event-badge-designer' ) }
 						selected={ range }
 						disabled={ running }
 						options={ [
 							{
 								label: sprintf(
 									/* translators: %d: number of the last page. */
-									__(
-										'All (1–%d)',
-										'camptix-badge-designer'
-									),
+									__( 'All (1–%d)', 'event-badge-designer' ),
 									total
 								),
 								value: 'all',
 							},
 							{
-								label: __(
-									'A range',
-									'camptix-badge-designer'
-								),
+								label: __( 'A range', 'event-badge-designer' ),
 								value: 'range',
 							},
 						] }
@@ -421,7 +415,7 @@ export function GenerateDialog( {
 					{ range === 'range' && (
 						<div className="ctbd-range">
 							<label htmlFor="ctbd-range-from">
-								{ __( 'From', 'camptix-badge-designer' ) }
+								{ __( 'From', 'event-badge-designer' ) }
 							</label>
 							<input
 								id="ctbd-range-from"
@@ -433,7 +427,7 @@ export function GenerateDialog( {
 								onChange={ ( e ) => setFrom( e.target.value ) }
 							/>
 							<label htmlFor="ctbd-range-to">
-								{ __( 'to', 'camptix-badge-designer' ) }
+								{ __( 'to', 'event-badge-designer' ) }
 							</label>
 							<input
 								id="ctbd-range-to"
@@ -456,7 +450,7 @@ export function GenerateDialog( {
 											'%d badge',
 											'%d badges',
 											count,
-											'camptix-badge-designer'
+											'event-badge-designer'
 										),
 										count
 									) }
@@ -466,7 +460,7 @@ export function GenerateDialog( {
 									<span>
 										{ __(
 											'Folded: each page has the badge twice, the top one upside down, to fold in half.',
-											'camptix-badge-designer'
+											'event-badge-designer'
 										) }
 									</span>
 								) }
@@ -476,7 +470,7 @@ export function GenerateDialog( {
 											/* translators: %d: number of badges. */
 											__(
 												'%d without a QR code (no username).',
-												'camptix-badge-designer'
+												'event-badge-designer'
 											),
 											withoutQr
 										) }
@@ -488,7 +482,7 @@ export function GenerateDialog( {
 											/* translators: %d: number of badges. */
 											__(
 												'%d with text that is cut.',
-												'camptix-badge-designer'
+												'event-badge-designer'
 											),
 											cut
 										) }
@@ -500,7 +494,7 @@ export function GenerateDialog( {
 											/* translators: %d: number of badges. */
 											__(
 												'%d with characters the font cannot print (see Attendees).',
-												'camptix-badge-designer'
+												'event-badge-designer'
 											),
 											unprintable
 										) }
@@ -513,7 +507,7 @@ export function GenerateDialog( {
 									/* translators: %d: number of the last page. */
 									__(
 										'Choose pages between 1 and %d, the first not after the last.',
-										'camptix-badge-designer'
+										'event-badge-designer'
 									),
 									total
 								) }
@@ -529,7 +523,7 @@ export function GenerateDialog( {
 						/* translators: %s: error message. */
 						__(
 							'The PDF could not be made: %s',
-							'camptix-badge-designer'
+							'event-badge-designer'
 						),
 						state.message
 					) }
@@ -544,7 +538,7 @@ export function GenerateDialog( {
 								'%1$d badge, %2$s, made in %3$s s. The download has started.',
 								'%1$d badges, %2$s, made in %3$s s. The download has started.',
 								state.stats.pages,
-								'camptix-badge-designer'
+								'event-badge-designer'
 							),
 							state.stats.pages,
 							formatSize( state.bytes.length ),
@@ -557,14 +551,14 @@ export function GenerateDialog( {
 			<div className="ctbd-pdf-dialog__actions">
 				{ running && (
 					<Button variant="tertiary" onClick={ cancel }>
-						{ __( 'Cancel', 'camptix-badge-designer' ) }
+						{ __( 'Cancel', 'event-badge-designer' ) }
 					</Button>
 				) }
 				{ ! running && (
 					<Button variant="tertiary" onClick={ onClose }>
 						{ state.status === 'done'
-							? __( 'Close', 'camptix-badge-designer' )
-							: __( 'Cancel', 'camptix-badge-designer' ) }
+							? __( 'Close', 'event-badge-designer' )
+							: __( 'Cancel', 'event-badge-designer' ) }
 					</Button>
 				) }
 				{ state.status === 'done' && (
@@ -572,7 +566,7 @@ export function GenerateDialog( {
 						variant="secondary"
 						onClick={ () => download( state.url, filename ) }
 					>
-						{ __( 'Download again', 'camptix-badge-designer' ) }
+						{ __( 'Download again', 'event-badge-designer' ) }
 					</Button>
 				) }
 				{ state.status !== 'done' && (
@@ -582,7 +576,7 @@ export function GenerateDialog( {
 						isBusy={ running }
 						onClick={ generate }
 					>
-						{ __( 'Generate PDF', 'camptix-badge-designer' ) }
+						{ __( 'Generate PDF', 'event-badge-designer' ) }
 					</Button>
 				) }
 			</div>

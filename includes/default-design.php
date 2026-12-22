@@ -5,7 +5,7 @@
  * elements laid out on it. The new badge wizard offers it as
  * Default badge.
  *
- * @package CampTix_Badge_Designer
+ * @package Event_Badge_Designer
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -37,7 +37,7 @@ function ctbd_default_background_id() {
 
 	$tmp = wp_tempnam( 'badge-designer-default-background.pdf' );
 	if ( ! $tmp || ! copy( CTBD_PLUGIN_DIR . 'default-design/background.pdf', $tmp ) ) {
-		return new WP_Error( 'ctbd_default_background', __( 'The default background could not be copied to the Media Library.', 'camptix-badge-designer' ), array( 'status' => 500 ) );
+		return new WP_Error( 'ctbd_default_background', __( 'The default background could not be copied to the Media Library.', 'event-badge-designer' ), array( 'status' => 500 ) );
 	}
 
 	$id = media_handle_sideload(
@@ -46,7 +46,7 @@ function ctbd_default_background_id() {
 			'tmp_name' => $tmp,
 		),
 		0,
-		__( 'Badge Designer default background', 'camptix-badge-designer' )
+		__( 'Badge Designer default background', 'event-badge-designer' )
 	);
 	if ( is_wp_error( $id ) ) {
 		wp_delete_file( $tmp );

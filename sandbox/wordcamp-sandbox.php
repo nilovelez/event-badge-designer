@@ -14,7 +14,7 @@
  * (decided by Nilo). The data is the same on every run: it comes from a fixed
  * random seed.
  *
- * @package CampTix_Badge_Designer
+ * @package Event_Badge_Designer
  */
 
 if ( ! defined( 'ABSPATH' ) ) {

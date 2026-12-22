@@ -18,10 +18,10 @@ import {
 
 function saveLabel( status ) {
 	const labels = {
-		saved: __( 'Saved', 'camptix-badge-designer' ),
-		unsaved: __( 'Unsaved changes', 'camptix-badge-designer' ),
-		saving: __( 'Saving…', 'camptix-badge-designer' ),
-		error: __( 'Not saved', 'camptix-badge-designer' ),
+		saved: __( 'Saved', 'event-badge-designer' ),
+		unsaved: __( 'Unsaved changes', 'event-badge-designer' ),
+		saving: __( 'Saving…', 'event-badge-designer' ),
+		error: __( 'Not saved', 'event-badge-designer' ),
 	};
 	return labels[ status ];
 }
@@ -41,12 +41,12 @@ function Pager( { attendees, index, onChange } ) {
 	return (
 		<nav
 			className="ctbd-pager"
-			aria-label={ __( 'Attendees', 'camptix-badge-designer' ) }
+			aria-label={ __( 'Attendees', 'event-badge-designer' ) }
 		>
 			<Button
 				size="small"
 				icon={ chevronLeft }
-				label={ __( 'Previous attendee', 'camptix-badge-designer' ) }
+				label={ __( 'Previous attendee', 'event-badge-designer' ) }
 				disabled={ index <= 0 }
 				onClick={ () => go( index ) }
 			/>
@@ -55,7 +55,7 @@ function Pager( { attendees, index, onChange } ) {
 				type="number"
 				min="1"
 				max={ total }
-				aria-label={ __( 'Attendee number', 'camptix-badge-designer' ) }
+				aria-label={ __( 'Attendee number', 'event-badge-designer' ) }
 				value={ text }
 				onChange={ ( event ) => {
 					setText( event.target.value );
@@ -69,14 +69,14 @@ function Pager( { attendees, index, onChange } ) {
 			<span className="ctbd-pager__total">
 				{ sprintf(
 					/* translators: %d: number of attendees. */
-					__( 'of %d', 'camptix-badge-designer' ),
+					__( 'of %d', 'event-badge-designer' ),
 					total
 				) }
 			</span>
 			<Button
 				size="small"
 				icon={ chevronRight }
-				label={ __( 'Next attendee', 'camptix-badge-designer' ) }
+				label={ __( 'Next attendee', 'event-badge-designer' ) }
 				disabled={ index >= total - 1 }
 				onClick={ () => go( index + 2 ) }
 			/>
@@ -108,24 +108,21 @@ export function Toolbar( {
 			<DropdownMenu
 				className="ctbd-toolbar__add"
 				icon={ plus }
-				label={ __( 'Add element', 'camptix-badge-designer' ) }
+				label={ __( 'Add element', 'event-badge-designer' ) }
 				toggleProps={ { variant: 'primary', size: 'compact' } }
 				controls={ [
 					{
-						title: __( 'Text box', 'camptix-badge-designer' ),
+						title: __( 'Text box', 'event-badge-designer' ),
 						icon: typography,
 						onClick: () => onAdd( 'text' ),
 					},
 					{
-						title: __( 'Gravatar', 'camptix-badge-designer' ),
+						title: __( 'Gravatar', 'event-badge-designer' ),
 						icon: image,
 						onClick: () => onAdd( 'gravatar' ),
 					},
 					{
-						title: __(
-							'QR code: profile',
-							'camptix-badge-designer'
-						),
+						title: __( 'QR code: profile', 'event-badge-designer' ),
 						icon: grid,
 						onClick: () => onAdd( 'qr' ),
 					},
@@ -133,7 +130,7 @@ export function Toolbar( {
 			/>
 			<Button
 				icon={ undo }
-				label={ __( 'Undo', 'camptix-badge-designer' ) }
+				label={ __( 'Undo', 'event-badge-designer' ) }
 				shortcut="Ctrl+Z"
 				size="compact"
 				disabled={ ! history.canUndo }
@@ -141,7 +138,7 @@ export function Toolbar( {
 			/>
 			<Button
 				icon={ redo }
-				label={ __( 'Redo', 'camptix-badge-designer' ) }
+				label={ __( 'Redo', 'event-badge-designer' ) }
 				shortcut="Ctrl+Shift+Z"
 				size="compact"
 				disabled={ ! history.canRedo }
@@ -163,10 +160,10 @@ export function Toolbar( {
 				{ saveLabel( saveStatus ) }
 			</span>
 			<Button variant="secondary" onClick={ onPreview }>
-				{ __( 'Preview badge', 'camptix-badge-designer' ) }
+				{ __( 'Preview badge', 'event-badge-designer' ) }
 			</Button>
 			<Button variant="primary" onClick={ onGenerate }>
-				{ __( 'Generate PDF', 'camptix-badge-designer' ) }
+				{ __( 'Generate PDF', 'event-badge-designer' ) }
 			</Button>
 		</div>
 	);

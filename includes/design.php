@@ -6,7 +6,7 @@
  *
  * All sizes are in millimeters.
  *
- * @package CampTix_Badge_Designer
+ * @package Event_Badge_Designer
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -97,7 +97,7 @@ function ctbd_clamp_mm( $value, $min, $max, $fallback ) {
  */
 function ctbd_sanitize_design( $input ) {
 	if ( ! is_array( $input ) ) {
-		return new WP_Error( 'ctbd_invalid_design', __( 'The design is not valid.', 'camptix-badge-designer' ), array( 'status' => 400 ) );
+		return new WP_Error( 'ctbd_invalid_design', __( 'The design is not valid.', 'event-badge-designer' ), array( 'status' => 400 ) );
 	}
 
 	$default = ctbd_default_design();
@@ -227,7 +227,7 @@ function ctbd_sanitize_background( $input ) {
 	$types = ctbd_background_types();
 
 	if ( ! $mime || ! isset( $types[ $mime ] ) ) {
-		return new WP_Error( 'ctbd_invalid_background', __( 'The background must be a PDF, PNG or JPG file from the Media Library.', 'camptix-badge-designer' ), array( 'status' => 400 ) );
+		return new WP_Error( 'ctbd_invalid_background', __( 'The background must be a PDF, PNG or JPG file from the Media Library.', 'event-badge-designer' ), array( 'status' => 400 ) );
 	}
 
 	$background = array(
@@ -347,7 +347,7 @@ function ctbd_can_edit_badges() {
 function ctbd_can_edit_badge( $request ) {
 	$post_id = (int) $request['id'];
 	if ( ! ctbd_is_badge( $post_id ) ) {
-		return new WP_Error( 'ctbd_badge_not_found', __( 'This badge design does not exist.', 'camptix-badge-designer' ), array( 'status' => 404 ) );
+		return new WP_Error( 'ctbd_badge_not_found', __( 'This badge design does not exist.', 'event-badge-designer' ), array( 'status' => 404 ) );
 	}
 	return current_user_can( 'edit_post', $post_id );
 }

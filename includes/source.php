@@ -9,7 +9,7 @@
  * Media Library (includes/csv.php), filtered by ticket type when a column
  * holds it (milestone 16).
  *
- * @package CampTix_Badge_Designer
+ * @package Event_Badge_Designer
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -87,7 +87,7 @@ function ctbd_validate_source( $source ) {
 		return true;
 	}
 	if ( ! $source['csv'] ) {
-		return new WP_Error( 'ctbd_no_csv', __( 'Choose the CSV file with the attendees.', 'camptix-badge-designer' ), array( 'status' => 400 ) );
+		return new WP_Error( 'ctbd_no_csv', __( 'Choose the CSV file with the attendees.', 'event-badge-designer' ), array( 'status' => 400 ) );
 	}
 	$path = ctbd_csv_file( $source['csv'] );
 	if ( is_wp_error( $path ) ) {
@@ -135,7 +135,8 @@ function ctbd_attendee_in_source( $attendee, $source ) {
 
 /**
  * The attendee list of a badge design: the attendees its data source lets
- * through, numbered again from 1 in purchase order.
+ * through, numbered again from 1 in purchase order, with the counts about
+ * attendees made again for them.
  *
  * @param array $result Result of ctbd_get_attendees().
  * @param array $source Data source.
@@ -143,12 +144,28 @@ function ctbd_attendee_in_source( $attendee, $source ) {
  */
 function ctbd_filter_attendees( $result, $source ) {
 	$attendees = array();
+
+	$result['stats']['withoutUsername'] = 0;
+	$result['stats']['withoutEmail']    = 0;
+	$result['stats']['namesNormalized'] = 0;
+
 	foreach ( $result['attendees'] as $attendee ) {
-		if ( ctbd_attendee_in_source( $attendee, $source ) ) {
-			$attendee['number'] = count( $attendees ) + 1;
-			$attendees[]        = $attendee;
+		if ( ! ctbd_attendee_in_source( $attendee, $source ) ) {
+			continue;
 		}
+		if ( '' === $attendee['username'] ) {
+			++$result['stats']['withoutUsername'];
+		}
+		if ( '' === $attendee['gravatarHash'] ) {
+			++$result['stats']['withoutEmail'];
+		}
+		if ( isset( $attendee['firstNameAsTyped'] ) || isset( $attendee['lastNameAsTyped'] ) ) {
+			++$result['stats']['namesNormalized'];
+		}
+		$attendee['number'] = count( $attendees ) + 1;
+		$attendees[]        = $attendee;
 	}
+
 	$result['attendees'] = $attendees;
 	return $result;
 }
@@ -221,7 +238,7 @@ function ctbd_or_list( $names ) {
 	$last = array_pop( $names );
 	return sprintf(
 		/* translators: 1: comma-separated names, 2: the last name. */
-		__( '%1$s or %2$s', 'camptix-badge-designer' ),
+		__( '%1$s or %2$s', 'event-badge-designer' ),
 		implode( ', ', $names ),
 		$last
 	);
@@ -239,17 +256,17 @@ function ctbd_or_list( $names ) {
 function ctbd_source_summary( $source, $options ) {
 	if ( 'csv' === $options['mode'] ) {
 		if ( ! $options['csv'] ) {
-			return __( 'No attendee list', 'camptix-badge-designer' );
+			return __( 'No attendee list', 'event-badge-designer' );
 		}
 		$file = $options['csv']['file']['filename'];
 		if ( ! $options['filterable'] ) {
 			return $file;
 		}
 		/* translators: 1: CSV file name, 2: ticket types. */
-		return sprintf( __( '%1$s: %2$s', 'camptix-badge-designer' ), $file, ctbd_source_summary( $source, array_merge( $options, array( 'mode' => 'camptix' ) ) ) );
+		return sprintf( __( '%1$s: %2$s', 'event-badge-designer' ), $file, ctbd_source_summary( $source, array_merge( $options, array( 'mode' => 'camptix' ) ) ) );
 	}
 	if ( ! $options['filterable'] ) {
-		return __( 'All attendees', 'camptix-badge-designer' );
+		return __( 'All attendees', 'event-badge-designer' );
 	}
 
 	$tickets = array();
@@ -259,9 +276,9 @@ function ctbd_source_summary( $source, $options ) {
 		}
 	}
 	if ( count( $tickets ) === count( $options['tickets'] ) ) {
-		$summary = __( 'All ticket types', 'camptix-badge-designer' );
+		$summary = __( 'All ticket types', 'event-badge-designer' );
 	} elseif ( ! $tickets ) {
-		$summary = __( 'No ticket types', 'camptix-badge-designer' );
+		$summary = __( 'No ticket types', 'event-badge-designer' );
 	} else {
 		$summary = implode( ', ', $tickets );
 	}
@@ -282,18 +299,18 @@ function ctbd_source_summary( $source, $options ) {
 
 	if ( $without && $flagged ) {
 		/* translators: %s: names of CampTix admin flags, such as "Organizer or Volunteer". */
-		$flags = sprintf( __( 'without flags or flagged %s', 'camptix-badge-designer' ), ctbd_or_list( $flagged ) );
+		$flags = sprintf( __( 'without flags or flagged %s', 'event-badge-designer' ), ctbd_or_list( $flagged ) );
 	} elseif ( $without ) {
-		$flags = __( 'without flags', 'camptix-badge-designer' );
+		$flags = __( 'without flags', 'event-badge-designer' );
 	} elseif ( $flagged ) {
 		/* translators: %s: names of CampTix admin flags, such as "Organizer or Volunteer". */
-		$flags = sprintf( __( 'flagged %s', 'camptix-badge-designer' ), ctbd_or_list( $flagged ) );
+		$flags = sprintf( __( 'flagged %s', 'event-badge-designer' ), ctbd_or_list( $flagged ) );
 	} else {
-		$flags = __( 'no attendees', 'camptix-badge-designer' );
+		$flags = __( 'no attendees', 'event-badge-designer' );
 	}
 
 	/* translators: 1: ticket types, 2: which admin flags. */
-	return sprintf( __( '%1$s, %2$s', 'camptix-badge-designer' ), $summary, $flags );
+	return sprintf( __( '%1$s, %2$s', 'event-badge-designer' ), $summary, $flags );
 }
 
 /*
@@ -374,7 +391,7 @@ function ctbd_rest_source_options( $request ) {
  */
 function ctbd_sanitize_badge_name( $name ) {
 	$name = trim( sanitize_text_field( is_string( $name ) ? $name : '' ) );
-	return '' === $name ? __( 'Badge design', 'camptix-badge-designer' ) : mb_substr( $name, 0, 200 );
+	return '' === $name ? __( 'Badge design', 'event-badge-designer' ) : mb_substr( $name, 0, 200 );
 }
 
 /**
@@ -391,7 +408,7 @@ function ctbd_rest_create_badge( $request ) {
 	$default    = 'default' === ( $params['background'] ?? '' );
 	$background = $default ? 0 : absint( $params['background'] ?? 0 );
 	if ( $background && ! isset( ctbd_background_types()[ (string) get_post_mime_type( $background ) ] ) ) {
-		return new WP_Error( 'ctbd_invalid_background', __( 'The background must be a PDF, PNG or JPG file from the Media Library.', 'camptix-badge-designer' ), array( 'status' => 400 ) );
+		return new WP_Error( 'ctbd_invalid_background', __( 'The background must be a PDF, PNG or JPG file from the Media Library.', 'event-badge-designer' ), array( 'status' => 400 ) );
 	}
 
 	$source = ctbd_sanitize_source( $params['source'] ?? array() );
