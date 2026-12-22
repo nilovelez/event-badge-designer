@@ -288,7 +288,8 @@ function App() {
 		saveError,
 	} = useDesign();
 	const attendees = useAttendees();
-	const [ attendeeIndex, setAttendeeIndex ] = useState( 0 );
+	// Null until the organizer moves to another attendee.
+	const [ attendeeIndex, setAttendeeIndex ] = useState( null );
 	const [ selectedId, setSelectedId ] = useState( null );
 	const [ tab, setTab ] = useState( 'document' );
 	// A background waiting for the organizer to confirm its print size.
@@ -307,7 +308,13 @@ function App() {
 		() => withNameOption( attendees.list, fixNames ),
 		[ attendees.list, fixNames ]
 	);
-	const index = Math.min( attendeeIndex, people.length - 1 );
+	// Open on the first attendee with a username: without one there is no QR
+	// code, and in some lists the earliest attendees have none.
+	const firstIndex = Math.max(
+		people.findIndex( ( person ) => person.username ),
+		0
+	);
+	const index = Math.min( attendeeIndex ?? firstIndex, people.length - 1 );
 	const attendee = people[ index ];
 	const selectedElement =
 		elements.find( ( element ) => element.id === selectedId ) || null;

@@ -105,7 +105,7 @@ Every element:
 - When selected, opens its properties in the Element tab, including its exact position and size in millimeters from the top-left corner of the trim.
 - Is listed in the Elements panel of the Document tab, where it can be selected, deleted and moved up or down a layer.
 
-New elements are added with the + button. Every change can be undone and redone (Ctrl+Z, Ctrl+Shift+Z); a whole drag is one step. The pagination in the toolbar steps through the attendees, and so do Page Up and Page Down, except while typing in a field (asked for by Nilo, milestone 11); the canvas shows each one's data.
+New elements are added with the + button. Every change can be undone and redone (Ctrl+Z, Ctrl+Shift+Z); a whole drag is one step. The pagination in the toolbar steps through the attendees, and so do Page Up and Page Down, except while typing in a field (asked for by Nilo, milestone 11); the canvas shows each one's data. The editor opens on the first attendee with a WordPress.org username, or on the first one when nobody has it (decided by Nilo, 2026-12-22): the username decides the QR code, and in some lists the earliest attendees have none.
 
 ### Text box
 
