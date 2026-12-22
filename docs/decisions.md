@@ -142,7 +142,8 @@ bor0 found in WordPress/wordcamp.org#2286 that CJK text printed "NO GLYPH" boxes
 - **The GitHub repository is renamed too.** GitHub redirects the old addresses of the repository and of its raw files, so the demo link already published keeps working, as long as no repository is created again with an old name. GitHub Pages does not redirect: the address of the user guide changed.
 - **Published from this repository:** no integration pull request any more. The package is `git archive` plus `build/`, copied to the plugin's SVN. The first published version is 1.0.0. WordCamp.org may load `trunk` (as it does with Akismet), so `trunk` only gets stable versions.
 - **Branches:** work on `development`; `main` is the stable version.
-- **Test user in the pictures:** the screenshots of the guide, the README and the WordPress.org directory, and the banner, show Manuel Stone (Manolito), Nilo's test user. The demo and the sample CSV keep Matt Mullenweg.
+- **Test user in the pictures:** the screenshots of the guide, the README and the WordPress.org directory, and the banner, show Manuel Stone (Manolito), Nilo's test user. The demo and the sample CSV keep Matt Mullenweg. The directory images are made on a sandbox where the invented attendees have short names and texts, so no warning about cut text shows.
+- **No job title in the default badge design:** not every event asks for it. If one day every event has that question, the plugin can be updated to add it.
 
 ## Build and the dist branch (decided by Nilo, milestone 9)
 

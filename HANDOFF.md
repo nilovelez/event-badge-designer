@@ -47,7 +47,7 @@ Nilo is moving the project from a Windows computer to a Mac, copying the folder 
 - Install the dependencies again, since `node_modules/` and `vendor/` come from Windows: `rm -rf node_modules vendor && npm ci && composer install && npm run build`. Then run the checks in `README.md`.
 - The Studio site is not in the folder: create it again if needed, now as `event-badge-designer`.
 - `assets-src/render-assets.mjs` uses Edge unless told otherwise: `node assets-src/render-assets.mjs chrome`.
-- `test-data/scripts/` (ignored by Git) has the working scripts of the guide (`shots.mjs`) and directory (`dir.mjs`) screenshots, with the temporary sites `prep.py` prepares, adapted to the Mac, and the ones for the import test and the demo, which still have Windows paths.
+- `test-data/scripts/` (ignored by Git) has the working scripts of the guide (`shots.mjs`) and directory (`dir.mjs`) screenshots, with the temporary sites `prep.py` and `dirprep.py` prepare (run `site.mjs` before `dir.mjs`), adapted to the Mac, and the ones for the import test and the demo, which still have Windows paths.
 - Plugin Check was run with version 2.1.0, in Studio. Run it again on the zip with the latest version, which failed here only because of Playground on Windows.
 - To add to `docs/lessons-learned.md` in `wp-agentic-workflow`, which was not on the Windows computer: the Playground CLI on Windows cannot run Plugin Check 2.2.0 (WordPress/wordpress-playground#4998); a blueprint's `preferredVersions` wins over `--wp`; before WordPress 7.2, a `Notice` with JSX children needs a plain-text `spokenMessage` or it can crash the editor; wait for "Ready!" in the Playground output, since the port answers earlier.
 
