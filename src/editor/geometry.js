@@ -94,7 +94,7 @@ export function effectiveDpi( background, size ) {
 		return null;
 	}
 	const page = pageSize( size );
-	return Math.floor(
+	return Math.round(
 		Math.min(
 			background.pixelWidth / ( page.width / 25.4 ),
 			background.pixelHeight / ( page.height / 25.4 )

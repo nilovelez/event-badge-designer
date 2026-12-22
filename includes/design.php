@@ -254,6 +254,7 @@ function ctbd_sanitize_background( $input ) {
  * @return array Design.
  */
 function ctbd_get_design( $post_id ) {
+	ctbd_check_imported_badge( $post_id );
 	$design = get_post_meta( $post_id, CTBD_DESIGN_META, true );
 	if ( ! is_array( $design ) ) {
 		return ctbd_default_design();

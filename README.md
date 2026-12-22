@@ -45,6 +45,7 @@ flowchart LR
 - **What reaches the browser** (REST route `ctbd/v1/badges/<id>/attendees`, `manage_options` only): the badge number, the attendee ID, the normalized names (and the names as typed), the validated WordPress.org username and profile URL, the SHA-256 Gravatar hash (on WordCamp.org, also the WordPress.org account's), the answers to the event's own questions (no other export column becomes a variable) and the CampTix admin flags. Never email addresses, buyer or payment data, or the sensitive common questions (allergies, accessibility needs).
 - **Badge designs** (`includes/badges.php`): each badge design is a post of the `ctbd_badge` type, listed in a normal WordPress list table (Tickets › Badge Designer, or Badge Designer in the main menu without CampTix) with the actions Edit design, Data source, Duplicate and Trash. New badges go through a wizard (`src/wizard/`): the title and the attendees, then the background: the default badge design included in the plugin (`includes/default-design.php`, background in `default-design/`, copied once to the Media Library) or one of the organizer's own.
 - **Data source** (`includes/source.php`): which attendees get each badge design. With CampTix, filters by ticket type and admin flag; without it, a CSV file, its columns and a ticket type filter when a column holds it; stored, with what is unchecked, in the `_ctbd_source` post meta; the editor gets only those attendees from `ctbd/v1/badges/<id>/attendees`.
+- **Moving a badge design to another site** (`includes/import.php`): Tools › Export adds a fingerprint (SHA-256) of each file a badge design uses, and an imported one only keeps the files that are the same on the new site. The editor asks for the others again.
 - **Fonts and colors** (`includes/fonts.php`): Inter, shipped in `fonts/inter/`, plus every font installed with the Font Library, active or not, and the site's color palette (any custom color can be picked too). Every attendee's text is checked against the box's font (`src/shared/scripts.js`): when the font lacks characters, the text prints in the first fallback that has them all, Inter and then the Noto font of the script if it is installed, loaded only when needed; otherwise the editor warns, with a checklist by script of the Noto fonts to install, linked to the Font Library screen (WordPress 7.0) unless the site turns it off. The editor loads WordPress's `regenerator-runtime`, which fontkit's Indic shaper needs.
 
 ### Browser
@@ -67,6 +68,7 @@ Measured: 140 badges with Gravatars, 11 MB, in 6 to 8 seconds; 300 badges in abo
 | `sandbox/` | WordCamp sandbox for Playground: the real CampTix from `WordPress/wordcamp.org`, invented attendees and a sample design. It also installs CampTix Admin Flags, with Volunteer and Organizer flags on some attendees. `demo-blueprint.json` is the public demo. |
 | `guide/` | The user guide, published to GitHub Pages. |
 | `docs/` | Specification, decisions, milestones and backlog. |
+| `assets/`, `assets-src/` | Images of the WordPress.org page and their sources. |
 | `tests/` | PHP and JavaScript tests and invented fixtures. |
 | `AGENTS.md`, `HANDOFF.md` | Working rules and current state, for anyone picking up the work (people or AI agents). |
 
@@ -102,12 +104,23 @@ Then open http://127.0.0.1:9400/. The sandbox creates the same data every time; 
 - `npm run lint:js`: ESLint, including the i18n rules.
 - `php tests/php/attendees-test.php`: the attendee reader, without WordPress.
 - `npm run test:js`: the scripts check and the Inter fallback, with the Noto fonts the Font Library installs. Run `npm run fetch-test-fonts` once first: it downloads them (about 9 MB) into `tests/fonts/`, ignored by Git.
-- Plugin Check passes on a release-like copy (`git archive` plus `build/`).
+- Plugin Check passes on the release zip (`npm run release`).
 
 ### Builds and publishing
 
 - `.github/workflows/dist.yml` builds the plugin on every push to `main` and publishes it, ready to install, to the [`dist`](https://github.com/nilovelez/event-badge-designer/tree/dist) branch: `git archive` (development files are excluded in `.gitattributes`) plus `build/`. The public demo installs it from there. Never commit to `dist` by hand.
+- `npm run release` makes the release zip, `event-badge-designer-<version>.zip`, from the committed files plus a fresh `build/`. It stops if there are uncommitted changes, or if the version is not the same in the plugin header, `CTBD_VERSION`, the `Stable tag` of `readme.txt` and `package.json`, with its changelog. The WordPress.org version is that zip.
+- `assets/` holds the icon, banner and screenshots of the WordPress.org page; `assets-src/`, the pages they are made from.
 - `.github/workflows/pages.yml` publishes `guide/` to GitHub Pages.
+
+## Contributing
+
+Bug reports, ideas and pull requests are welcome.
+
+- **Report a problem or suggest something:** [open an issue](https://github.com/nilovelez/event-badge-designer/issues). Say which WordPress version and browser you use, and whether the attendees come from CampTix or a CSV file. Never attach a real attendee list: it has personal data. The [demo](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/nilovelez/event-badge-designer/main/sandbox/demo-blueprint.json) is a good place to reproduce it.
+- **Send a change:** open the pull request against `development`, not `main`. For anything bigger than a fix, open an issue first, so we can agree on it.
+- **Before sending it:** run the checks above, and try the change on both test sites, with and without CampTix.
+- Code, comments and texts are in US English, every string is translatable, and PHP follows the WordPress Coding Standards.
 
 ## Credits
 
