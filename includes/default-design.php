@@ -1,9 +1,15 @@
 <?php
 /**
- * The default badge design included in the plugin (milestone 17): a generic
- * background, default-design/background.pdf (artwork by Nilo), and the
- * elements laid out on it. The new badge wizard offers it as
- * Default badge.
+ * The default badge design included in the plugin (milestone 17): a
+ * background (artwork by Nilo) and the elements laid out on it. The new badge
+ * wizard offers it as Default badge.
+ *
+ * There are two backgrounds, the same but for the WordPress logo:
+ *
+ * - default-design/background-camptix.pdf, with the logo, when the attendees
+ *   come from CampTix: the site is that of an official WordPress event.
+ * - default-design/background.pdf, without it, for any other event, which may
+ *   not be allowed to use the logo.
  *
  * @package Event_Badge_Designer
  */
@@ -13,10 +19,26 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Option with the attachment ID of the default background, once it has been
- * copied to the Media Library.
+ * The default background of this site: with the WordPress logo when CampTix
+ * is active, without it otherwise.
+ *
+ * @return array {file: in default-design/, name: its name in the Media
+ *               Library, option: with its attachment ID once it is there}.
  */
-const CTBD_DEFAULT_BACKGROUND_OPTION = 'ctbd_default_background';
+function ctbd_default_background_file() {
+	if ( ctbd_camptix_is_active() ) {
+		return array(
+			'file'   => 'background-camptix.pdf',
+			'name'   => 'badge-designer-default-background-wordpress.pdf',
+			'option' => 'ctbd_default_background_camptix',
+		);
+	}
+	return array(
+		'file'   => 'background.pdf',
+		'name'   => 'badge-designer-default-background.pdf',
+		'option' => 'ctbd_default_background',
+	);
+}
 
 /**
  * The default background in the Media Library. The plugin's file is copied
@@ -26,7 +48,9 @@ const CTBD_DEFAULT_BACKGROUND_OPTION = 'ctbd_default_background';
  * @return int|WP_Error Attachment ID.
  */
 function ctbd_default_background_id() {
-	$id = absint( get_option( CTBD_DEFAULT_BACKGROUND_OPTION ) );
+	$default = ctbd_default_background_file();
+
+	$id = absint( get_option( $default['option'] ) );
 	if ( $id && 'application/pdf' === get_post_mime_type( $id ) && is_readable( (string) get_attached_file( $id ) ) ) {
 		return $id;
 	}
@@ -35,14 +59,14 @@ function ctbd_default_background_id() {
 	require_once ABSPATH . 'wp-admin/includes/media.php';
 	require_once ABSPATH . 'wp-admin/includes/image.php';
 
-	$tmp = wp_tempnam( 'badge-designer-default-background.pdf' );
-	if ( ! $tmp || ! copy( CTBD_PLUGIN_DIR . 'default-design/background.pdf', $tmp ) ) {
+	$tmp = wp_tempnam( $default['name'] );
+	if ( ! $tmp || ! copy( CTBD_PLUGIN_DIR . 'default-design/' . $default['file'], $tmp ) ) {
 		return new WP_Error( 'ctbd_default_background', __( 'The default background could not be copied to the Media Library.', 'event-badge-designer' ), array( 'status' => 500 ) );
 	}
 
 	$id = media_handle_sideload(
 		array(
-			'name'     => 'badge-designer-default-background.pdf',
+			'name'     => $default['name'],
 			'tmp_name' => $tmp,
 		),
 		0,
@@ -54,7 +78,7 @@ function ctbd_default_background_id() {
 		return $id;
 	}
 
-	update_option( CTBD_DEFAULT_BACKGROUND_OPTION, $id, false );
+	update_option( $default['option'], $id, false );
 	return $id;
 }
 

@@ -511,6 +511,13 @@ function DefaultBadgePreview() {
 			<rect x="28" y="70" width="54" height="7" rx="1" fill="#1e1e1e" />
 			<rect x="38" y="83" width="34" height="4" rx="1" fill="#8c8f94" />
 			<rect x="62.5" y="107.5" width="30" height="30" fill="#c3c4c7" />
+			{ /* With CampTix, the background has the WordPress logo. */ }
+			{ ! isCsv && (
+				<g fill="#32373c">
+					<circle cx="19" cy="141" r="3.6" />
+					<rect x="24.5" y="139" width="26" height="4" rx="1" />
+				</g>
+			) }
 		</svg>
 	);
 }
