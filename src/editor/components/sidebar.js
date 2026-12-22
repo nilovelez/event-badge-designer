@@ -40,6 +40,38 @@ import {
 const TYPE_NAMES = { pdf: 'PDF', png: 'PNG', jpg: 'JPG' };
 const ELEMENT_ICONS = { text: typography, gravatar: image, qr: grid };
 
+/**
+ * Miniature of the background: the image itself, or the preview image of a
+ * PDF. Without one, or if it does not load, the document icon of WordPress.
+ *
+ * @param {Object}      props
+ * @param {string}      props.type Type of the background.
+ * @param {Object|null} props.file {url, preview} of the background, or null.
+ */
+function BackgroundThumb( { type, file } ) {
+	const [ failedUrl, setFailedUrl ] = useState( null );
+	const isPdf = type === 'pdf';
+	const url = file && ( isPdf ? file.preview : file.url );
+
+	if ( ! url || url === failedUrl ) {
+		return (
+			<span className="ctbd-background-card__thumb is-icon">
+				<img src={ window.ctbdSettings.documentIcon } alt="" />
+			</span>
+		);
+	}
+	return (
+		<img
+			className={
+				'ctbd-background-card__thumb' + ( isPdf ? ' is-pdf' : '' )
+			}
+			src={ url }
+			alt=""
+			onError={ () => setFailedUrl( url ) }
+		/>
+	);
+}
+
 function BackgroundPanel( {
 	design,
 	backgroundFile,
@@ -95,17 +127,10 @@ function BackgroundPanel( {
 	return (
 		<PanelBody title={ __( 'Background', 'event-badge-designer' ) }>
 			<div className="ctbd-background-card">
-				{ backgroundFile && background.type !== 'pdf' ? (
-					<img
-						className="ctbd-background-card__thumb"
-						src={ backgroundFile.url }
-						alt=""
-					/>
-				) : (
-					<span className="ctbd-background-card__thumb is-pdf">
-						PDF
-					</span>
-				) }
+				<BackgroundThumb
+					type={ background.type }
+					file={ backgroundFile }
+				/>
 				<span className="ctbd-background-card__text">
 					<strong>
 						{ backgroundFile

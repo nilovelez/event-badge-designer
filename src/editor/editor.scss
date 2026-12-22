@@ -460,13 +460,18 @@ $min-height: 560px;
 		border: 1px solid $border;
 
 		&.is-pdf {
+			object-fit: contain;
+		}
+
+		&.is-icon {
 			display: flex;
 			align-items: center;
 			justify-content: center;
-			font-size: 11px;
-			font-weight: 600;
-			color: #757575;
 			background: #f0f0f0;
+
+			img {
+				width: 24px;
+			}
 		}
 	}
 

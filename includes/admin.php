@@ -326,6 +326,7 @@ function ctbd_enqueue_admin_assets( $hook_suffix ) {
 		// The badge design being edited.
 		'badge'        => ctbd_current_badge(),
 		'pdfWorkerUrl' => CTBD_PLUGIN_URL . 'build/pdf.worker.min.js',
+		'documentIcon' => CTBD_PLUGIN_URL . 'images/document.svg',
 		'fontFamilies' => ctbd_get_fonts(),
 		'palette'      => ctbd_get_palette(),
 		// Where to install fonts, or empty when the Font Library is off.

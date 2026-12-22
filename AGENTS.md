@@ -22,6 +22,7 @@ This file is the single source of working rules for any agent or person picking 
 | `.github/workflows/dist.yml` | Builds the plugin on every push to `main` and publishes it, ready to install, to the `dist` branch. That branch is what the public Playground demo installs: without it the demo does not work. Never commit to `dist` by hand. |
 | `composer.json`, `phpcs.xml.dist` | WordPress Coding Standards (PHPCS). |
 | `includes/` | PHP code loaded by the main file. `camptix.php` reads the attendees live from CampTix; `attendees.php` turns them, or a CSV export, into the badge list. |
+| `images/` | Images of the plugin's own screens, included in the plugin: `document.svg`, the document icon of WordPress (GPLv2 or later), shown for a PDF without a preview image. |
 | `src/` | JavaScript sources, built with `@wordpress/scripts` (`npm run build`) into `build/`, which is not in Git. |
 | `webpack.config.js` | The default build configuration of `@wordpress/scripts`, changed only to keep the local path of PDF.js out of `build/editor.js`. |
 | `src/vendor/ladyqr/qr.js` | QR encoder copied from LadyQR (GPLv2). |

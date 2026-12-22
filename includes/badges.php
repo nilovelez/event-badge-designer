@@ -254,8 +254,11 @@ function ctbd_badge_column( $column, $post_id ) {
 		if ( $image ) {
 			echo '<span class="ctbd-badge-thumb">' . wp_kses_post( $image ) . '</span>';
 		} else {
-			$is_pdf = 'pdf' === ( $design['background']['type'] ?? '' );
-			echo '<span class="ctbd-badge-thumb ctbd-badge-thumb--empty" aria-hidden="true">' . ( $is_pdf ? 'PDF' : '' ) . '</span>';
+			echo '<span class="ctbd-badge-thumb ctbd-badge-thumb--empty" aria-hidden="true">';
+			if ( 'pdf' === ( $design['background']['type'] ?? '' ) ) {
+				echo '<img src="' . esc_url( CTBD_PLUGIN_URL . 'images/document.svg' ) . '" alt="">';
+			}
+			echo '</span>';
 		}
 		return;
 	}
@@ -441,7 +444,8 @@ function ctbd_enqueue_badge_list_styles() {
 		.column-ctbd_background { width: 64px; }
 		.ctbd-badge-thumb { display: flex; align-items: center; justify-content: center; width: 44px; height: 60px; }
 		.ctbd-badge-thumb img { box-sizing: border-box; width: auto; height: auto; max-width: 100%; max-height: 100%; border: 1px solid #c3c4c7; border-radius: 3px; }
-		.ctbd-badge-thumb--empty { box-sizing: border-box; color: #646970; font-size: 11px; font-weight: 600; border: 1px solid #c3c4c7; border-radius: 3px; background: #f6f7f7; }
+		.ctbd-badge-thumb--empty { box-sizing: border-box; border: 1px solid #c3c4c7; border-radius: 3px; background: #f6f7f7; }
+		.ctbd-badge-thumb--empty img { width: 24px; border: 0; border-radius: 0; }
 		.ctbd-no-badges .wp-list-table, .ctbd-no-badges .tablenav, .ctbd-no-badges .subsubsub, .ctbd-no-badges .search-box { display: none; }
 		.ctbd-empty { margin: 24px 0 0; padding: 56px 24px; background: #fff; border: 1px solid #c3c4c7; text-align: center; }
 		.ctbd-empty svg { display: block; margin: 0 auto 8px; }

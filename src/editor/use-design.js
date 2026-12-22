@@ -184,7 +184,12 @@ export function useDesign() {
 		addBackgroundFile: ( id, file ) =>
 			setBackgroundFiles( ( current ) => ( {
 				...current,
-				[ id ]: file,
+				[ id ]: {
+					...file,
+					// The Media Library does not know yet about a preview
+					// made since the editor opened.
+					preview: file.preview || current[ id ]?.preview || '',
+				},
 			} ) ),
 		images,
 		pendingBackground,

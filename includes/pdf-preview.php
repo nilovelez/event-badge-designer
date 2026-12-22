@@ -28,6 +28,20 @@ function ctbd_has_pdf_preview( $attachment_id ) {
 }
 
 /**
+ * URL of the preview image of a PDF of the Media Library.
+ *
+ * @param int $attachment_id Attachment.
+ * @return string URL, or an empty string without a preview.
+ */
+function ctbd_pdf_preview_url( $attachment_id ) {
+	if ( ! ctbd_has_pdf_preview( $attachment_id ) ) {
+		return '';
+	}
+	// Medium, as in the list of badge designs.
+	return (string) wp_get_attachment_image_url( $attachment_id, 'medium' );
+}
+
+/**
  * Gives a PDF its preview image and its sizes, unless it already has them or
  * the site turned off the previews of PDF files.
  *
@@ -118,7 +132,7 @@ function ctbd_can_add_pdf_preview( $request ) {
  * REST callback: stores the preview the editor drew.
  *
  * @param WP_REST_Request $request Request whose body is a JPG.
- * @return WP_REST_Response|WP_Error {preview: bool}.
+ * @return WP_REST_Response|WP_Error {preview: URL, empty without one}.
  */
 function ctbd_rest_add_pdf_preview( $request ) {
 	$body = $request->get_body();
@@ -141,5 +155,8 @@ function ctbd_rest_add_pdf_preview( $request ) {
 	}
 	wp_delete_file( $image );
 
-	return is_wp_error( $result ) ? $result : rest_ensure_response( array( 'preview' => $result ) );
+	if ( is_wp_error( $result ) ) {
+		return $result;
+	}
+	return rest_ensure_response( array( 'preview' => ctbd_pdf_preview_url( (int) $request['id'] ) ) );
 }

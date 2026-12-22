@@ -50,6 +50,7 @@ const PREVIEW_MAX_PIXELS = 2000;
  *
  * @param {number} id  Attachment id of the PDF.
  * @param {string} url PDF URL.
+ * @return {Promise<string>} URL of the preview image, empty without one.
  */
 export async function savePdfPreview( id, url ) {
 	const pdf = await loadPdf( url );
@@ -68,10 +69,11 @@ export async function savePdfPreview( id, url ) {
 	const image = await new Promise( ( resolve ) =>
 		canvas.toBlob( resolve, 'image/jpeg', 0.9 )
 	);
-	await apiFetch( {
+	const response = await apiFetch( {
 		path: `/ctbd/v1/pdf-preview/${ id }`,
 		method: 'POST',
 		headers: { 'Content-Type': 'image/jpeg' },
 		body: image,
 	} );
+	return response.preview;
 }

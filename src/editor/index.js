@@ -51,6 +51,18 @@ const mediaFrames = {};
 const mediaCallbacks = {};
 
 /**
+ * URL of the preview image of a file picked in the Media Library.
+ *
+ * @param {Object} attachment Attachment, as the Media Library gives it.
+ * @return {string} URL, empty for a PDF without a preview.
+ */
+function attachmentPreview( attachment ) {
+	const sizes = attachment.sizes || {};
+	const size = sizes.medium || sizes.full;
+	return size ? size.url : '';
+}
+
+/**
  * Opens the Media Library to pick a file.
  *
  * @param {string}                       purpose Key of MEDIA_FRAMES.
@@ -473,8 +485,8 @@ function App() {
 	} );
 
 	// A PDF background without a preview image, because the server cannot make
-	// it, gets one for the list of badge designs and the Media Library. Tried
-	// once; if it fails, the background works the same.
+	// it, gets one for the sidebar, the list of badge designs and the Media
+	// Library. Tried once; if it fails, the background works the same.
 	const previewTried = useRef( new Set() );
 	const currentBackground = design && design.background;
 	useEffect( () => {
@@ -488,10 +500,15 @@ function App() {
 			return;
 		}
 		previewTried.current.add( currentBackground.id );
-		savePdfPreview( currentBackground.id, backgroundFile.url ).catch(
-			() => {}
-		);
-	}, [ currentBackground, backgroundFile ] );
+		savePdfPreview( currentBackground.id, backgroundFile.url )
+			.then( ( preview ) =>
+				addBackgroundFile( currentBackground.id, {
+					...backgroundFile,
+					preview,
+				} )
+			)
+			.catch( () => {} );
+	}, [ currentBackground, backgroundFile, addBackgroundFile ] );
 
 	// A background chosen in the new badge wizard is applied once, as if
 	// just picked: the editor reads its size and asks for the print size.
@@ -587,7 +604,7 @@ function App() {
 		const file = {
 			url: attachment.url,
 			filename: attachment.filename,
-			preview: !! attachment.sizes,
+			preview: attachmentPreview( attachment ),
 		};
 		setPending( { background, file } );
 	}
