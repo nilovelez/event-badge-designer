@@ -224,7 +224,7 @@ export function loadFace( face ) {
 				throw new Error(
 					sprintf(
 						/* translators: %s: URL of the font file. */
-						__( 'Font not found: %s', 'camptix-badge-designer' ),
+						__( 'Font not found: %s', 'event-badge-designer' ),
 						face.url
 					)
 				);

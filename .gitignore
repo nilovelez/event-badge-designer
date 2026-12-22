@@ -9,6 +9,9 @@ node_modules/
 # Never commit them. Keep them in /test-data/.
 /test-data/
 *.csv
+# The sample attendee list included in the plugin: invented except for
+# Matt Mullenweg's public email address and username.
+!/sample-data/*.csv
 
 # Noto fonts for the JavaScript tests, downloaded by tools/fetch-test-fonts.mjs.
 /tests/fonts/

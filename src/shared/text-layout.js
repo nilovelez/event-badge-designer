@@ -38,21 +38,21 @@ export function textVariables( questions = [] ) {
 	const variables = [
 		{
 			token: '{first_name}',
-			label: __( 'First name', 'camptix-badge-designer' ),
+			label: __( 'First name', 'event-badge-designer' ),
 		},
 		{
 			token: '{last_name}',
-			label: __( 'Last name', 'camptix-badge-designer' ),
+			label: __( 'Last name', 'event-badge-designer' ),
 		},
 		{
 			token: '{full_name}',
-			label: __( 'Full name', 'camptix-badge-designer' ),
+			label: __( 'Full name', 'event-badge-designer' ),
 		},
 		{
 			token: '{username}',
 			label: __(
 				'WordPress.org username (@username)',
-				'camptix-badge-designer'
+				'event-badge-designer'
 			),
 		},
 	];

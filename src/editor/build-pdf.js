@@ -272,8 +272,8 @@ export async function buildBadgesPdf( {
 
 	const doc = await PDFDocument.create();
 	doc.setTitle( 'Badges' );
-	doc.setCreator( 'CampTix Badge Designer' );
-	doc.setProducer( 'CampTix Badge Designer with pdf-lib' );
+	doc.setCreator( 'Event Badge Designer' );
+	doc.setProducer( 'Event Badge Designer with pdf-lib' );
 	doc.registerFontkit( fontkit );
 
 	// Fonts: the same files the editor measured, subset to the glyphs in use.

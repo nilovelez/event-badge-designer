@@ -22,7 +22,6 @@ import {
 import { MmField } from './mm-field';
 import { AttendeesList } from './attendees-list';
 import { ElementPanel } from './element-panel';
-import { DesignPanel } from './design-panel';
 import { scriptById, sortScripts } from '../../shared/scripts';
 import { fontLibraryUrl, isInstalled } from '../fonts';
 import { FontLink } from './font-link';
@@ -51,15 +50,15 @@ function BackgroundPanel( {
 
 	if ( ! background ) {
 		return (
-			<PanelBody title={ __( 'Background', 'camptix-badge-designer' ) }>
+			<PanelBody title={ __( 'Background', 'event-badge-designer' ) }>
 				<p>
 					{ __(
 						'A PDF, PNG or JPG file with the badge artwork, including the bleed.',
-						'camptix-badge-designer'
+						'event-badge-designer'
 					) }
 				</p>
 				<Button variant="secondary" onClick={ onSelectBackground }>
-					{ __( 'Select background', 'camptix-badge-designer' ) }
+					{ __( 'Select background', 'event-badge-designer' ) }
 				</Button>
 			</PanelBody>
 		);
@@ -71,14 +70,14 @@ function BackgroundPanel( {
 	if ( background.type === 'pdf' ) {
 		detail = sprintf(
 			/* translators: 1: width, 2: height of the PDF page, in millimeters. */
-			__( 'PDF, vector · %1$s × %2$s mm', 'camptix-badge-designer' ),
+			__( 'PDF, vector · %1$s × %2$s mm', 'event-badge-designer' ),
 			background.pageWidth,
 			background.pageHeight
 		);
 	} else {
 		detail = sprintf(
 			/* translators: 1: file type (PNG or JPG), 2: width, 3: height, in pixels; 4: resolution, in dpi. */
-			__( '%1$s · %2$d × %3$d px · %4$d dpi', 'camptix-badge-designer' ),
+			__( '%1$s · %2$d × %3$d px · %4$d dpi', 'event-badge-designer' ),
 			TYPE_NAMES[ background.type ],
 			background.pixelWidth,
 			background.pixelHeight,
@@ -87,7 +86,7 @@ function BackgroundPanel( {
 	}
 
 	return (
-		<PanelBody title={ __( 'Background', 'camptix-badge-designer' ) }>
+		<PanelBody title={ __( 'Background', 'event-badge-designer' ) }>
 			<div className="ctbd-background-card">
 				{ backgroundFile && background.type !== 'pdf' ? (
 					<img
@@ -104,7 +103,7 @@ function BackgroundPanel( {
 					<strong>
 						{ backgroundFile
 							? backgroundFile.filename
-							: __( 'Missing file', 'camptix-badge-designer' ) }
+							: __( 'Missing file', 'event-badge-designer' ) }
 					</strong>
 					<span>{ detail }</span>
 				</span>
@@ -113,7 +112,7 @@ function BackgroundPanel( {
 				<Notice status="error" isDismissible={ false }>
 					{ __(
 						'The background file is no longer in the Media Library. Select it again.',
-						'camptix-badge-designer'
+						'event-badge-designer'
 					) }
 				</Notice>
 			) }
@@ -123,7 +122,7 @@ function BackgroundPanel( {
 						/* translators: 1: recommended resolution, in dpi; 2: width, 3: height, in pixels. */
 						__(
 							'Low resolution for print. At this size, %1$d dpi needs %2$d × %3$d px.',
-							'camptix-badge-designer'
+							'event-badge-designer'
 						),
 						RECOMMENDED_DPI,
 						recommendedPixels( size ).width,
@@ -137,14 +136,14 @@ function BackgroundPanel( {
 					isDismissible={ false }
 					spokenMessage={ __(
 						'The background does not match the page with bleed, so it is stretched.',
-						'camptix-badge-designer'
+						'event-badge-designer'
 					) }
 				>
 					{ sprintf(
 						/* translators: 1: width, 2: height of the page with bleed, in millimeters. */
 						__(
 							'The background does not match the page with bleed (%1$s × %2$s mm), so it is stretched.',
-							'camptix-badge-designer'
+							'event-badge-designer'
 						),
 						pageSize( size ).width,
 						pageSize( size ).height
@@ -152,17 +151,17 @@ function BackgroundPanel( {
 					<Button variant="link" onClick={ onFixSize }>
 						{ __(
 							'Adjust the print size',
-							'camptix-badge-designer'
+							'event-badge-designer'
 						) }
 					</Button>
 				</Notice>
 			) }
 			<div className="ctbd-button-row">
 				<Button variant="secondary" onClick={ onSelectBackground }>
-					{ __( 'Replace', 'camptix-badge-designer' ) }
+					{ __( 'Replace', 'event-badge-designer' ) }
 				</Button>
 				<Button variant="tertiary" isDestructive onClick={ onRemove }>
-					{ __( 'Remove', 'camptix-badge-designer' ) }
+					{ __( 'Remove', 'event-badge-designer' ) }
 				</Button>
 			</div>
 		</PanelBody>
@@ -190,7 +189,7 @@ function PastTrimNotice( { design, updateDesign } ) {
 			'%1$d element goes past the edge of the badge and will be cut: %2$s.',
 			'%1$d elements go past the edge of the badge and will be cut: %2$s.',
 			past.length,
-			'camptix-badge-designer'
+			'event-badge-designer'
 		),
 		past.length,
 		past.map( elementLabel ).join( ', ' )
@@ -215,7 +214,7 @@ function PastTrimNotice( { design, updateDesign } ) {
 					} ) )
 				}
 			>
-				{ __( 'Move them inside', 'camptix-badge-designer' ) }
+				{ __( 'Move them inside', 'event-badge-designer' ) }
 			</Button>
 		</Notice>
 	);
@@ -233,22 +232,22 @@ function PrintSizePanel( { design, updateDesign } ) {
 		updateDesign( ( current ) => ( { ...current, [ key ]: value } ) );
 
 	return (
-		<PanelBody title={ __( 'Print size', 'camptix-badge-designer' ) }>
+		<PanelBody title={ __( 'Print size', 'event-badge-designer' ) }>
 			<div className="ctbd-size-grid">
 				<MmField
-					label={ __( 'Width', 'camptix-badge-designer' ) }
+					label={ __( 'Width', 'event-badge-designer' ) }
 					value={ size.width }
 					{ ...LIMITS.width }
 					onChange={ setSize( 'width' ) }
 				/>
 				<MmField
-					label={ __( 'Height', 'camptix-badge-designer' ) }
+					label={ __( 'Height', 'event-badge-designer' ) }
 					value={ size.height }
 					{ ...LIMITS.height }
 					onChange={ setSize( 'height' ) }
 				/>
 				<MmField
-					label={ __( 'Bleed', 'camptix-badge-designer' ) }
+					label={ __( 'Bleed', 'event-badge-designer' ) }
 					value={ size.bleed }
 					{ ...LIMITS.bleed }
 					onChange={ setSize( 'bleed' ) }
@@ -259,7 +258,7 @@ function PrintSizePanel( { design, updateDesign } ) {
 					/* translators: 1: width, 2: height of the page with bleed, in millimeters. */
 					__(
 						'Millimeters. Page with bleed: %1$s × %2$s mm.',
-						'camptix-badge-designer'
+						'event-badge-designer'
 					),
 					page.width,
 					page.height
@@ -272,13 +271,13 @@ function PrintSizePanel( { design, updateDesign } ) {
 				onChange={ setFlag( 'folded' ) }
 			/>
 			<MmField
-				label={ __( 'Safe area', 'camptix-badge-designer' ) }
+				label={ __( 'Safe area', 'event-badge-designer' ) }
 				value={ size.safe }
 				{ ...LIMITS.safe }
 				onChange={ setSize( 'safe' ) }
 				help={ __(
 					'Margin inside the trim for text and images.',
-					'camptix-badge-designer'
+					'event-badge-designer'
 				) }
 			/>
 			<div className="ctbd-toggles">
@@ -286,7 +285,7 @@ function PrintSizePanel( { design, updateDesign } ) {
 					__nextHasNoMarginBottom
 					label={ __(
 						'Crop marks in the PDF',
-						'camptix-badge-designer'
+						'event-badge-designer'
 					) }
 					checked={ design.cropMarks }
 					onChange={ setFlag( 'cropMarks' ) }
@@ -295,11 +294,11 @@ function PrintSizePanel( { design, updateDesign } ) {
 					__nextHasNoMarginBottom
 					label={ __(
 						'Mark for the lanyard hole',
-						'camptix-badge-designer'
+						'event-badge-designer'
 					) }
 					help={ __(
 						'Small line at the top center to help punch the hole.',
-						'camptix-badge-designer'
+						'event-badge-designer'
 					) }
 					checked={ !! design.holeMark }
 					onChange={ setFlag( 'holeMark' ) }
@@ -308,7 +307,7 @@ function PrintSizePanel( { design, updateDesign } ) {
 					__nextHasNoMarginBottom
 					label={ __(
 						'Show trim and safe area',
-						'camptix-badge-designer'
+						'event-badge-designer'
 					) }
 					checked={ design.guides }
 					onChange={ setFlag( 'guides' ) }
@@ -329,11 +328,11 @@ function ElementsPanel( {
 	const elements = design.elements;
 	if ( ! elements.length ) {
 		return (
-			<PanelBody title={ __( 'Elements', 'camptix-badge-designer' ) }>
+			<PanelBody title={ __( 'Elements', 'event-badge-designer' ) }>
 				<p className="ctbd-help">
 					{ __(
 						'No elements. Add one with the + button.',
-						'camptix-badge-designer'
+						'event-badge-designer'
 					) }
 				</p>
 			</PanelBody>
@@ -342,7 +341,7 @@ function ElementsPanel( {
 	// Top layer first, as in layer lists.
 	const rows = [ ...elements ].reverse();
 	return (
-		<PanelBody title={ __( 'Elements', 'camptix-badge-designer' ) }>
+		<PanelBody title={ __( 'Elements', 'event-badge-designer' ) }>
 			<PastTrimNotice design={ design } updateDesign={ updateDesign } />
 			<ul className="ctbd-layers">
 				{ rows.map( ( element ) => {
@@ -366,7 +365,7 @@ function ElementsPanel( {
 								icon={ chevronUp }
 								label={ __(
 									'Bring forward',
-									'camptix-badge-designer'
+									'event-badge-designer'
 								) }
 								disabled={ index === elements.length - 1 }
 								onClick={ () => onReorder( element.id, 1 ) }
@@ -376,7 +375,7 @@ function ElementsPanel( {
 								icon={ chevronDown }
 								label={ __(
 									'Send backward',
-									'camptix-badge-designer'
+									'event-badge-designer'
 								) }
 								disabled={ index === 0 }
 								onClick={ () => onReorder( element.id, -1 ) }
@@ -384,10 +383,7 @@ function ElementsPanel( {
 							<Button
 								size="small"
 								icon={ trash }
-								label={ __(
-									'Delete',
-									'camptix-badge-designer'
-								) }
+								label={ __( 'Delete', 'event-badge-designer' ) }
 								onClick={ () => onDelete( element.id ) }
 							/>
 						</li>
@@ -439,7 +435,7 @@ function AttendeeNotice( { items, summary, detail, onGoTo } ) {
 				<span>
 					{ sprintf(
 						/* translators: %d: number of attendees not listed. */
-						__( '…and %d more.', 'camptix-badge-designer' ),
+						__( '…and %d more.', 'event-badge-designer' ),
 						items.length - 50
 					) }
 				</span>
@@ -465,14 +461,14 @@ function ScriptTable( { scripts } ) {
 	return (
 		<div className="ctbd-script-table">
 			<p className="ctbd-label">
-				{ __( 'Other scripts', 'camptix-badge-designer' ) }
+				{ __( 'Other scripts', 'event-badge-designer' ) }
 			</p>
 			<table>
 				<thead>
 					<tr>
-						<th>{ __( 'Script', 'camptix-badge-designer' ) }</th>
+						<th>{ __( 'Script', 'event-badge-designer' ) }</th>
 						<th>
-							{ __( 'Install font', 'camptix-badge-designer' ) }
+							{ __( 'Install font', 'event-badge-designer' ) }
 						</th>
 					</tr>
 				</thead>
@@ -489,7 +485,7 @@ function ScriptTable( { scripts } ) {
 						} else if ( ! script.font ) {
 							pending = __(
 								'No font can print them',
-								'camptix-badge-designer'
+								'event-badge-designer'
 							);
 						} else if (
 							script.font === 'Inter' ||
@@ -497,7 +493,7 @@ function ScriptTable( { scripts } ) {
 						) {
 							pending = __(
 								'Mixed with another script: split the box',
-								'camptix-badge-designer'
+								'event-badge-designer'
 							);
 						} else {
 							pending = <FontLink name={ script.font } />;
@@ -522,7 +518,7 @@ function ScriptTable( { scripts } ) {
 										/* translators: 1: a script, such as Japanese, 2: number of attendees. */
 										__(
 											'%1$s (%2$d)',
-											'camptix-badge-designer'
+											'event-badge-designer'
 										),
 										script.label,
 										entry.count
@@ -539,7 +535,7 @@ function ScriptTable( { scripts } ) {
 					<p className="ctbd-help">
 						{ __(
 							'Reload this page after installing a font.',
-							'camptix-badge-designer'
+							'event-badge-designer'
 						) }
 					</p>
 				) }
@@ -578,7 +574,7 @@ function AttendeesPanel( {
 							'%d attendee, in purchase order.',
 							'%d attendees, in purchase order.',
 							data.attendees.length,
-							'camptix-badge-designer'
+							'event-badge-designer'
 						),
 						data.attendees.length
 					) }
@@ -587,7 +583,7 @@ function AttendeesPanel( {
 					__nextHasNoMarginBottom
 					label={ __(
 						'Fix names written in all caps or all lowercase',
-						'camptix-badge-designer'
+						'event-badge-designer'
 					) }
 					help={ sprintf(
 						/* translators: %d: number of attendees. */
@@ -595,7 +591,7 @@ function AttendeesPanel( {
 							'%d attendee has a name written that way.',
 							'%d attendees have a name written that way.',
 							data.stats.namesNormalized,
-							'camptix-badge-designer'
+							'event-badge-designer'
 						),
 						data.stats.namesNormalized
 					) }
@@ -612,14 +608,14 @@ function AttendeesPanel( {
 						/* translators: %d: number of attendees. */
 						__(
 							'%d without a WordPress.org username (no QR code).',
-							'camptix-badge-designer'
+							'event-badge-designer'
 						),
 						data.stats.withoutUsername
 					) }
 					<br />
 					{ sprintf(
 						/* translators: %s: where the attendees come from, CampTix or a CSV file. */
-						__( 'Source: %s', 'camptix-badge-designer' ),
+						__( 'Source: %s', 'event-badge-designer' ),
 						data.source
 					) }
 				</p>
@@ -631,7 +627,7 @@ function AttendeesPanel( {
 							'%d attendee has text that does not fit and is cut',
 							'%d attendees have text that does not fit and is cut',
 							overflows.length,
-							'camptix-badge-designer'
+							'event-badge-designer'
 						),
 						overflows.length
 					) }
@@ -646,7 +642,7 @@ function AttendeesPanel( {
 							'%d attendee has characters the font cannot print',
 							'%d attendees have characters the font cannot print',
 							missing.length,
-							'camptix-badge-designer'
+							'event-badge-designer'
 						),
 						missing.length
 					) }
@@ -658,11 +654,11 @@ function AttendeesPanel( {
 					onGoTo={ onGoTo }
 				/>
 				<Button variant="secondary" onClick={ () => setOpen( true ) }>
-					{ __( 'View list', 'camptix-badge-designer' ) }
+					{ __( 'View list', 'event-badge-designer' ) }
 				</Button>
 				{ open && (
 					<Modal
-						title={ __( 'Attendees', 'camptix-badge-designer' ) }
+						title={ __( 'Attendees', 'event-badge-designer' ) }
 						onRequestClose={ () => setOpen( false ) }
 						size="fill"
 					>
@@ -675,7 +671,7 @@ function AttendeesPanel( {
 
 	return (
 		<PanelBody
-			title={ __( 'Attendees', 'camptix-badge-designer' ) }
+			title={ __( 'Attendees', 'event-badge-designer' ) }
 			initialOpen={ true }
 		>
 			{ body }
@@ -698,18 +694,14 @@ function DocumentTab( props ) {
 				design={ props.design }
 				updateDesign={ props.updateDesign }
 			/>
-			<DesignPanel
-				design={ props.design }
-				updateDesign={ props.updateDesign }
-			/>
 		</>
 	);
 }
 
 function tabs() {
 	return [
-		{ name: 'document', title: __( 'Document', 'camptix-badge-designer' ) },
-		{ name: 'element', title: __( 'Element', 'camptix-badge-designer' ) },
+		{ name: 'document', title: __( 'Document', 'event-badge-designer' ) },
+		{ name: 'element', title: __( 'Element', 'event-badge-designer' ) },
 	];
 }
 
@@ -718,7 +710,7 @@ export function Sidebar( props ) {
 	return (
 		<aside
 			className="ctbd-sidebar"
-			aria-label={ __( 'Settings', 'camptix-badge-designer' ) }
+			aria-label={ __( 'Settings', 'event-badge-designer' ) }
 		>
 			<div className="ctbd-sidebar__tabs" role="tablist">
 				{ tabs().map( ( item ) => (

@@ -36,7 +36,7 @@ The milestone 1 spike used this stack for its admin page, and it worked. The edi
 ## Editor behavior (decided by Nilo, milestone 3)
 
 - The editor lives inside the normal admin, with the admin bar and the admin menu (see the layout in `docs/milestones.md`).
-- The design is saved automatically, one second after the last change, in the `ctbd_design` option through the REST route `ctbd/v1/design`. The toolbar shows "Saved", "Unsaved changes", "Saving…" or "Not saved". Leaving the page with unsaved changes asks for confirmation.
+- The design is saved automatically, one second after the last change, in the `_ctbd_design` post meta of its badge design (a `ctbd_badge` post) through the REST route `ctbd/v1/badges/<id>/design` (milestone 14; before, one design per site in the `ctbd_design` option, with no migration because nobody used it at a real event, decided by Nilo). The toolbar shows "Saved", "Unsaved changes", "Saving…" or "Not saved". Leaving the page with unsaved changes asks for confirmation.
 - The safe area is configurable, 5 mm inside the trim by default.
 - The milestone 1 spike stayed under Badges › Technical test until real generation replaced it in milestone 6; its code was removed then (it is in the Git history).
 - One Media Library frame is created and reused: a new frame each time adds another modal to the page.
@@ -134,6 +134,14 @@ bor0 found in WordPress/wordcamp.org#2286 that CJK text printed "NO GLYPH" boxes
 - **WordPress 7.0 minimum** (decided by Nilo). 7.0 brought the Font Library screen for every theme (Appearance › Fonts, `font-library.php`); before it, fonts could only be installed from the Site Editor with a block theme, so a classic-theme site had nowhere to install a fallback font. WordCamp.org runs WordPress trunk.
 - **Is the Font Library on?** The block editor setting `fontLibraryEnabled` (true unless a site sets it false with the `block_editor_settings_all` filter, as Gutenberg documents) is read in PHP with `get_block_editor_settings()`: the `core/editor` store it lives in in JavaScript is not loaded on the badge editor page (checked). The 7.0 Font Library screen does not check that setting yet (Gutenberg issue #79019; core ticket #65550 proposes a `wp_is_font_library_enabled` filter), so to check at the integration whether WordCamp.org turns it off. When off, or when the user cannot manage fonts, the editor shows no links to it.
 - **Automatic fallback in a fixed order, no setting** (decided by Nilo, replacing a planned milestone 14 where the organizer would pick a fallback font per script). An event picks a font it likes for its main script; an attendee in another script only needs some font that prints the name. So each text prints in the first font that has all its characters: the box's font, Inter, then the Noto font of each script still missing, when installed in the Font Library (active or not). Each script has its own Noto family (Han alone tries SC, TC and JP, which all have the common kanji), so the order is fixed and the editor never has to guess between fonts. Choosing the fallback per box would make no sense either: a box is for every attendee. The Noto fallbacks load only when an attendee needs one, in the editor and in the PDF.
+
+## Event Badge Designer (decided by Nilo, 2026-12-22)
+
+- **New name:** Event Badge Designer, slug and text domain `event-badge-designer`. The plugin no longer depends on CampTix, and later it may read other event plugins. Before this it was CampTix Badge Designer (`camptix-badge-designer`), and first Camptix Badge Generator. The menu stays Badge Designer.
+- **The prefix stays** `ctbd`: nobody sees it, and it is unique.
+- **The GitHub repository is renamed too.** GitHub redirects the old addresses of the repository and of its raw files, so the demo link already published keeps working, as long as no repository is created again with an old name. GitHub Pages does not redirect: the address of the user guide changed.
+- **Published from this repository:** no integration pull request any more. The package is `git archive` plus `build/`, copied to the plugin's SVN. The first published version is 1.0.0. WordCamp.org may load `trunk` (as it does with Akismet), so `trunk` only gets stable versions.
+- **Branches:** work on `development`; `main` is the stable version.
 
 ## Build and the dist branch (decided by Nilo, milestone 9)
 

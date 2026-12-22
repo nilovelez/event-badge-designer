@@ -1,0 +1,135 @@
+<?php
+/**
+ * The default badge design included in the plugin (milestone 17): a generic
+ * background, default-design/background.pdf (artwork by Nilo), and the
+ * elements laid out on it. The new badge wizard offers it as
+ * Default badge.
+ *
+ * @package Event_Badge_Designer
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * Option with the attachment ID of the default background, once it has been
+ * copied to the Media Library.
+ */
+const CTBD_DEFAULT_BACKGROUND_OPTION = 'ctbd_default_background';
+
+/**
+ * The default background in the Media Library. The plugin's file is copied
+ * there the first time a badge design uses it; later ones reuse that copy.
+ * Background images are attachments, like any other the organizer picks.
+ *
+ * @return int|WP_Error Attachment ID.
+ */
+function ctbd_default_background_id() {
+	$id = absint( get_option( CTBD_DEFAULT_BACKGROUND_OPTION ) );
+	if ( $id && 'application/pdf' === get_post_mime_type( $id ) && is_readable( (string) get_attached_file( $id ) ) ) {
+		return $id;
+	}
+
+	require_once ABSPATH . 'wp-admin/includes/file.php';
+	require_once ABSPATH . 'wp-admin/includes/media.php';
+	require_once ABSPATH . 'wp-admin/includes/image.php';
+
+	$tmp = wp_tempnam( 'badge-designer-default-background.pdf' );
+	if ( ! $tmp || ! copy( CTBD_PLUGIN_DIR . 'default-design/background.pdf', $tmp ) ) {
+		return new WP_Error( 'ctbd_default_background', __( 'The default background could not be copied to the Media Library.', 'event-badge-designer' ), array( 'status' => 500 ) );
+	}
+
+	$id = media_handle_sideload(
+		array(
+			'name'     => 'badge-designer-default-background.pdf',
+			'tmp_name' => $tmp,
+		),
+		0,
+		__( 'Badge Designer default background', 'event-badge-designer' )
+	);
+	if ( is_wp_error( $id ) ) {
+		wp_delete_file( $tmp );
+		$id->add_data( array( 'status' => 500 ) );
+		return $id;
+	}
+
+	update_option( CTBD_DEFAULT_BACKGROUND_OPTION, $id, false );
+	return $id;
+}
+
+/**
+ * The default badge design: 100 × 150 mm with 5 mm bleed, the default
+ * background, the Gravatar and the first and last name above its white panel,
+ * below the mark for the lanyard hole, and the QR code on the right of the panel, aligned to its 2.5 mm grid, with
+ * room to write on the left.
+ *
+ * @param int $background_id Attachment ID of the default background.
+ * @return array Design.
+ */
+function ctbd_default_badge_design( $background_id ) {
+	$design = ctbd_default_design();
+
+	$design['size']['bleed'] = 5;
+
+	$design['background'] = array(
+		'id'         => $background_id,
+		'type'       => 'pdf',
+		'pageWidth'  => 110,
+		'pageHeight' => 160,
+	);
+	$design['elements']   = array(
+		array(
+			'id'            => 'default-gravatar',
+			'type'          => 'gravatar',
+			'x'             => 30,
+			'y'             => 18,
+			'width'         => 40,
+			'height'        => 40,
+			'shape'         => 'round',
+			'fallback'      => '404',
+			'fallbackImage' => 0,
+		),
+		array(
+			'id'        => 'default-first-name',
+			'type'      => 'text',
+			'content'   => '{first_name}',
+			'x'         => 5,
+			'y'         => 63,
+			'width'     => 90,
+			'height'    => 12,
+			'font'      => 'Inter',
+			'weight'    => '700',
+			'size'      => 26,
+			'color'     => '#1e1e1e',
+			'align'     => 'center',
+			'uppercase' => false,
+		),
+		array(
+			'id'        => 'default-last-name',
+			'type'      => 'text',
+			'content'   => '{last_name}',
+			'x'         => 5,
+			'y'         => 76,
+			'width'     => 90,
+			'height'    => 9,
+			'font'      => 'Inter',
+			'weight'    => '600',
+			'size'      => 16,
+			'color'     => '#1e1e1e',
+			'align'     => 'center',
+			'uppercase' => false,
+		),
+		array(
+			'id'          => 'default-qr',
+			'type'        => 'qr',
+			'x'           => 57.5,
+			'y'           => 102.5,
+			'width'       => 30,
+			'height'      => 30,
+			'transparent' => false,
+		),
+	);
+
+	return ctbd_sanitize_design( $design );
+}

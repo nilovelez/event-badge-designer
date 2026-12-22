@@ -1,6 +1,6 @@
-# CampTix Badge Designer: instructions for agents
+# Event Badge Designer: instructions for agents
 
-WordPress plugin to design printed badges for CampTix attendees in wp-admin, with a print-ready PDF generated in the browser.
+WordPress plugin to design printed badges for an event's attendees (from CampTix or a CSV file) in wp-admin, with a print-ready PDF generated in the browser.
 
 This file is the single source of working rules for any agent or person picking up the project. `CLAUDE.md` only imports it. Read `HANDOFF.md` next: it says where the work stands and what comes next.
 
@@ -8,16 +8,16 @@ This file is the single source of working rules for any agent or person picking 
 
 | Path | What it is |
 |---|---|
-| `camptix-badge-designer.php` | Main plugin file. |
+| `event-badge-designer.php` | Main plugin file. |
 | `readme.txt` | WordPress.org readme. |
 | `AGENTS.md` | Working rules (this file). |
 | `CLAUDE.md` | Imports `AGENTS.md` for Claude Code. |
 | `HANDOFF.md` | Current state, next steps and how to resume. Keep it up to date. |
 | `README.md` | Project overview for GitHub. |
 | `docs/` | Project documentation: specification, milestones, decisions, backlog. |
-| `guide/` | User guide for organizers and testers: one HTML page with its screenshots, published to GitHub Pages by `.github/workflows/pages.yml` (https://nilovelez.github.io/camptix-badge-designer/). Meant to become part of the WordCamp Organizer Handbook. |
+| `guide/` | User guide for organizers and testers: one HTML page with its screenshots, published to GitHub Pages by `.github/workflows/pages.yml` (https://nilovelez.github.io/event-badge-designer/). Meant to become part of the WordCamp Organizer Handbook. |
 | `guppy/` | Project status published to Guppy (see below). |
-| `blueprint.json` | WordPress Playground blueprint for the test site (attendees from the CSV in `test-data/`). |
+| `blueprint.json` | WordPress Playground blueprint for the test site without CampTix: it uploads the newest CSV in `test-data/` to the Media Library, to pick in the new badge wizard. |
 | `sandbox/` | WordCamp sandbox: a Playground blueprint with the real CampTix from `WordPress/wordcamp.org` and a must-use plugin with invented tickets, questions and attendees (the first one is Matt Mullenweg, with his public email address and username, for a real Gravatar and QR code), some invented attendees with names in other scripts (Japanese, Korean, Hindi, Arabic and others, to show the font check) and Noto Sans JP installed in the Font Library, inactive (both blueprints download it from Google Fonts), and a sample badge design on the WordCamp Europe 2025 badge background (`demo-background.pdf`, provided by Nilo for the demo). Both blueprints also install CampTix Admin Flags, and the sandbox flags some attendees (Volunteer, Organizer). `demo-blueprint.json` is the public demo. Development only. |
 | `.github/workflows/dist.yml` | Builds the plugin on every push to `main` and publishes it, ready to install, to the `dist` branch. That branch is what the public Playground demo installs: without it the demo does not work. Never commit to `dist` by hand. |
 | `composer.json`, `phpcs.xml.dist` | WordPress Coding Standards (PHPCS). |
@@ -30,6 +30,8 @@ This file is the single source of working rules for any agent or person picking 
 | `tools/` | Build helpers, and `make-fixtures.mjs` for the test backgrounds. |
 | `tests/` | Test fixtures, all invented (backgrounds, a WOFF2 font), PHP tests (`php tests/php/attendees-test.php`) and JavaScript tests (`npm run test:js`, after `npm run fetch-test-fonts` downloads the Noto fonts into the ignored `tests/fonts/`). |
 | `test-data/` | Real CampTix exports for testing. Ignored by Git: never commit them. |
+| `sample-data/` | `attendees-sample.csv`, the sample attendee list linked from the new badge wizard and included in the plugin: invented except for Matt Mullenweg's public email address and username. The only CSV allowed in Git. |
+| `default-design/` | `background.pdf`, the background of the default badge design offered in the new badge wizard, included in the plugin. Artwork by Nilo: 100 × 150 mm plus 5 mm bleed, vector. |
 
 Everything an agent needs to resume the work lives in this repository. Do not rely on local memory, chat history or files outside the repo: if something matters, write it here.
 
@@ -41,19 +43,19 @@ Everything an agent needs to resume the work lives in this repository. Do not re
 ## How we work
 
 - **Milestones.** Work is split into milestones, listed in `docs/milestones.md`. Ask Nilo for an OK before starting each one. When it is done, present it and stop: Nilo reviews it and must give an explicit, clear OK before the next one starts. Never chain milestones.
-- **Branches.** Work directly on `main`. Once something is working, a new feature to try out goes in its own feature branch; otherwise only when Nilo asks. No pull requests unless asked.
-- **Push** only when Nilo asks, or when he closes a session (below).
+- **Branches.** Work on `development` and push it as you go. `main` holds the stable version: the public demo (`dist`), the user guide and Guppy are published from it. At a stable point, ask Nilo for his OK, then `git merge --no-ff development` into `main` and push. No feature branches or pull requests unless asked.
 - **Ignored files.** Nilo will add test documents (for example real CampTix exports) that must stay out of Git. Add them to `.gitignore` as he points them out, and never commit personal data from attendee lists.
 - **End of a session.** When Nilo says the session is over (usually after a milestone or a feature), unless he says otherwise:
   1. Update `HANDOFF.md` and the Guppy status (below).
   2. Check that nothing is left uncommitted, and commit what is.
-  3. Push everything to the remote, so the work can be resumed from another computer.
+  3. Push `development`, so the work can be resumed from another computer. The Guppy status only syncs from `main`: it is published with the next merge.
 
 ## WordPress development
 
 The project follows the `wp-agentic-workflow` skill (https://github.com/nilovelez/wp-agentic-workflow), on top of the official WordPress agent skills (https://github.com/WordPress/agent-skills). Without the skill, the essentials are:
 
-- Slug and text domain: `camptix-badge-designer`. Prefix for functions, constants, options and hooks: `ctbd` (`CTBD_` for constants, `Ctbd_` or a `Ctbd` namespace for classes).
+- Not published on WordPress.org yet: its strings can change freely.
+- Slug and text domain: `event-badge-designer`. (CampTix Badge Designer until 2026-12-22; the prefix comes from that name and stays.) Prefix for functions, constants, options and hooks: `ctbd` (`CTBD_` for constants, `Ctbd_` or a `Ctbd` namespace for classes).
 - Requires WordPress 7.0 and PHP 8.3. 7.0 is the first version with the Font Library screen for every theme (Appearance › Fonts, `font-library.php`), where organizers install the fonts the badges need (decided by Nilo, milestone 13).
 - WordPress Coding Standards: `composer install` once, then `composer lint` before every commit that touches PHP (`composer fix` for automatic fixes). Plugin Check must be clean before any release.
 - Readable, simple code: a plain loop or `if` over clever one-liners.
@@ -68,12 +70,12 @@ Nilo often works from another computer, reaching this one through Tailscale. Eve
 - **Playground** (disposable), from the repo root:
 
   ```bash
-  npx @wp-playground/cli@latest server --blueprint ./blueprint.json --mount-dir . /wordpress/wp-content/plugins/camptix-badge-designer --site-url http://<Tailscale or LAN IP>:9400
+  npx @wp-playground/cli@latest server --blueprint ./blueprint.json --mount-dir . /wordpress/wp-content/plugins/event-badge-designer --site-url http://<Tailscale or LAN IP>:9400
   ```
 
 - **WordCamp sandbox** (Playground, disposable): the same command with `--blueprint ./sandbox/blueprint.json`. It installs the real CampTix, pinned to a commit of `WordPress/wordcamp.org`, stands in for the few WordCamp.org functions it needs, and creates the same invented data every time (`sandbox/wordcamp-sandbox.php`: raise `CTBD_SANDBOX_VERSION` to rebuild it). The editor is at Tickets › Badge Designer, with a sample design. PHP errors go to `sandbox/debug.log` (ignored by Git), because the site's own files live inside Playground.
 
-- **Public demo** (Playground in the browser): `https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/nilovelez/camptix-badge-designer/main/sandbox/demo-blueprint.json`. The same sandbox, but everything comes from GitHub: the sandbox folder from `main` and the built plugin from `dist`. Changes show up there only after they are pushed and the dist build has run.
+- **Public demo** (Playground in the browser): `https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/nilovelez/event-badge-designer/main/sandbox/demo-blueprint.json`. The same sandbox, but everything comes from GitHub: the sandbox folder from `main` and the built plugin from `dist`. Changes show up there only after they are pushed and the dist build has run.
 
 - **Studio** (persistent): created at `~/Studio/camptix-badge-designer`, with the repo linked as the plugin. Start it with `studio start --path <site> --skip-browser`; it is then at `http://camptix-badge-designer.local/` and the other computer needs `<IP> camptix-badge-designer.local` in its hosts file. WP-CLI: `studio wp --path <site> <command>`.
 
@@ -90,7 +92,7 @@ At the end of every work session on the project, even if `status` stays the same
 
 1. Update the Status section of `guppy/STATUS.md` and add a brief entry at the top of its Log.
 2. Update `guppy/STATUS.json`: change `status` if it changed, rewrite `status_text` so it says where the project stands now, and always take new `last_update` and `last_update_unix`. They record when the status was last reported, not when `status` last changed: an `active` project gets new dates after every session. Take both dates from a single timestamp: `ts=$(date +%s); date -d "@$ts" '+%Y-%m-%d %H:%M:%S %z'; echo "$ts"` (GNU date; the contract has the macOS and PowerShell versions).
-3. Commit both files with the rest of the session's changes and push to the default branch.
+3. Commit both files with the rest of the session's changes on `development`; the sync runs when they reach `main`.
 
 Statuses: `active` (being worked on), `blocked` (waiting for something outside the project), `inactive` (stopped by choice), `planned` (decided, not started), `archived` (closed).
 

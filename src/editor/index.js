@@ -1,7 +1,13 @@
 /**
  * Badge editor: toolbar, canvas and the Document and Element sidebar.
  */
-import { createRoot, useEffect, useMemo, useState } from '@wordpress/element';
+import {
+	createRoot,
+	useEffect,
+	useMemo,
+	useRef,
+	useState,
+} from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 import { Notice } from '@wordpress/components';
 import { Toolbar } from './components/toolbar';
@@ -27,16 +33,16 @@ const BACKGROUND_TYPES = {
 // as WordPress recommends: each new frame would add another modal.
 const MEDIA_FRAMES = {
 	background: {
-		title: __( 'Select the badge background', 'camptix-badge-designer' ),
-		button: __( 'Use as background', 'camptix-badge-designer' ),
+		title: __( 'Select the badge background', 'event-badge-designer' ),
+		button: __( 'Use as background', 'event-badge-designer' ),
 		types: Object.keys( BACKGROUND_TYPES ),
 	},
 	gravatarFallback: {
 		title: __(
 			'Select the image for attendees without a Gravatar',
-			'camptix-badge-designer'
+			'event-badge-designer'
 		),
-		button: __( 'Use this image', 'camptix-badge-designer' ),
+		button: __( 'Use this image', 'event-badge-designer' ),
 		types: [ 'image/png', 'image/jpeg' ],
 	},
 };
@@ -250,7 +256,7 @@ function LoadingBar() {
 				<p>
 					{ __(
 						'Loading the badge editor…',
-						'camptix-badge-designer'
+						'event-badge-designer'
 					) }
 				</p>
 				<div className="ctbd-loading__bar">
@@ -276,12 +282,14 @@ function App() {
 		backgroundFile,
 		setBackgroundFile,
 		images,
+		pendingBackground,
 		addImage,
 		saveStatus,
 		saveError,
 	} = useDesign();
 	const attendees = useAttendees();
-	const [ attendeeIndex, setAttendeeIndex ] = useState( 0 );
+	// Null until the organizer moves to another attendee.
+	const [ attendeeIndex, setAttendeeIndex ] = useState( null );
 	const [ selectedId, setSelectedId ] = useState( null );
 	const [ tab, setTab ] = useState( 'document' );
 	// A background waiting for the organizer to confirm its print size.
@@ -300,7 +308,13 @@ function App() {
 		() => withNameOption( attendees.list, fixNames ),
 		[ attendees.list, fixNames ]
 	);
-	const index = Math.min( attendeeIndex, people.length - 1 );
+	// Open on the first attendee with a username: without one there is no QR
+	// code, and in some lists the earliest attendees have none.
+	const firstIndex = Math.max(
+		people.findIndex( ( person ) => person.username ),
+		0
+	);
+	const index = Math.min( attendeeIndex ?? firstIndex, people.length - 1 );
 	const attendee = people[ index ];
 	const selectedElement =
 		elements.find( ( element ) => element.id === selectedId ) || null;
@@ -456,6 +470,16 @@ function App() {
 		return () => document.removeEventListener( 'keydown', onKeyDown );
 	} );
 
+	// A background chosen in the new badge wizard is applied once, as if
+	// just picked: the editor reads its size and asks for the print size.
+	const pendingApplied = useRef( false );
+	useEffect( () => {
+		if ( ! loading && pendingBackground && ! pendingApplied.current ) {
+			pendingApplied.current = true;
+			pickBackground( pendingBackground );
+		}
+	} );
+
 	if ( loading ) {
 		return <LoadingBar />;
 	}
@@ -467,7 +491,7 @@ function App() {
 						/* translators: %s: error message. */
 						__(
 							'The design could not be loaded: %s',
-							'camptix-badge-designer'
+							'event-badge-designer'
 						),
 						loadError
 					) }
@@ -493,7 +517,7 @@ function App() {
 			setError(
 				__(
 					'The background must be a PDF, PNG or JPG file.',
-					'camptix-badge-designer'
+					'event-badge-designer'
 				)
 			);
 			return;
@@ -521,7 +545,7 @@ function App() {
 					/* translators: %s: error message. */
 					__(
 						'The background could not be read: %s',
-						'camptix-badge-designer'
+						'event-badge-designer'
 					),
 					e.message || e
 				)
@@ -548,7 +572,7 @@ function App() {
 				setError(
 					__(
 						'The image must be a PNG or JPG file.',
-						'camptix-badge-designer'
+						'event-badge-designer'
 					)
 				);
 				return;
@@ -636,7 +660,6 @@ function App() {
 					backgroundFile={ backgroundFile }
 					images={ images }
 					attendees={ people }
-					flags={ ( attendees.data && attendees.data.flags ) || [] }
 					overflows={ overflows }
 					missing={ textCheck.missing }
 					onClose={ () => setPdfDialog( null ) }

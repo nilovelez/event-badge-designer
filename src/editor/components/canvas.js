@@ -97,7 +97,7 @@ function PdfBackground( { url, width, height } ) {
 				<div className="ctbd-canvas__overlay">
 					{ __(
 						'The PDF background could not be loaded.',
-						'camptix-badge-designer'
+						'event-badge-designer'
 					) }
 				</div>
 			) }
@@ -187,12 +187,12 @@ function ElementBox( {
 	if ( missing ) {
 		warning = __(
 			'The font cannot print some characters of this attendee: they print as empty boxes.',
-			'camptix-badge-designer'
+			'event-badge-designer'
 		);
 	} else if ( overflow ) {
 		warning = __(
 			'This text does not fit for this attendee, even made smaller: it is cut.',
-			'camptix-badge-designer'
+			'event-badge-designer'
 		);
 	}
 	let className = 'ctbd-element is-' + element.type;
@@ -301,16 +301,16 @@ export function Canvas( {
 			<div className="ctbd-canvas__overlay">
 				{ __(
 					'The background file is no longer in the Media Library.',
-					'camptix-badge-designer'
+					'event-badge-designer'
 				) }
 			</div>
 		);
 	} else {
 		backgroundLayer = (
 			<div className="ctbd-canvas__overlay is-empty">
-				<p>{ __( 'No background yet.', 'camptix-badge-designer' ) }</p>
+				<p>{ __( 'No background yet.', 'event-badge-designer' ) }</p>
 				<Button variant="secondary" onClick={ onSelectBackground }>
-					{ __( 'Select background', 'camptix-badge-designer' ) }
+					{ __( 'Select background', 'event-badge-designer' ) }
 				</Button>
 			</div>
 		);
@@ -320,7 +320,7 @@ export function Canvas( {
 		<main
 			className="ctbd-canvas"
 			ref={ areaRef }
-			aria-label={ __( 'Badge canvas', 'camptix-badge-designer' ) }
+			aria-label={ __( 'Badge canvas', 'event-badge-designer' ) }
 			onPointerDown={ () => onSelect( null ) }
 		>
 			{ scale > 0 && (
@@ -334,7 +334,7 @@ export function Canvas( {
 									/* translators: 1: width, 2: height, in millimeters. */
 									__(
 										'Trim: %1$s × %2$s mm',
-										'camptix-badge-designer'
+										'event-badge-designer'
 									),
 									size.width,
 									size.height
@@ -352,7 +352,7 @@ export function Canvas( {
 									/* translators: %s: distance in millimeters. */
 									__(
 										'Safe area: %s mm inside the trim',
-										'camptix-badge-designer'
+										'event-badge-designer'
 									),
 									size.safe
 								) }
@@ -411,7 +411,7 @@ export function Canvas( {
 								className="ctbd-canvas__hole"
 								title={ __(
 									'Mark for the lanyard hole',
-									'camptix-badge-designer'
+									'event-badge-designer'
 								) }
 								style={ {
 									left: mm( size.width / 2 ),

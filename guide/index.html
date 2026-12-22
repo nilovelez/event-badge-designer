@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CampTix Badge Designer: user guide</title>
+<title>Event Badge Designer: user guide</title>
 <meta name="description" content="Design WordCamp attendee badges in wp-admin and get a print-ready PDF, generated in your browser. User guide and testing instructions.">
 <style>
 :root {
@@ -173,10 +173,10 @@ th { background: var(--soft); }
 
 <header class="site-header">
 	<div class="site-header__inner">
-		<a class="site-header__name" href="#top">CampTix Badge Designer</a>
+		<a class="site-header__name" href="#top">Event Badge Designer</a>
 		<nav class="site-header__links" aria-label="Project">
-			<a href="https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/nilovelez/camptix-badge-designer/main/sandbox/demo-blueprint.json">Live demo</a>
-			<a href="https://github.com/nilovelez/camptix-badge-designer">GitHub</a>
+			<a href="https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/nilovelez/event-badge-designer/main/sandbox/demo-blueprint.json">Live demo</a>
+			<a href="https://github.com/nilovelez/event-badge-designer">GitHub</a>
 		</nav>
 	</div>
 </header>
@@ -184,7 +184,7 @@ th { background: var(--soft); }
 <div class="layout">
 <main id="top">
 
-<h1>Create WordCamp badges with the Badge Designer</h1>
+<h1>Create event badges with the Badge Designer</h1>
 <p class="lead">Design your attendee badges in wp-admin, place the attendees' names, Gravatars and QR codes over your own artwork, and get one print-ready PDF for the print shop. The PDF is made in your browser: no extra software, no spreadsheets, no scripts.</p>
 
 <figure>
@@ -193,7 +193,7 @@ th { background: var(--soft); }
 </figure>
 
 <div class="note">
-	<p><strong>This is a test version.</strong> CampTix Badge Designer is a standalone plugin for now, so organizers and the community can try it. Once it has been tested, it will be proposed for <a href="https://github.com/WordPress/wordcamp.org">WordCamp.org</a> as a new way to make badges in the CampTix Badge Generator plugin that every WordCamp site already has. This guide is meant to become part of the <a href="https://make.wordpress.org/community/handbook/wordcamp-organizer/first-steps/helpful-documents-and-templates/create-wordcamp-badges-with-gravatars/">WordCamp Organizer Handbook</a>.</p>
+	<p><strong>This is a test version.</strong> Event Badge Designer, called CampTix Badge Designer until December 2026, is a plugin that works on its own or with CampTix. It will be published in the WordPress.org plugin directory, and WordCamp sites will use it from there. This guide is meant to become part of the <a href="https://make.wordpress.org/community/handbook/wordcamp-organizer/first-steps/helpful-documents-and-templates/create-wordcamp-badges-with-gravatars/">WordCamp Organizer Handbook</a>.</p>
 </div>
 
 <h2 id="why">Why a new way to make badges</h2>
@@ -213,15 +213,52 @@ th { background: var(--soft); }
 
 <h2 id="demo">Try it in your browser</h2>
 <p>The live demo runs a complete WordCamp-like site in your browser with <a href="https://wordpress.org/playground/">WordPress Playground</a>. Nothing to install, nothing to log in to.</p>
-<p><a class="button" href="https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/nilovelez/camptix-badge-designer/main/sandbox/demo-blueprint.json">Open the live demo</a></p>
+<p><a class="button" href="https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/nilovelez/event-badge-designer/main/sandbox/demo-blueprint.json">Open the live demo</a></p>
 <ul>
 	<li>It takes about 40 seconds to load: it installs WordPress, CampTix from the WordCamp.org code and this plugin, and creates the tickets and the attendees.</li>
-	<li>It opens the editor with a sample design on the WordCamp Europe 2025 badge, ready to print.</li>
+	<li>It opens the list of badge designs, with two samples on the WordCamp Europe 2025 badge: Attendees, and Organizers &amp; Volunteers. Click one to open the editor, or <strong>Add new design</strong> to make your own.</li>
 	<li>The 140 attendees are invented, except the first one, Matt Mullenweg, with his public Gravatar and WordPress.org profile, so you can see a complete badge.</li>
 	<li>Everything happens in your browser and nothing is kept: reload the page and you get a fresh site. Change anything you like.</li>
 </ul>
 <div class="warning">
 	<p>If the demo stops with "WordPress request transport did not start", an ad blocker or privacy extension is blocking Playground. Turn it off for playground.wordpress.net and reload.</p>
+</div>
+
+<h2 id="designs">Your badge designs</h2>
+<p>A badge design holds the background, the layout and the attendee list of your badges. One is usually enough: add more only if some attendees, such as volunteers or organizers, need a different badge. They are all listed in <strong>Tickets › Badge Designer</strong>, or in <strong>Badge Designer</strong> in the main menu on a site without CampTix.</p>
+<figure>
+	<a href="images/list.webp"><img src="images/list.webp" alt="The Badge Designs list, with two designs, Organizers &amp; Volunteers and Attendees, and for each one which attendees it is for, how many they are and when it was last modified." loading="lazy"></a>
+</figure>
+<p>Under each title you can edit the design, change its data source (which attendees get it), duplicate it or move it to the trash.</p>
+
+<h3 id="new-design">Add a new design</h3>
+<p><strong>Add new design</strong> asks for two things, and then opens the editor:</p>
+<ol>
+	<li><strong>Title and attendees:</strong> with CampTix, the attendees come from your ticket sales, always up to date. Uncheck the ticket types and the admin flags (Tickets › Setup › Admin Flags) that should not get this badge. "Tickets without flags" are the attendees with no flag at all.</li>
+	<li><strong>Background:</strong> the default badge, included with the plugin and ready to print, or your own artwork, which you can also choose later in the editor.</li>
+</ol>
+<figure>
+	<a href="images/wizard-attendees.webp"><img src="images/wizard-attendees.webp" alt="The first step of a new badge design: the title, the ticket types and the admin flags as checkboxes, and how many attendees get the badge." loading="lazy"></a>
+</figure>
+<figure>
+	<a href="images/wizard-background.webp"><img src="images/wizard-background.webp" alt="The background step: Default badge, selected, with a small picture of it, and Your own background." loading="lazy"></a>
+</figure>
+<p>An attendee who matches two designs gets both badges.</p>
+
+<h3 id="csv">Without CampTix: a CSV file</h3>
+<p>On a site without CampTix, the attendee list is a CSV file you upload to the Media Library: the attendee export of a WordCamp site (Tickets › Tools › Export), or a file of your own. The first step links to a sample file. A <strong>Columns</strong> step then asks what each column holds:</p>
+<ul>
+	<li>The columns of a CampTix export are recognized. For any other file, choose at least the first or the last name.</li>
+	<li>The email address is needed for the Gravatars, and the WordPress.org username or profile URL for the QR codes.</li>
+	<li>Any other column, such as a job title or a Wi-Fi password, can be a variable for the text boxes.</li>
+	<li>When a column holds the ticket type, you can choose which types get the badge.</li>
+</ul>
+<figure>
+	<a href="images/wizard-columns.webp"><img src="images/wizard-columns.webp" alt="The Columns step with the sample file: each column, its value in the first row, and what it is used as: purchase date, ticket type, first name, last name, email address, WordPress.org username, and two variables." loading="lazy"></a>
+</figure>
+<p>To update the list, choose a newer file in <strong>Data source</strong>: the columns with the same name keep their use.</p>
+<div class="warning">
+	<p>Files in the Media Library can be downloaded by anyone who knows their address. Delete the attendee list from the Media Library once the badges are printed.</p>
 </div>
 
 <h2 id="background">Prepare the background</h2>
@@ -252,7 +289,7 @@ th { background: var(--soft); }
 
 <h3 id="background-format">File format</h3>
 <ul>
-	<li><strong>PDF (recommended):</strong> export your artwork as a PDF with bleed. It stays vector in the final PDF, so it prints sharp at any size, and the badges file stays small. Only the first page is used.</li>
+	<li><strong>PDF (recommended):</strong> export your artwork as a PDF with bleed. It stays vector in the final PDF, so it prints sharp at any size, and the badges file stays small. Only the first page is used. Export it without crop marks: the plugin adds them.</li>
 	<li><strong>PNG or JPG:</strong> fine too, at 300 dpi for print. The editor shows the resolution and warns when it is too low: 100 × 150 mm with 3 mm bleed needs 1252 × 1843 pixels.</li>
 </ul>
 
@@ -316,7 +353,7 @@ th { background: var(--soft); }
 </table>
 <p>Mix them with your own text, for example <code>{question:job-title} · {question:country}</code>. When an attendee left a question empty, its separator goes too: the badge says "Italy", not "· Italy". Separators are <code>·</code>, <code>•</code>, <code>|</code>, <code>/</code>, <code>,</code>, <code>;</code>, <code>:</code> and dashes. A variable with a typo is printed as typed, so you notice it.</p>
 <figure>
-	<a href="images/text-selected.webp"><img src="images/text-selected.webp" alt="The first name text box selected on the badge, and its settings in the Element tab: the text {first_name}, Insert variable, font Inter, and under it the warning that the font cannot print the characters of 7 attendees, with the Noto font to install for each script (Chinese, Korean, Devanagari, Tamil, Arabic, Hebrew, Thai) and Japanese in green, already printed with Noto Sans JP." loading="lazy"></a>
+	<a href="images/text-selected.webp"><img src="images/text-selected.webp" alt="The first name text box selected on the badge, and its settings in the Element tab: the text {first_name}, Insert variable, font Inter, and under it the warning that the font cannot print the characters of 3 attendees, with the Noto font to install for each script (Chinese, Tamil, Hebrew) and Japanese in green, already printed with Noto Sans JP." loading="lazy"></a>
 </figure>
 <p>Each text box has:</p>
 <ul>
@@ -334,7 +371,7 @@ th { background: var(--soft); }
 	<li>Attendees type their own data. Very long names are usually a company, a job title or a handle added to the name, by mistake or to fill the badge with spam: whatever does not fit is left out.</li>
 </ul>
 <figure>
-	<a href="images/text-cut.webp"><img src="images/text-cut.webp" alt="A badge where the long last name Rodríguez de Castro y Montenegro Fernández does not fit: it is cut with an ellipsis, the box has a red dashed border and a warning icon, and the Attendees panel lists the 2 attendees with text that is cut." loading="lazy"></a>
+	<a href="images/text-cut.webp"><img src="images/text-cut.webp" alt="A badge where the long last name Rodríguez de Castro y Montenegro Fernández does not fit: it is cut with an ellipsis, the box has a red dashed border and a warning icon, and the Attendees panel lists the attendee with text that is cut." loading="lazy"></a>
 	<figcaption>The box is marked in red on the canvas, and the Attendees panel lists every attendee affected. Click a name to jump to that badge.</figcaption>
 </figure>
 
@@ -389,10 +426,10 @@ th { background: var(--soft); }
 </figure>
 
 <h2 id="check">Check every badge</h2>
-<p>The canvas shows one attendee at a time. Use the arrows in the toolbar, <kbd>Page Up</kbd> and <kbd>Page Down</kbd>, or type a number, to go through them: very long names, attendees without a Gravatar or without a username, empty answers.</p>
+<p>The canvas shows one attendee at a time, starting with the first one who has a WordPress.org username. Use the arrows in the toolbar, <kbd>Page Up</kbd> and <kbd>Page Down</kbd>, or type a number, to go through them: very long names, attendees without a Gravatar or without a username, empty answers.</p>
 <p>The <strong>Attendees</strong> panel sums it up: how many attendees there are, the option to fix names written in all caps or all lowercase, how many have no WordPress.org username, and which ones have text that is cut. <strong>View list</strong> shows them all in a table.</p>
 <figure class="is-narrow">
-	<a href="images/panel-attendees.webp"><img src="images/panel-attendees.webp" alt="The Attendees panel: 140 attendees in purchase order, the Fix names written in all caps or all lowercase toggle with 19 attendees written that way, 55 without a WordPress.org username, source CampTix, a warning listing the 2 attendees with text that is cut, the Other scripts table (Japanese printed with Noto Sans JP in green; Chinese, Korean, Devanagari, Tamil, Arabic, Hebrew and Thai with the font to install), a warning listing the 7 attendees whose characters no installed font can print, and the View list button." loading="lazy"></a>
+	<a href="images/panel-attendees.webp"><img src="images/panel-attendees.webp" alt="The Attendees panel: 118 attendees in purchase order, the Fix names written in all caps or all lowercase toggle with 16 attendees written that way, 47 without a WordPress.org username, source CampTix, a warning listing the attendee with text that is cut, the Other scripts table (Japanese printed with Noto Sans JP in green; Chinese, Tamil and Hebrew with the font to install), a warning listing the 3 attendees whose characters no installed font can print, and the View list button." loading="lazy"></a>
 </figure>
 <p>Only paid tickets get a badge. Tickets bought for someone who has not filled in their details yet are left out until they do.</p>
 
@@ -407,16 +444,13 @@ th { background: var(--soft); }
 <h3 id="generate">Generate all the badges</h3>
 <p><strong>Generate PDF</strong> makes one PDF with one page per attendee. Before you start, it tells you how many badges there are, the page size, and how many have no QR code or have text that is cut.</p>
 <figure class="is-dialog">
-	<a href="images/generate.webp"><img src="images/generate.webp" alt="The Generate PDF dialog: pages All (1–140) or A range, Attendees Everyone, and the summary: 140 badges, 124.5 × 171.2 mm pages with crop marks, 55 without a QR code, 2 with text that is cut, 7 with characters the font cannot print." loading="lazy"></a>
+	<a href="images/generate.webp"><img src="images/generate.webp" alt="The Generate PDF dialog: pages All (1–118) or A range, and the summary: 118 badges, 124.5 × 171.2 mm pages with crop marks, 47 without a QR code, 1 with text that is cut, 3 with characters the font cannot print." loading="lazy"></a>
 </figure>
 <ul>
-	<li>It runs in your browser and shows its progress; you can cancel it. The demo's 140 badges take a few seconds and make an 11 MB file. Most of the time goes into downloading the Gravatars, so a big event with a slow connection may take a minute.</li>
+	<li>It runs in your browser and shows its progress; you can cancel it. About 140 badges take a few seconds and make an 11 MB file. Most of the time goes into downloading the Gravatars, so a big event with a slow connection may take a minute.</li>
 	<li>Each Gravatar adds its photo to the file, about 70 KB. With a thousand attendees, all with a photo, the PDF is about 70 MB; with three thousand, over 200 MB. For big events, print in batches (below).</li>
 	<li>The file downloads as <code>badges-1-140.pdf</code>, after the pages it holds.</li>
 </ul>
-<h3 id="flags">Print only some attendees</h3>
-<p>If your site uses CampTix admin flags (Tickets › Setup › Admin Flags), <strong>Attendees</strong> in the Generate PDF dialog prints only the attendees with one flag: for example only the volunteers, or only the organizers. Set the flags on each attendee in CampTix.</p>
-
 <h3 id="batches">Print in batches</h3>
 <p>Badges are numbered in purchase order, never alphabetically, so new tickets are always added at the end and never shift the ones you already printed. Choose <strong>A range</strong> to print in batches: send badges 1 to 250 to the print shop a few weeks before the event, and 251 onwards when ticket sales close.</p>
 <figure class="is-dialog">
@@ -433,27 +467,24 @@ th { background: var(--soft); }
 </ul>
 
 <h2 id="reuse">Reuse a design</h2>
-<p>In the <strong>Document</strong> tab, <strong>Import/Export Design</strong> saves the design as a <code>badge-design.json</code> file and loads it on another site, for example to start next year's WordCamp from this year's badges.</p>
-<figure class="is-narrow">
-	<a href="images/panel-import-export.webp"><img src="images/panel-import-export.webp" alt="The Import/Export Design panel with the Export JSON and Import JSON buttons." loading="lazy"></a>
-</figure>
+<p>To make a similar badge on the same site, use <strong>Duplicate</strong> in the list of badge designs. To take your designs to another site, for example next year's WordCamp, export them in Tools › Export, choosing <strong>Badge Designs</strong>, and import the file on the other site in Tools › Import › WordPress.</p>
 <ul>
-	<li>The file holds the print size and every element with its position and style. It does not hold the background or the fallback image, which are files of the site: choose them again after importing.</li>
-	<li>Importing asks for confirmation and can be undone. Fonts the site does not have are listed; the text uses Inter until you install them.</li>
+	<li>The file holds the print size and every element with its position and style. The background and the fallback image are files of the site: choose them again after importing, and check the data source.</li>
+	<li>Text in a font the other site does not have uses Inter until you install it.</li>
 </ul>
 
 <h2 id="privacy">Privacy</h2>
 <ul>
-	<li>The attendee data comes from CampTix on your own site. Only administrators can open the editor.</li>
+	<li>The attendee data comes from your own site: from CampTix, or from the CSV file you upload. Only administrators can open the editor.</li>
 	<li>Email addresses never leave the server: the browser gets an anonymous Gravatar hash instead. Allergies, accessibility needs and payment data are never offered as variables.</li>
 	<li>Your browser downloads the Gravatars directly from Gravatar to build the badges. Nothing is sent anywhere else, and the badges are not stored on the server.</li>
-	<li>Deleting the plugin deletes the design. The background and images stay in the Media Library.</li>
+	<li>Badge designs are posts, like the rest of your content: they stay if you delete the plugin, and so do the files in the Media Library.</li>
 </ul>
 
 <h2 id="testing">Help us test it</h2>
-<p>This plugin is being tested before it is proposed for every WordCamp site. You can help, whether or not you are organizing a WordCamp:</p>
+<p>This plugin is being tested before it is published and used on WordCamp sites. You can help, whether or not you are organizing a WordCamp:</p>
 <ol>
-	<li>Open the <a href="https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/nilovelez/camptix-badge-designer/main/sandbox/demo-blueprint.json">live demo</a>.</li>
+	<li>Open the <a href="https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/nilovelez/event-badge-designer/main/sandbox/demo-blueprint.json">live demo</a>.</li>
 	<li>Make a badge of your own: replace the background with your WordCamp's artwork, change the print size, add a text box with a ticket question, try the Gravatar and QR code options.</li>
 	<li>Go through the attendees and look for anything that looks wrong.</li>
 	<li>Generate the PDF and open it. If you can, print a page at its real size and scan the QR code.</li>
@@ -470,7 +501,6 @@ th { background: var(--soft); }
 
 <h3 id="limitations">Known limitations</h3>
 <ul>
-	<li>One design per site. For a different badge, for example for organizers or volunteers, export the design, change it, generate those badges and import it back.</li>
 	<li>The editor needs a window of at least 960 × 560 pixels, to show the badge and its settings side by side. On a phone or a small window it shows a notice instead.</li>
 </ul>
 
@@ -486,7 +516,7 @@ th { background: var(--soft); }
 </div>
 
 <footer class="site-footer">
-	CampTix Badge Designer is free software, GPL-2.0-or-later. Source on <a href="https://github.com/nilovelez/camptix-badge-designer">GitHub</a>.
+	Event Badge Designer is free software, GPL-2.0-or-later. Source on <a href="https://github.com/nilovelez/event-badge-designer">GitHub</a>.
 </footer>
 
 <script>

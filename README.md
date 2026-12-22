@@ -1,23 +1,23 @@
-# CampTix Badge Designer
+# Event Badge Designer
 
-Design printed badges for CampTix attendees in wp-admin, and get one print-ready PDF generated in the browser.
+Design printed badges for your event's attendees in wp-admin, and get one print-ready PDF generated in the browser. The attendees come from [CampTix](https://wordpress.org/plugins/camptix/), or from a CSV file.
 
-- **User guide** for organizers and testers: https://nilovelez.github.io/camptix-badge-designer/
-- **Live demo** in WordPress Playground, no install needed: [open it](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/nilovelez/camptix-badge-designer/main/sandbox/demo-blueprint.json) (about 40 seconds to load)
+- **User guide** for organizers and testers: https://nilovelez.github.io/event-badge-designer/
+- **Live demo** in WordPress Playground, no install needed: [open it](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/nilovelez/event-badge-designer/main/sandbox/demo-blueprint.json) (about 40 seconds to load)
 
 ![The editor in wp-admin, showing a WordCamp Europe badge with a photo, name, job title and QR code](guide/images/editor.webp)
 
 ## What it is
 
-Organizers place the attendees' data over their own badge artwork in a visual editor under Tickets › Badge Designer: text boxes with the name and any ticket question, the attendee's Gravatar, and a QR code to their WordPress.org profile. The plugin turns that into a PDF with one badge per page, with bleed and crop marks, ready for the print shop. Badges to fold in half get the design twice per page, the top one upside down.
+Organizers place the attendees' data over their own badge artwork, or the default one, in a visual editor under Tickets › Badge Designer (Badge Designer in the main menu without CampTix), with one badge design for each kind of badge they need: text boxes with the name and any ticket question, the attendee's Gravatar, and a QR code to their WordPress.org profile. The plugin turns that into a PDF with one badge per page, with bleed and crop marks, ready for the print shop. Badges to fold in half get the design twice per page, the top one upside down.
 
 The PDF is built in the organizer's browser. The server only sends the design and the attendee data: no images are fetched, generated or stored on it, however big the event.
 
 ### Status and plan
 
-This is a standalone plugin, in testing. The goal is WordCamp.org: once it has been tested, it will be integrated into `camptix-badge-generator`, the badge plugin that every WordCamp site already runs (in the [`WordPress/wordcamp.org`](https://github.com/WordPress/wordcamp.org) repo), as a new way to make badges next to the HTML/CSS and InDesign ones. It replaces the server-side Canva export proposed in WordPress/wordcamp.org#2278, which embedded every image on the server. The proposal, with how to test it, is [WordPress/wordcamp.org#2286](https://github.com/WordPress/wordcamp.org/issues/2286): feedback goes there.
+In testing, and not published yet. It will be published in the WordPress.org plugin directory as a community plugin, and WordCamp.org will run it from there, next to CampTix (agreed in [WordPress/wordcamp.org#2286](https://github.com/WordPress/wordcamp.org/issues/2286), where feedback goes). The name was CampTix Badge Designer until December 2026: it no longer depends on CampTix, and later it may read other event plugins.
 
-Background, the name, and the steps to get there: "Name, and the road to WordCamp.org" in [`docs/decisions.md`](docs/decisions.md).
+This is the development repository. Work goes on the `development` branch; `main` is the stable version, which the public demo and the user guide show. Background and history: [`docs/decisions.md`](docs/decisions.md).
 
 ## How it works
 
@@ -25,8 +25,8 @@ Background, the name, and the steps to get there: "Name, and the road to WordCam
 flowchart LR
 	subgraph Server["WordPress (PHP)"]
 		CT["CampTix<br>tix_attendee posts"] --> AT["includes/camptix.php<br>includes/attendees.php"]
-		AT -->|"ctbd/v1/attendees"| API(("REST API"))
-		DS["includes/design.php<br>ctbd_design option"] <-->|"ctbd/v1/design"| API
+		AT -->|"ctbd/v1/badges/id/attendees"| API(("REST API"))
+		DS["includes/design.php<br>ctbd_badge post meta"] <-->|"ctbd/v1/badges/id/design"| API
 	end
 	subgraph Browser["Browser (JavaScript)"]
 		ED["Editor<br>src/editor/"] --> PDF["build-pdf.js<br>pdf-lib"]
@@ -41,14 +41,15 @@ flowchart LR
 
 ### Server
 
-- **Attendees** (`includes/camptix.php`, `includes/attendees.php`): with CampTix active, read live from its `tix_attendee` posts and built as the same table CampTix's own CSV export produces, with the same functions and filters, so both sources go through one reader. Without CampTix (development only), read from a CampTix CSV export in `test-data/`. Only paid tickets get a badge, numbered in `Attendee ID` order so new tickets never shift printed ones; activity tickets (Contributor Day) belong to the main ticket and get none. Names written all in capitals or all in lowercase are normalized, unless the design turns it off.
-- **What reaches the browser** (REST route `ctbd/v1/attendees`, `manage_options` only): the badge number, the attendee ID, the normalized names (and the names as typed), the validated WordPress.org username and profile URL, the SHA-256 Gravatar hash (on WordCamp.org, also the WordPress.org account's), the answers to the event's own questions (no other export column becomes a variable) and the CampTix admin flags. Never email addresses, buyer or payment data, or the sensitive common questions (allergies, accessibility needs).
-- **Design** (`includes/design.php`, REST route `ctbd/v1/design`): one design per site in the `ctbd_design` option, saved automatically by the editor and checked field by field on the server.
+- **Attendees** (`includes/camptix.php`, `includes/attendees.php`): with CampTix active, read live from its `tix_attendee` posts and built as the same table CampTix's own CSV export produces, with the same functions and filters, so both sources go through one reader. Without CampTix, read from a CSV file in the Media Library (`includes/csv.php`): a CampTix export or a file of the organizer's own, with its columns assigned in the wizard (`sample-data/attendees-sample.csv` is a model). Only paid tickets get a badge, numbered in `Attendee ID` order so new tickets never shift printed ones; activity tickets (Contributor Day) belong to the main ticket and get none. Names written all in capitals or all in lowercase are normalized, unless the design turns it off.
+- **What reaches the browser** (REST route `ctbd/v1/badges/<id>/attendees`, `manage_options` only): the badge number, the attendee ID, the normalized names (and the names as typed), the validated WordPress.org username and profile URL, the SHA-256 Gravatar hash (on WordCamp.org, also the WordPress.org account's), the answers to the event's own questions (no other export column becomes a variable) and the CampTix admin flags. Never email addresses, buyer or payment data, or the sensitive common questions (allergies, accessibility needs).
+- **Badge designs** (`includes/badges.php`): each badge design is a post of the `ctbd_badge` type, listed in a normal WordPress list table (Tickets › Badge Designer, or Badge Designer in the main menu without CampTix) with the actions Edit design, Data source, Duplicate and Trash. New badges go through a wizard (`src/wizard/`): the title and the attendees, then the background: the default badge design included in the plugin (`includes/default-design.php`, background in `default-design/`, copied once to the Media Library) or one of the organizer's own.
+- **Data source** (`includes/source.php`): which attendees get each badge design. With CampTix, filters by ticket type and admin flag; without it, a CSV file, its columns and a ticket type filter when a column holds it; stored, with what is unchecked, in the `_ctbd_source` post meta; the editor gets only those attendees from `ctbd/v1/badges/<id>/attendees`.
 - **Fonts and colors** (`includes/fonts.php`): Inter, shipped in `fonts/inter/`, plus every font installed with the Font Library, active or not, and the site's color palette (any custom color can be picked too). Every attendee's text is checked against the box's font (`src/shared/scripts.js`): when the font lacks characters, the text prints in the first fallback that has them all, Inter and then the Noto font of the script if it is installed, loaded only when needed; otherwise the editor warns, with a checklist by script of the Noto fonts to install, linked to the Font Library screen (WordPress 7.0) unless the site turns it off. The editor loads WordPress's `regenerator-runtime`, which fontkit's Indic shaper needs.
 
 ### Browser
 
-- **Editor** (`src/editor/`): React with `@wordpress/components`, built with `@wordpress/scripts`. Toolbar, canvas and a Document/Element sidebar; drag, resize, snap, nudge, undo and redo; text boxes with variables; Gravatar and QR code options; export and import of the design as JSON. Every string is translatable (`@wordpress/i18n`).
+- **Editor** (`src/editor/`): React with `@wordpress/components`, built with `@wordpress/scripts`. Toolbar, canvas and a Document/Element sidebar; drag, resize, snap, nudge, undo and redo; text boxes with variables; Gravatar and QR code options. Every string is translatable (`@wordpress/i18n`).
 - **Same result on screen and on paper** (`src/shared/`): one text layout, measured with fontkit from the same font files the PDF embeds, one QR path and one Gravatar URL builder, used by the editor and the PDF generator.
 - **PDF** (`src/editor/build-pdf.js`): [pdf-lib](https://pdf-lib.js.org/). A PDF background is embedded once as a vector object and reused on every page; fonts are subset; each Gravatar is downloaded and embedded once; QR codes are vector paths. Text that does not fit its box shrinks to 80% at most, then is cut at a whole character and ends with an ellipsis, exactly as in the editor. pdf-lib is loaded only when a PDF is made, so the editor loads without it. A folded badge draws the same face twice per page, the top one turned 180°, both clipped at the fold. WOFF2 fonts from the Font Library are converted to TTF first.
 - **Preview**: [PDF.js](https://mozilla.github.io/pdf.js/) shows the PDF background in the editor and the one-page preview.
@@ -59,7 +60,7 @@ Measured: 140 badges with Gravatars, 11 MB, in 6 to 8 seconds; 300 badges in abo
 
 | Path | What it is |
 |---|---|
-| `camptix-badge-designer.php`, `includes/` | The plugin's PHP. |
+| `event-badge-designer.php`, `includes/` | The plugin's PHP. |
 | `src/editor/`, `src/shared/` | The editor and the PDF generator. Built into `build/`, which is not in Git. |
 | `src/vendor/ladyqr/` | QR encoder from [LadyQR](https://github.com/nilovelez/ladyqr). |
 | `fonts/inter/` | Inter 4.1, static TTF, with its license. |
@@ -87,10 +88,10 @@ Both run in [WordPress Playground](https://wordpress.org/playground/), mount the
 ```bash
 # WordCamp sandbox: the real CampTix with invented attendees and a sample design.
 # The editor is at Tickets › Badge Designer.
-npx @wp-playground/cli@latest server --blueprint ./sandbox/blueprint.json --mount-dir . /wordpress/wp-content/plugins/camptix-badge-designer
+npx @wp-playground/cli@latest server --blueprint ./sandbox/blueprint.json --mount-dir . /wordpress/wp-content/plugins/event-badge-designer
 
-# Without CampTix: attendees from a CampTix CSV export in test-data/ (ignored by Git).
-npx @wp-playground/cli@latest server --blueprint ./blueprint.json --mount-dir . /wordpress/wp-content/plugins/camptix-badge-designer
+# Without CampTix: the blueprint uploads the newest CSV in test-data/ (ignored by Git) to the Media Library.
+npx @wp-playground/cli@latest server --blueprint ./blueprint.json --mount-dir . /wordpress/wp-content/plugins/event-badge-designer
 ```
 
 Then open http://127.0.0.1:9400/. The sandbox creates the same data every time; raise `CTBD_SANDBOX_VERSION` in `sandbox/wordcamp-sandbox.php` to rebuild it.
@@ -105,7 +106,7 @@ Then open http://127.0.0.1:9400/. The sandbox creates the same data every time; 
 
 ### Builds and publishing
 
-- `.github/workflows/dist.yml` builds the plugin on every push to `main` and publishes it, ready to install, to the [`dist`](https://github.com/nilovelez/camptix-badge-designer/tree/dist) branch: `git archive` (development files are excluded in `.gitattributes`) plus `build/`. The public demo installs it from there. Never commit to `dist` by hand.
+- `.github/workflows/dist.yml` builds the plugin on every push to `main` and publishes it, ready to install, to the [`dist`](https://github.com/nilovelez/event-badge-designer/tree/dist) branch: `git archive` (development files are excluded in `.gitattributes`) plus `build/`. The public demo installs it from there. Never commit to `dist` by hand.
 - `.github/workflows/pages.yml` publishes `guide/` to GitHub Pages.
 
 ## Credits
