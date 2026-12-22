@@ -28,7 +28,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Version of the sandbox data. Raising it makes the next request delete the
  * sandbox attendees, tickets and questions and create them again.
  */
-const CTBD_SANDBOX_VERSION = 11;
+const CTBD_SANDBOX_VERSION = 12;
 
 /*
  * Stand-ins for the WordCamp.org functions CampTix calls. On WordCamp.org
@@ -750,7 +750,7 @@ function ctbd_sandbox_maybe_design() {
 		array(
 			'id'          => 'sample-qr',
 			'type'        => 'qr',
-			'x'           => 62.5,
+			'x'           => 63,
 			'y'           => 112.9,
 			'width'       => 28.9,
 			'height'      => 28.9,
@@ -759,23 +759,23 @@ function ctbd_sandbox_maybe_design() {
 		$text + array(
 			'id'      => 'sample-job-title',
 			'content' => '{question:job-title}',
-			'x'       => 9.8,
-			'y'       => 96.7,
-			'width'   => 78.4,
-			'height'  => 12.3,
+			'x'       => 9.6,
+			'y'       => 99.5,
+			'width'   => 79.9,
+			'height'  => 4.9,
 			'weight'  => '400',
-			'size'    => 14,
+			'size'    => 12,
 			'align'   => 'left',
 		),
 		$text + array(
 			'id'      => 'sample-location',
 			'content' => '{question:hometown}, {question:country}',
-			'x'       => 9.8,
-			'y'       => 106.6,
-			'width'   => 60,
-			'height'  => 10,
+			'x'       => 9.6,
+			'y'       => 105.5,
+			'width'   => 81.8,
+			'height'  => 5.6,
 			'weight'  => '400',
-			'size'    => 14,
+			'size'    => 12,
 			'align'   => 'left',
 		),
 	);
