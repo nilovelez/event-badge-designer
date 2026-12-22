@@ -33,7 +33,7 @@ This file is the single source of working rules for any agent or person picking 
 | `tests/` | Test fixtures, all invented (backgrounds, a WOFF2 font), PHP tests (`php tests/php/attendees-test.php`) and JavaScript tests (`npm run test:js`, after `npm run fetch-test-fonts` downloads the Noto fonts into the ignored `tests/fonts/`). |
 | `test-data/` | Real CampTix exports for testing. Ignored by Git: never commit them. |
 | `sample-data/` | `attendees-sample.csv`, the sample attendee list linked from the new badge wizard and included in the plugin: invented except for Matt Mullenweg's public email address and username. The only CSV allowed in Git. |
-| `default-design/` | The background of the default badge design offered in the new badge wizard, included in the plugin: `background-camptix.pdf`, with the WordPress logo, on sites with CampTix, and `background.pdf`, without it, on the others. Artwork by Nilo: 100 × 150 mm plus 5 mm bleed, vector. |
+| `default-design/` | The background of the default badge design offered in the new badge wizard, included in the plugin: `background-camptix.pdf`, with the WordPress logo, on sites with CampTix, and `background.pdf`, without it, on the others. The JPG next to each one is its preview image, made with `tools/make-default-previews.mjs`: make them again if the artwork changes. Artwork by Nilo: 100 × 150 mm plus 5 mm bleed, vector. |
 
 Everything an agent needs to resume the work lives in this repository. Do not rely on local memory, chat history or files outside the repo: if something matters, write it here.
 

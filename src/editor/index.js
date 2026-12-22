@@ -19,7 +19,7 @@ import { GenerateDialog, PreviewDialog } from './components/pdf-dialogs';
 import { useAttendees, useDesign, withNameOption } from './use-design';
 import { layoutTextBox, useFonts } from './fonts';
 import { areDefaultElements, defaultElements, newElement } from './elements';
-import { readPdfPageSize } from './pdf';
+import { readPdfPageSize, savePdfPreview } from './pdf';
 import { round1 } from './geometry';
 import { sortScripts } from '../shared/scripts';
 import './editor.scss';
@@ -472,6 +472,27 @@ function App() {
 		return () => document.removeEventListener( 'keydown', onKeyDown );
 	} );
 
+	// A PDF background without a preview image, because the server cannot make
+	// it, gets one for the list of badge designs and the Media Library. Tried
+	// once; if it fails, the background works the same.
+	const previewTried = useRef( new Set() );
+	const currentBackground = design && design.background;
+	useEffect( () => {
+		if (
+			! currentBackground ||
+			currentBackground.type !== 'pdf' ||
+			! backgroundFile ||
+			backgroundFile.preview ||
+			previewTried.current.has( currentBackground.id )
+		) {
+			return;
+		}
+		previewTried.current.add( currentBackground.id );
+		savePdfPreview( currentBackground.id, backgroundFile.url ).catch(
+			() => {}
+		);
+	}, [ currentBackground, backgroundFile ] );
+
 	// A background chosen in the new badge wizard is applied once, as if
 	// just picked: the editor reads its size and asks for the print size.
 	const pendingApplied = useRef( false );
@@ -563,7 +584,11 @@ function App() {
 		}
 
 		// The dialog asks for the print size and the badge type.
-		const file = { url: attachment.url, filename: attachment.filename };
+		const file = {
+			url: attachment.url,
+			filename: attachment.filename,
+			preview: !! attachment.sizes,
+		};
 		setPending( { background, file } );
 	}
 

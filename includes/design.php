@@ -284,6 +284,7 @@ function ctbd_design_response( $design ) {
 			$background = array(
 				'url'      => $url,
 				'filename' => wp_basename( get_attached_file( $id ) ),
+				'preview'  => ctbd_has_pdf_preview( $id ),
 			);
 		}
 	}
@@ -382,6 +383,7 @@ function ctbd_rest_get_design( $request ) {
 				'filename' => $attachment['filename'],
 				'width'    => $attachment['width'] ?? 0,
 				'height'   => $attachment['height'] ?? 0,
+				'sizes'    => $attachment['sizes'] ?? null,
 			);
 		}
 	}

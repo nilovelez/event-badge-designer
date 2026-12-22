@@ -22,21 +22,24 @@ if ( ! defined( 'ABSPATH' ) ) {
  * The default background of this site: with the WordPress logo when CampTix
  * is active, without it otherwise.
  *
- * @return array {file: in default-design/, name: its name in the Media
- *               Library, option: with its attachment ID once it is there}.
+ * @return array {file: in default-design/, preview: image of the file, made
+ *               with tools/make-default-previews.mjs, name: its name in the
+ *               Media Library, option: with its attachment ID once it is there}.
  */
 function ctbd_default_background_file() {
 	if ( ctbd_camptix_is_active() ) {
 		return array(
-			'file'   => 'background-camptix.pdf',
-			'name'   => 'badge-designer-default-background-wordpress.pdf',
-			'option' => 'ctbd_default_background_camptix',
+			'file'    => 'background-camptix.pdf',
+			'preview' => 'background-camptix.jpg',
+			'name'    => 'badge-designer-default-background-wordpress.pdf',
+			'option'  => 'ctbd_default_background_camptix',
 		);
 	}
 	return array(
-		'file'   => 'background.pdf',
-		'name'   => 'badge-designer-default-background.pdf',
-		'option' => 'ctbd_default_background',
+		'file'    => 'background.pdf',
+		'preview' => 'background.jpg',
+		'name'    => 'badge-designer-default-background.pdf',
+		'option'  => 'ctbd_default_background',
 	);
 }
 
@@ -52,6 +55,7 @@ function ctbd_default_background_id() {
 
 	$id = absint( get_option( $default['option'] ) );
 	if ( $id && 'application/pdf' === get_post_mime_type( $id ) && is_readable( (string) get_attached_file( $id ) ) ) {
+		ctbd_add_pdf_preview( $id, CTBD_PLUGIN_DIR . 'default-design/' . $default['preview'] );
 		return $id;
 	}
 
@@ -78,6 +82,8 @@ function ctbd_default_background_id() {
 		return $id;
 	}
 
+	// Without it the background works the same, so a failure here is ignored.
+	ctbd_add_pdf_preview( $id, CTBD_PLUGIN_DIR . 'default-design/' . $default['preview'] );
 	update_option( $default['option'], $id, false );
 	return $id;
 }
