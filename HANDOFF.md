@@ -34,7 +34,9 @@ In `main` and tagged `1.0.0` since 2026-12-22, not submitted yet: imported badge
 
 Left:
 
-- The banner and the directory screenshots are provisional too (Nilo): they get redone with a test user he will provide, Manolito, instead of the drawn portrait (`assets-src/avatar.svg`).
+- Nilo's OK for the banner, the directory screenshots and the new guide screenshots, made with the test user Manolito.
+- Thorough testing before the submission (Nilo): with the plugin installed from the zip, with and without CampTix, and on WordPress 7.0.
+- Make the 1.0.0 zip again and move the `1.0.0` tag: the CSV reader and the build changed after it (no zip was sent).
 - Nilo tells the Plugins team about the new name and submits the zip to the directory.
 - After the approval: the first SVN commit (see "Releases" in `AGENTS.md`). Then the demo can install the plugin from the directory and the `dist` branch can go.
 
@@ -45,7 +47,7 @@ Nilo is moving the project from a Windows computer to a Mac, copying the folder 
 - Install the dependencies again, since `node_modules/` and `vendor/` come from Windows: `rm -rf node_modules vendor && npm ci && composer install && npm run build`. Then run the checks in `README.md`.
 - The Studio site is not in the folder: create it again if needed, now as `event-badge-designer`.
 - `assets-src/render-assets.mjs` uses Edge unless told otherwise: `node assets-src/render-assets.mjs chrome`.
-- `test-data/scripts/` (ignored by Git) has the working scripts used for the guide and directory screenshots and for the import test. They have Windows paths and addresses to adapt.
+- `test-data/scripts/` (ignored by Git) has the working scripts of the guide (`shots.mjs`) and directory (`dir.mjs`) screenshots, with the temporary sites `prep.py` prepares, adapted to the Mac, and the ones for the import test and the demo, which still have Windows paths.
 - Plugin Check was run with version 2.1.0, in Studio. Run it again on the zip with the latest version, which failed here only because of Playground on Windows.
 - To add to `docs/lessons-learned.md` in `wp-agentic-workflow`, which was not on the Windows computer: the Playground CLI on Windows cannot run Plugin Check 2.2.0 (WordPress/wordpress-playground#4998); a blueprint's `preferredVersions` wins over `--wp`; before WordPress 7.2, a `Notice` with JSX children needs a plain-text `spokenMessage` or it can crash the editor; wait for "Ready!" in the Playground output, since the port answers earlier.
 
