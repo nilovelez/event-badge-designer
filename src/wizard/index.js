@@ -892,8 +892,10 @@ function App() {
 		nextDisabled = ! columnsReady;
 	}
 
+	const showColumns = isCsv && ( isNew ? step === columnsStep : !! csv );
+
 	return (
-		<div className="ctbd-wizard">
+		<div className={ 'ctbd-wizard' + ( showColumns ? ' is-wide' : '' ) }>
 			{ isNew && <Steps labels={ labels } step={ step } /> }
 			{ error && (
 				<Notice status="error" onRemove={ () => setError( null ) }>
@@ -901,7 +903,7 @@ function App() {
 				</Notice>
 			) }
 			{ ( step === 1 || ! isNew ) && firstCard }
-			{ isCsv && ( step === columnsStep || ( ! isNew && csv ) ) && (
+			{ showColumns && (
 				<div className="ctbd-wizard__more">{ columnsCard }</div>
 			) }
 			{ isNew && step === backgroundStep && (

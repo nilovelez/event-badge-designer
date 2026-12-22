@@ -292,6 +292,9 @@ $translations = array(
 );
 check( 'csv: export in Spanish', array_values( ctbd_csv_columns( array_values( $translations ), array() ) ), array_values( $roles_in_english ) );
 check( 'csv: export in English with the user in Spanish', ctbd_csv_columns( array_keys( $translations ), array() ), $roles_in_english );
+check( 'csv: dietary question in English', ctbd_csv_suggest_role( 'Dietary requirements' ), 'skip' );
+$translations['allerg, diet, food, meal, accessibility'] = 'alerg, alérg, diet, aliment, comida, accesibilidad';
+check( 'csv: sensitive questions in Spanish', array( ctbd_csv_suggest_role( 'Requerimientos de alimentación' ), ctbd_csv_suggest_role( 'Alergia severa' ), ctbd_csv_suggest_role( 'Cargo' ) ), array( 'skip', 'skip', 'question' ) );
 check( 'csv: other columns stay variables', ctbd_csv_suggest_role( '¿Vienes al Contributor Day?' ), 'question' );
 $translations = array(
 	'Attendee ID' => '参加者 ID',
