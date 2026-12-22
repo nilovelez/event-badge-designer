@@ -62,6 +62,14 @@ The project follows the `wp-agentic-workflow` skill (https://github.com/nilovele
 - Readable, simple code: a plain loop or `if` over clever one-liners.
 - Development files stay out of the release zip through `export-ignore` in `.gitattributes`. Add any new development file or folder there.
 
+### Releases
+
+1. Same version in the plugin header, `CTBD_VERSION`, `Stable tag` and `package.json`, with its changelog in `readme.txt`. Commit.
+2. `npm run release` makes `event-badge-designer-<version>.zip` (ignored by Git). It stops if something does not match.
+3. Plugin Check on the extracted zip. On Windows it fails in the Playground CLI (WordPress/wordpress-playground#4998); use the Studio site: `studio wp --path <site> plugin check <extracted folder> --include-experimental`.
+4. With Nilo's OK: merge into `main` and tag the version in Git.
+5. Once the plugin is in the directory: `trunk/` and `tags/<version>/` get the zip's files, and the SVN `assets/` folder gets the repo's `assets/`. Only finished versions, also in `trunk`: WordCamp.org may load it. An agent prepares it; Nilo makes the SVN commit.
+
 ### Test sites
 
 Login for every test site: `admin` / `password`.

@@ -10,12 +10,13 @@ Milestone 13 (names in other scripts, from bor0's third review) is done and publ
 
 The call for testing ran on the Make WordPress Community blog from 2026-11-06 to 2026-11-20, with feedback in #2286. On 2026-11-26 the WordCamp.org team (bor0) agreed to run Badge Designer as a standalone plugin, hosted in the WordPress.org plugin directory (WordCamp.org pulls plugins through `svn:externals`), keeping compatibility with CampTix. Next: the standalone use without CampTix (attendee CSV in the Media Library), a default badge design and SVN deployment, all before publishing. Nilo's review of milestones 9 to 13 is still pending.
 
-Milestones 14 to 17 are done and waiting for Nilo's review: badge designs as posts with a list, a new badge wizard with filters by ticket type and admin flag, standalone use with a CSV file from the Media Library, and a default badge design with Nilo's background. On 2026-12-22 the plugin and its repository were renamed to Event Badge Designer, and everything was merged into `main`. Work now goes on `development`. Next: milestone 18, version 1.0.0 for the WordPress.org directory.
+Milestones 14 to 17 are done and waiting for Nilo's review: badge designs as posts with a list, a new badge wizard with filters by ticket type and admin flag, standalone use with a CSV file from the Media Library, and a default badge design with Nilo's background. On 2026-12-22 the plugin and its repository were renamed to Event Badge Designer, and everything was merged into `main`. Work now goes on `development`. Milestone 18, version 1.0.0 for the WordPress.org directory, is ready on `development`: release zip, readme and images, with a placeholder icon. Next: Nilo's review, the final icon and the submission.
 
 ## Log
 
 Newest entries first. One per work session, brief.
 
+- 2026-12-22: Milestone 18: version 1.0.0 prepared. Import check, `npm run release`, readme, banner and screenshots, contributing notes. Plugin Check clean on the zip.
 - 2026-12-22: Renamed to Event Badge Designer (plugin, repository, guide). Default background by Nilo, editor fixes from MakarandMane's feedback, counts per badge design, new guide text and screenshots. Milestones 14 to 17 in `main`; `development` branch created.
 - 2026-11-27: Milestones 14 to 17 done locally (badge designs as posts, wizard and filters, CSV without CampTix, default design). Not pushed yet.
 - 2026-11-26: WordCamp.org agreed to a standalone plugin in the WordPress.org directory. Backlog updated with what comes before publishing (standalone CSV mode, default design, SVN deployment).

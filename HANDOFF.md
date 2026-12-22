@@ -26,17 +26,18 @@ Where the work stands, so anyone can pick it up. Update it at the end of every s
    - Fixed the same day, from MakarandMane's feedback in #2286 (2026-12-03): the editor going blank before WordPress 7.2 when the "text is cut" notice showed or hid while the font notice was on screen (`FontNotice` needed a plain-text `spokenMessage`), and the attendee number field, too narrow for three digits. His suggestions are not decided yet: scale a PDF background proportionally, a note in the guide about exporting from Canva with bleed and no crop marks, and a documented "Name on badge" ticket question. A background per role is covered by one badge design per role.
    - The Playground blueprints use the latest WordPress and ignore `--wp`: to test 7.0 or 7.1, use a copy of the blueprint with that version in `preferredVersions`.
 2. Nilo's review of milestones 14 to 17, already in `main`.
-3. Milestone 18, the WordPress.org directory release (`docs/milestones.md`), after Nilo's OK. It includes checking attachments when a badge design is imported on another site.
+3. Milestone 18, the WordPress.org directory release: done, waiting for Nilo's review (below).
 4. Nilo's review of milestones 9 to 13, still pending, and presenting milestone 10.
-### Left for the directory release (milestone 18)
+### Directory release (milestone 18)
 
-- Icon, banner and screenshots for WordPress.org (`assets/`).
-- `readme.txt`: links to the source code and how to build it (`build/` is compiled), a Screenshots section, the changelog for 1.0.0.
-- README: how to contribute.
-- A script that builds the release zip (`git archive` plus `build/`), and Plugin Check on it.
-- Checking the attachments when a badge design is imported on another site.
-- The version, 1.0.0, in the plugin header, `readme.txt` and `package.json`.
-- Once published, the demo can install the plugin from the directory and the `dist` branch can go.
+Ready on `development`, waiting for Nilo's review: imported badge designs keep only the files that are the same (`includes/import.php`), `readme.txt`, contributing notes, version 1.0.0, `npm run release`, and the images in `assets/`. Plugin Check is clean on the zip, and the zip works on a clean WordPress 7.0.
+
+Left:
+
+- The final icon, by Nilo: `assets/icon-*.png` is a placeholder.
+- Nilo's OK for the banner (`assets-src/banner.html`).
+- With his OK: merge into `main`, tag `1.0.0`, and he submits the zip to the directory.
+- After the approval: the first SVN commit (see "Releases" in `AGENTS.md`). Then the demo can install the plugin from the directory and the `dist` branch can go.
 
 ### Decided for the directory release (Nilo, 2026-12-22)
 
