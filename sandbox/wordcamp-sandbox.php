@@ -674,8 +674,8 @@ function ctbd_sandbox_other_scripts( &$attendees ) {
 
 /**
  * Creates the sample badge designs, so the editor opens with a badge ready
- * to print: the default badge included in the plugin, with the job title and
- * the location of the attendees added by Nilo. They are created once, as soon
+ * to print: the default badge included in the plugin, which takes the job title
+ * and the location from the questions of the event. They are created once, as soon
  * as the plugin is active, and only when the site has no badge designs, so
  * the organizer's own are left alone.
  */
@@ -705,84 +705,11 @@ function ctbd_sandbox_maybe_design() {
 	}
 	$design = ctbd_default_badge_design( $background_id );
 
-	// Laid out by Nilo, over the default badge.
-	$text               = array(
-		'type'      => 'text',
-		'font'      => 'Inter',
-		'color'     => '#1e1e1e',
-		'uppercase' => false,
-	);
-	$design['elements'] = array(
-		array(
-			'id'            => 'sample-gravatar',
-			'type'          => 'gravatar',
-			'x'             => 30,
-			'y'             => 17.8,
-			'width'         => 40,
-			'height'        => 40,
-			'shape'         => 'round',
-			// The invented attendees have no Gravatar: a robot for each one.
-			'fallback'      => 'robohash',
-			'fallbackImage' => 0,
-		),
-		$text + array(
-			'id'      => 'sample-first-name',
-			'content' => '{first_name}',
-			'x'       => 5,
-			'y'       => 63,
-			'width'   => 90,
-			'height'  => 12,
-			'weight'  => '700',
-			'size'    => 28,
-			'align'   => 'center',
-		),
-		$text + array(
-			'id'      => 'sample-last-name',
-			'content' => '{last_name}',
-			'x'       => 5,
-			'y'       => 75,
-			'width'   => 90,
-			'height'  => 11,
-			'weight'  => '600',
-			'size'    => 24,
-			'align'   => 'center',
-		),
-		array(
-			'id'          => 'sample-qr',
-			'type'        => 'qr',
-			'x'           => 63,
-			'y'           => 112.9,
-			'width'       => 28.9,
-			'height'      => 28.9,
-			'transparent' => true,
-		),
-		$text + array(
-			'id'      => 'sample-job-title',
-			'content' => '{question:job-title}',
-			'x'       => 9.6,
-			'y'       => 99.5,
-			'width'   => 79.9,
-			'height'  => 4.9,
-			'weight'  => '400',
-			'size'    => 12,
-			'align'   => 'left',
-		),
-		$text + array(
-			'id'      => 'sample-location',
-			'content' => '{question:hometown}, {question:country}',
-			'x'       => 9.6,
-			'y'       => 105.5,
-			'width'   => 81.8,
-			'height'  => 5.6,
-			'weight'  => '400',
-			'size'    => 12,
-			'align'   => 'left',
-		),
-	);
-
-	$design = ctbd_sanitize_design( $design );
-	if ( is_wp_error( $design ) ) {
-		return;
+	// The invented attendees have no Gravatar: a robot for each one.
+	foreach ( $design['elements'] as $index => $element ) {
+		if ( 'gravatar' === $element['type'] ) {
+			$design['elements'][ $index ]['fallback'] = 'robohash';
+		}
 	}
 
 	// Two badge designs with the same design, as Nilo asked (milestone 15):

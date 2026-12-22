@@ -53,6 +53,7 @@ require CTBD_PLUGIN_DIR . 'includes/attendees.php';
 require CTBD_PLUGIN_DIR . 'includes/csv.php';
 require CTBD_PLUGIN_DIR . 'includes/source.php';
 require CTBD_PLUGIN_DIR . 'includes/import.php';
+require CTBD_PLUGIN_DIR . 'includes/default-design.php';
 
 $failures = 0;
 function check( $label, $actual, $expected ) {
@@ -318,6 +319,28 @@ $translations = array(
 	'First Time Attending' => '初めての参加',
 );
 check( 'csv: export in Japanese', array_values( ctbd_csv_columns( array_values( $translations ), array() ) ), array_values( $roles_in_english ) );
+$translations = array();
+
+// The questions the default badge prints, with CampTix.
+function questions( $list ) {
+	$questions = array();
+	foreach ( $list as $title => $type ) {
+		$questions[] = array(
+			'title' => $title,
+			'type'  => $type,
+		);
+	}
+	return array_values( ctbd_find_badge_questions( $questions ) );
+}
+check( 'default badge: job title, city and country', questions( array( 'Country' => 'country', 'T-shirt size' => 'select', 'Job title' => 'text', 'Hometown' => 'text' ) ), array( 'Job title', 'Hometown', 'Country' ) );
+check( 'default badge: longer questions', questions( array( 'What is your current position?' => 'text', 'Which city do you live in?' => 'text' ) ), array( 'What is your current position?', 'Which city do you live in?', '' ) );
+check( 'default badge: words inside other words do not count', questions( array( 'Room capacity' => 'text', 'Jobs board: may we contact you?' => 'checkbox', 'Velocity' => 'text' ) ), array( '', '', '' ) );
+check( 'default badge: the first one wins', questions( array( 'Job title' => 'text', 'Previous job' => 'text' ) ), array( 'Job title', '', '' ) );
+$translations = array(
+	'job, job title, position, occupation, profession' => 'cargo, puesto, profesión, ocupación',
+	'city, town, hometown, location'                   => 'ciudad, localidad, población',
+);
+check( 'default badge: questions in Spanish', questions( array( '¿Cuál es tu puesto?' => 'text', 'Ciudad de residencia' => 'text', 'País' => 'country' ) ), array( '¿Cuál es tu puesto?', 'Ciudad de residencia', 'País' ) );
 $translations = array();
 
 // Separators and encodings of CSV files.
