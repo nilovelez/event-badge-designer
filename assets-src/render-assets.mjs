@@ -1,5 +1,6 @@
-// Renders icon.html and banner.html into the WordPress.org icons and banners
-// in ../assets, each at its two sizes. From the repo root:
+// Renders banner.html into the WordPress.org banners in ../assets, at their two
+// sizes. The icon is not made here: it is artwork by Nilo, with its large
+// versions in this folder. From the repo root:
 //
 //   node assets-src/render-assets.mjs
 //
@@ -11,8 +12,6 @@ import { chromium } from 'playwright';
 
 const here = dirname( fileURLToPath( import.meta.url ) );
 const images = [
-	{ page: 'icon.html', file: 'icon-256x256.png', width: 256, height: 256 },
-	{ page: 'icon.html', file: 'icon-128x128.png', width: 128, height: 128 },
 	{ page: 'banner.html', file: 'banner-1544x500.png', width: 1544, height: 500 },
 	{ page: 'banner.html', file: 'banner-772x250.png', width: 772, height: 250 },
 ];

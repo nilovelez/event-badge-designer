@@ -34,7 +34,6 @@ In `main` and tagged `1.0.0` since 2026-12-22, not submitted yet: imported badge
 
 Left:
 
-- The final icon: Nilo has the design and will provide it; `assets/icon-*.png` is a placeholder.
 - The banner and the directory screenshots are provisional too (Nilo): they get redone with a test user he will provide, Manolito, instead of the drawn portrait (`assets-src/avatar.svg`).
 - Nilo tells the Plugins team about the new name and submits the zip to the directory.
 - After the approval: the first SVN commit (see "Releases" in `AGENTS.md`). Then the demo can install the plugin from the directory and the `dist` branch can go.
