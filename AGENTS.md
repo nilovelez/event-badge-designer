@@ -29,7 +29,7 @@ This file is the single source of working rules for any agent or person picking 
 | `src/editor/` | The badge editor (Badges admin page). |
 | `src/shared/` | Code shared by the editor and the PDF generator: text layout, QR codes, Gravatar URLs. |
 | `tools/` | Build helpers, `make-release.mjs` (`npm run release`, the release zip) and `make-fixtures.mjs` for the test backgrounds. |
-| `assets/`, `assets-src/` | Icon, banner and screenshots of the WordPress.org page, and the HTML pages and script they are made with. Not in the zip: they go to the `assets/` folder of the SVN. |
+| `assets/`, `assets-src/` | Icon, banner and screenshots of the WordPress.org page, and the page, script and badge layout (`badge-design.json`, by Nilo) they are made with. Not in the zip: they go to the `assets/` folder of the SVN. |
 | `tests/` | Test fixtures, all invented (backgrounds, a WOFF2 font), PHP tests (`php tests/php/attendees-test.php`) and JavaScript tests (`npm run test:js`, after `npm run fetch-test-fonts` downloads the Noto fonts into the ignored `tests/fonts/`). |
 | `test-data/` | Real CampTix exports for testing. Ignored by Git: never commit them. |
 | `sample-data/` | `attendees-sample.csv`, the sample attendee list linked from the new badge wizard and included in the plugin: invented except for Matt Mullenweg's public email address and username. The only CSV allowed in Git. |
