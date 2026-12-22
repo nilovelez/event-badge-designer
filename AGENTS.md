@@ -43,13 +43,12 @@ Everything an agent needs to resume the work lives in this repository. Do not re
 ## How we work
 
 - **Milestones.** Work is split into milestones, listed in `docs/milestones.md`. Ask Nilo for an OK before starting each one. When it is done, present it and stop: Nilo reviews it and must give an explicit, clear OK before the next one starts. Never chain milestones.
-- **Branches.** Work directly on `main`. Once something is working, a new feature to try out goes in its own feature branch; otherwise only when Nilo asks. No pull requests unless asked.
-- **Push** only when Nilo asks, or when he closes a session (below).
+- **Branches.** Work on `development` and push it as you go. `main` holds the stable version: the public demo (`dist`), the user guide and Guppy are published from it. At a stable point, ask Nilo for his OK, then `git merge --no-ff development` into `main` and push. No feature branches or pull requests unless asked.
 - **Ignored files.** Nilo will add test documents (for example real CampTix exports) that must stay out of Git. Add them to `.gitignore` as he points them out, and never commit personal data from attendee lists.
 - **End of a session.** When Nilo says the session is over (usually after a milestone or a feature), unless he says otherwise:
   1. Update `HANDOFF.md` and the Guppy status (below).
   2. Check that nothing is left uncommitted, and commit what is.
-  3. Push everything to the remote, so the work can be resumed from another computer.
+  3. Push `development`, so the work can be resumed from another computer. The Guppy status only syncs from `main`: it is published with the next merge.
 
 ## WordPress development
 
@@ -92,7 +91,7 @@ At the end of every work session on the project, even if `status` stays the same
 
 1. Update the Status section of `guppy/STATUS.md` and add a brief entry at the top of its Log.
 2. Update `guppy/STATUS.json`: change `status` if it changed, rewrite `status_text` so it says where the project stands now, and always take new `last_update` and `last_update_unix`. They record when the status was last reported, not when `status` last changed: an `active` project gets new dates after every session. Take both dates from a single timestamp: `ts=$(date +%s); date -d "@$ts" '+%Y-%m-%d %H:%M:%S %z'; echo "$ts"` (GNU date; the contract has the macOS and PowerShell versions).
-3. Commit both files with the rest of the session's changes and push to the default branch.
+3. Commit both files with the rest of the session's changes on `development`; the sync runs when they reach `main`.
 
 Statuses: `active` (being worked on), `blocked` (waiting for something outside the project), `inactive` (stopped by choice), `planned` (decided, not started), `archived` (closed).
 
