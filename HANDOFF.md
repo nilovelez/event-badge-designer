@@ -30,14 +30,25 @@ Where the work stands, so anyone can pick it up. Update it at the end of every s
 4. Nilo's review of milestones 9 to 13, still pending, and presenting milestone 10.
 ### Directory release (milestone 18)
 
-Ready on `development`, waiting for Nilo's review: imported badge designs keep only the files that are the same (`includes/import.php`), `readme.txt`, contributing notes, version 1.0.0, `npm run release`, and the images in `assets/`. Plugin Check is clean on the zip, and the zip works on a clean WordPress 7.0.
+In `main` and tagged `1.0.0` since 2026-12-22, not submitted yet: imported badge designs keep only the files that are the same (`includes/import.php`), `readme.txt`, contributing notes, version 1.0.0, `npm run release`, and the images in `assets/`. Plugin Check is clean on the zip, and the zip works on a clean WordPress 7.0.
 
 Left:
 
-- The final icon, by Nilo: `assets/icon-*.png` is a placeholder.
-- Nilo's OK for the banner (`assets-src/banner.html`).
-- With his OK: merge into `main`, tag `1.0.0`, and he submits the zip to the directory.
+- The final icon: Nilo has the design and will provide it; `assets/icon-*.png` is a placeholder.
+- The banner and the directory screenshots are provisional too (Nilo): they get redone with a test user he will provide, Manolito, instead of the drawn portrait (`assets-src/avatar.svg`).
+- Nilo tells the Plugins team about the new name and submits the zip to the directory.
 - After the approval: the first SVN commit (see "Releases" in `AGENTS.md`). Then the demo can install the plugin from the directory and the `dist` branch can go.
+
+### Moving to another computer (2026-12-22)
+
+Nilo is moving the project from a Windows computer to a Mac, copying the folder as it is. On the Mac:
+
+- Install the dependencies again, since `node_modules/` and `vendor/` come from Windows: `rm -rf node_modules vendor && npm ci && composer install && npm run build`. Then run the checks in `README.md`.
+- The Studio site is not in the folder: create it again if needed, now as `event-badge-designer`.
+- `assets-src/render-assets.mjs` uses Edge unless told otherwise: `node assets-src/render-assets.mjs chrome`.
+- `test-data/scripts/` (ignored by Git) has the working scripts used for the guide and directory screenshots and for the import test. They have Windows paths and addresses to adapt.
+- Plugin Check was run with version 2.1.0, in Studio. Run it again on the zip with the latest version, which failed here only because of Playground on Windows.
+- To add to `docs/lessons-learned.md` in `wp-agentic-workflow`, which was not on the Windows computer: the Playground CLI on Windows cannot run Plugin Check 2.2.0 (WordPress/wordpress-playground#4998); a blueprint's `preferredVersions` wins over `--wp`; before WordPress 7.2, a `Notice` with JSX children needs a plain-text `spokenMessage` or it can crash the editor; wait for "Ready!" in the Playground output, since the port answers earlier.
 
 ### Decided for the directory release (Nilo, 2026-12-22)
 
