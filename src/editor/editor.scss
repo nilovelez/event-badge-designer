@@ -456,12 +456,8 @@ $min-height: 560px;
 		flex-shrink: 0;
 		width: 44px;
 		height: 64px;
-		object-fit: cover;
+		object-fit: contain;
 		border: 1px solid $border;
-
-		&.is-pdf {
-			object-fit: contain;
-		}
 
 		&.is-icon {
 			display: flex;

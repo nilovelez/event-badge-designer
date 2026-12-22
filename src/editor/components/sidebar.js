@@ -50,8 +50,7 @@ const ELEMENT_ICONS = { text: typography, gravatar: image, qr: grid };
  */
 function BackgroundThumb( { type, file } ) {
 	const [ failedUrl, setFailedUrl ] = useState( null );
-	const isPdf = type === 'pdf';
-	const url = file && ( isPdf ? file.preview : file.url );
+	const url = file && ( type === 'pdf' ? file.preview : file.url );
 
 	if ( ! url || url === failedUrl ) {
 		return (
@@ -62,9 +61,7 @@ function BackgroundThumb( { type, file } ) {
 	}
 	return (
 		<img
-			className={
-				'ctbd-background-card__thumb' + ( isPdf ? ' is-pdf' : '' )
-			}
+			className="ctbd-background-card__thumb"
 			src={ url }
 			alt=""
 			onError={ () => setFailedUrl( url ) }
