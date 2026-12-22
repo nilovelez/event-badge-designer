@@ -61,8 +61,9 @@ function ctbd_csv_is_sensitive( $column ) {
 
 /**
  * What a column is used as when the organizer has not said: the columns of
- * the CampTix export by name, in English or in the language of the user, the export's other fixed columns left out,
- * and any other column a variable, like an event question.
+ * the CampTix export by name, in English or in the language of the user;
+ * the export's other fixed columns and the sensitive ones, not used; and any
+ * other column a variable, like an event question.
  *
  * @param string $column Column name.
  * @return string Role.
