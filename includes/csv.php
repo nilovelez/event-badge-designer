@@ -38,23 +38,48 @@ function ctbd_csv_roles() {
 }
 
 /**
+ * Whether the name of a column suggests answers that should not be printed on
+ * a badge: allergies, food or accessibility needs. It is only a guess, in
+ * English and in the language of the user: the column starts as "Don't use",
+ * and the organizer can change it.
+ *
+ * @param string $column Column name.
+ * @return bool Whether it does.
+ */
+function ctbd_csv_is_sensitive( $column ) {
+	$english    = 'allerg, diet, food, meal, accessibility';
+	$translated = _x( 'allerg, diet, food, meal, accessibility', 'Beginnings of words, separated by commas. Columns with any of them (allergies, dietary requirements, accessibility needs) are not printed by default.', 'event-badge-designer' );
+	$column     = mb_strtolower( $column, 'UTF-8' );
+	foreach ( explode( ',', $english . ',' . $translated ) as $word ) {
+		$word = mb_strtolower( trim( $word ), 'UTF-8' );
+		if ( '' !== $word && false !== mb_strpos( $column, $word, 0, 'UTF-8' ) ) {
+			return true;
+		}
+	}
+	return false;
+}
+
+/**
  * What a column is used as when the organizer has not said: the columns of
- * the CampTix export by name, the export's other fixed columns left out,
- * and any other column a variable, like an event question.
+ * the CampTix export by name, in English or in the language of the user;
+ * the export's other fixed columns and the sensitive ones, not used; and any
+ * other column a variable, like an event question.
  *
  * @param string $column Column name.
  * @return string Role.
  */
 function ctbd_csv_suggest_role( $column ) {
-	foreach ( ctbd_csv_roles() as $role => $name ) {
-		if ( '' !== $name && 0 === strcasecmp( trim( $column ), $name ) ) {
+	$standard = ctbd_camptix_column( $column );
+	if ( '' !== $standard ) {
+		$role = array_search( $standard, ctbd_csv_roles(), true );
+		if ( false !== $role ) {
 			return $role;
 		}
+		if ( ! in_array( $standard, ctbd_allowed_standard_questions(), true ) ) {
+			return 'skip';
+		}
 	}
-	if ( in_array( $column, ctbd_excluded_questions(), true ) ) {
-		return 'skip';
-	}
-	if ( in_array( $column, ctbd_camptix_standard_columns(), true ) && ! in_array( $column, ctbd_allowed_standard_questions(), true ) ) {
+	if ( in_array( $column, ctbd_excluded_questions(), true ) || ctbd_csv_is_sensitive( $column ) ) {
 		return 'skip';
 	}
 	return 'question';
