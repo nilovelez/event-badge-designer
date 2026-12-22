@@ -27,5 +27,11 @@
 		"pdf-lib": "^1.17.1",
 		"pdfjs-dist": "^6.4.299",
 		"woff2-encoder": "^2.0.0"
+	},
+	"allowScripts": {
+		"core-js": false,
+		"core-js-pure": false,
+		"unrs-resolver": false,
+		"@parcel/watcher": false
 	}
 }
