@@ -214,9 +214,11 @@ $min-height: 560px;
 	min-width: 0;
 
 	&__number {
-		width: 52px;
+		// Room for four digits and the arrows of the number field.
+		width: 72px;
 		height: 28px;
 		min-height: 28px;
+		padding: 0 4px 0 8px;
 	}
 
 	&__total {

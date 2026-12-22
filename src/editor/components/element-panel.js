@@ -217,21 +217,29 @@ function FontNotice( { stats } ) {
 			)
 		);
 
+	const summary = sprintf(
+		/* translators: %d: number of attendees. */
+		_n(
+			'The font of this box cannot print the characters of %d attendee.',
+			'The font of this box cannot print the characters of %d attendees.',
+			stats.missing,
+			'camptix-badge-designer'
+		),
+		stats.missing
+	);
+
+	// A plain-text spokenMessage: without it, Notice serializes its children
+	// for screen readers, which renders the links outside React and, before
+	// WordPress 7.2, leaves the editor blank when another notice shows or
+	// hides.
 	return (
 		<div className="ctbd-font-notice">
-			<Notice status="warning" isDismissible={ false }>
-				<strong>
-					{ sprintf(
-						/* translators: %d: number of attendees. */
-						_n(
-							'The font of this box cannot print the characters of %d attendee.',
-							'The font of this box cannot print the characters of %d attendees.',
-							stats.missing,
-							'camptix-badge-designer'
-						),
-						stats.missing
-					) }
-				</strong>
+			<Notice
+				status="warning"
+				isDismissible={ false }
+				spokenMessage={ summary }
+			>
+				<strong>{ summary }</strong>
 				<p>
 					<InstallFontsHelp />
 				</p>
