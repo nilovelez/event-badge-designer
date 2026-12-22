@@ -5,7 +5,7 @@ Design printed badges for your event's attendees in wp-admin, and get one print-
 - **User guide** for organizers and testers: https://nilovelez.github.io/event-badge-designer/
 - **Live demo** in WordPress Playground, no install needed: [open it](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/nilovelez/event-badge-designer/main/sandbox/demo-blueprint.json) (about 40 seconds to load)
 
-![The editor in wp-admin, showing a WordCamp Europe badge with a photo, name, job title and QR code](guide/images/editor.webp)
+![The editor in wp-admin, showing a WordCamp Europe badge with a photo, name, job title and QR code](guide/images/editor-overview.webp)
 
 ## What it is
 
