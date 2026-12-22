@@ -1,7 +1,7 @@
 /**
  * The width, height and bleed fields, in the Print size panel and in the
  * dialog of a background just chosen. With a background, the width and the
- * height are linked, with a chain between them, and keep its proportions.
+ * height are linked, with a chain under them, and keep its proportions.
  */
 import { __ } from '@wordpress/i18n';
 import { Icon, Tooltip } from '@wordpress/components';
