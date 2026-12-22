@@ -22,6 +22,11 @@ function add_filter() {}
 function __( $text ) {
 	return $text;
 }
+$translations = array();
+function _x( $text ) {
+	global $translations;
+	return $translations[ $text ] ?? $text;
+}
 function absint( $value ) {
 	return abs( (int) $value );
 }
@@ -259,6 +264,58 @@ $cleaned = ctbd_design_without_files( $imported, array( 7, 8 ) );
 check( 'import: missing background taken out', $cleaned['background'], null );
 check( 'import: missing image taken out', $cleaned['elements'][0], array( 'fallback' => '404', 'fallbackImage' => 0 ) );
 check( 'import: the image that is there stays', $cleaned['elements'][1], $imported['elements'][1] );
+
+// The export of a WordCamp in another language: CampTix translates the names
+// of its columns. These are its translations.
+$roles_in_english = ctbd_csv_columns( array( 'Attendee ID', 'Ticket Type', 'First Name', 'Last Name', 'E-mail Address', 'Purchase date', 'Last Modified date', 'Status', 'Transaction ID', 'Coupon', 'Ticket Buyer Name', 'Ticket Buyer E-mail Address', 'Payment Method', 'WordPress.org Profile URL', 'Username', 'Attended the event', 'Severe allergy', 'Accessibility needs', 'First Time Attending' ), array() );
+check( 'csv: roles of the export in English', array_values( $roles_in_english ), array( 'id', 'ticket', 'first', 'last', 'email', 'date', 'skip', 'status', 'skip', 'skip', 'skip', 'skip', 'skip', 'profile', 'username', 'skip', 'skip', 'skip', 'question' ) );
+$translations = array(
+	'Attendee ID' => 'ID de asistente',
+	'Ticket Type' => 'Tipo de entrada',
+	'First Name' => 'Nombre',
+	'Last Name' => 'Apellidos',
+	'E-mail Address' => 'Dirección de correo electrónico',
+	'Purchase date' => 'Fecha de compra',
+	'Last Modified date' => 'Fecha de la última modificación',
+	'Status' => 'Estado',
+	'Transaction ID' => 'ID de transacción',
+	'Coupon' => 'Cupón',
+	'Ticket Buyer Name' => 'Nombre del comprador de la entrada',
+	'Ticket Buyer E-mail Address' => 'Dirección de correo electrónico del comprador de la entrada',
+	'Payment Method' => 'Método de pago',
+	'WordPress.org Profile URL' => 'URL del perfil de WordPress.org',
+	'Username' => 'Nombre de usuario',
+	'Attended the event' => 'Asistió al evento',
+	'Severe allergy' => 'Alergia grave',
+	'Accessibility needs' => 'Necesidades de accesibilidad',
+	'First Time Attending' => 'Asistente por primera vez',
+);
+check( 'csv: export in Spanish', array_values( ctbd_csv_columns( array_values( $translations ), array() ) ), array_values( $roles_in_english ) );
+check( 'csv: export in English with the user in Spanish', ctbd_csv_columns( array_keys( $translations ), array() ), $roles_in_english );
+check( 'csv: other columns stay variables', ctbd_csv_suggest_role( '¿Vienes al Contributor Day?' ), 'question' );
+$translations = array(
+	'Attendee ID' => '参加者 ID',
+	'Ticket Type' => 'チケットの種類',
+	'First Name' => '名 (First Name)',
+	'Last Name' => '姓 (Last Name)',
+	'E-mail Address' => 'メールアドレス',
+	'Purchase date' => '購入日',
+	'Last Modified date' => '最終変更日',
+	'Status' => 'ステータス',
+	'Transaction ID' => 'トランザクション ID',
+	'Coupon' => 'クーポン',
+	'Ticket Buyer Name' => 'チケット購入者名',
+	'Ticket Buyer E-mail Address' => 'チケット購入者のメールアドレス',
+	'Payment Method' => '支払方法',
+	'WordPress.org Profile URL' => 'WordPress.org プロフィール URL',
+	'Username' => 'ユーザー名',
+	'Attended the event' => 'イベントに参加済み',
+	'Severe allergy' => '重度のアレルギー',
+	'Accessibility needs' => '特別な対応',
+	'First Time Attending' => '初めての参加',
+);
+check( 'csv: export in Japanese', array_values( ctbd_csv_columns( array_values( $translations ), array() ) ), array_values( $roles_in_english ) );
+$translations = array();
 
 // Separators and encodings of CSV files.
 function read_text( $text ) {

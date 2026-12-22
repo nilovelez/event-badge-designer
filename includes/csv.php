@@ -39,22 +39,24 @@ function ctbd_csv_roles() {
 
 /**
  * What a column is used as when the organizer has not said: the columns of
- * the CampTix export by name, the export's other fixed columns left out,
+ * the CampTix export by name, in English or in the language of the user, the export's other fixed columns left out,
  * and any other column a variable, like an event question.
  *
  * @param string $column Column name.
  * @return string Role.
  */
 function ctbd_csv_suggest_role( $column ) {
-	foreach ( ctbd_csv_roles() as $role => $name ) {
-		if ( '' !== $name && 0 === strcasecmp( trim( $column ), $name ) ) {
+	$standard = ctbd_camptix_column( $column );
+	if ( '' !== $standard ) {
+		$role = array_search( $standard, ctbd_csv_roles(), true );
+		if ( false !== $role ) {
 			return $role;
+		}
+		if ( ! in_array( $standard, ctbd_allowed_standard_questions(), true ) ) {
+			return 'skip';
 		}
 	}
 	if ( in_array( $column, ctbd_excluded_questions(), true ) ) {
-		return 'skip';
-	}
-	if ( in_array( $column, ctbd_camptix_standard_columns(), true ) && ! in_array( $column, ctbd_allowed_standard_questions(), true ) ) {
 		return 'skip';
 	}
 	return 'question';

@@ -47,6 +47,63 @@ function ctbd_camptix_standard_columns() {
 }
 
 /**
+ * The same columns in the language of the user. CampTix translates the
+ * column names of its export, so a file from a WordCamp in Spanish has
+ * "Nombre", not "First Name".
+ *
+ * Translators: use the same translations as CampTix, in the WordCamp.org
+ * project (https://translate.wordpress.org/projects/meta/wordcamp/), or the
+ * columns will not be recognized.
+ *
+ * @return array Column name in English => translated.
+ */
+function ctbd_camptix_translated_columns() {
+	return array(
+		'Attendee ID'                 => _x( 'Attendee ID', 'Column of the CampTix attendee export. Use the same translation as CampTix.', 'event-badge-designer' ),
+		'Ticket Type'                 => _x( 'Ticket Type', 'Column of the CampTix attendee export. Use the same translation as CampTix.', 'event-badge-designer' ),
+		'First Name'                  => _x( 'First Name', 'Column of the CampTix attendee export. Use the same translation as CampTix.', 'event-badge-designer' ),
+		'Last Name'                   => _x( 'Last Name', 'Column of the CampTix attendee export. Use the same translation as CampTix.', 'event-badge-designer' ),
+		'E-mail Address'              => _x( 'E-mail Address', 'Column of the CampTix attendee export. Use the same translation as CampTix.', 'event-badge-designer' ),
+		'Purchase date'               => _x( 'Purchase date', 'Column of the CampTix attendee export. Use the same translation as CampTix.', 'event-badge-designer' ),
+		'Last Modified date'          => _x( 'Last Modified date', 'Column of the CampTix attendee export. Use the same translation as CampTix.', 'event-badge-designer' ),
+		'Status'                      => _x( 'Status', 'Column of the CampTix attendee export. Use the same translation as CampTix.', 'event-badge-designer' ),
+		'Transaction ID'              => _x( 'Transaction ID', 'Column of the CampTix attendee export. Use the same translation as CampTix.', 'event-badge-designer' ),
+		'Coupon'                      => _x( 'Coupon', 'Column of the CampTix attendee export. Use the same translation as CampTix.', 'event-badge-designer' ),
+		'Ticket Buyer Name'           => _x( 'Ticket Buyer Name', 'Column of the CampTix attendee export. Use the same translation as CampTix.', 'event-badge-designer' ),
+		'Ticket Buyer E-mail Address' => _x( 'Ticket Buyer E-mail Address', 'Column of the CampTix attendee export. Use the same translation as CampTix.', 'event-badge-designer' ),
+		'Payment Method'              => _x( 'Payment Method', 'Column of the CampTix attendee export. Use the same translation as CampTix.', 'event-badge-designer' ),
+		'WordPress.org Profile URL'   => _x( 'WordPress.org Profile URL', 'Column of the CampTix attendee export. Use the same translation as CampTix.', 'event-badge-designer' ),
+		'Username'                    => _x( 'Username', 'Column of the CampTix attendee export. Use the same translation as CampTix.', 'event-badge-designer' ),
+		'Attended the event'          => _x( 'Attended the event', 'Column of the CampTix attendee export. Use the same translation as CampTix.', 'event-badge-designer' ),
+		'Severe allergy'              => _x( 'Severe allergy', 'Column of the CampTix attendee export. Use the same translation as CampTix.', 'event-badge-designer' ),
+		'Accessibility needs'         => _x( 'Accessibility needs', 'Column of the CampTix attendee export. Use the same translation as CampTix.', 'event-badge-designer' ),
+		'First Time Attending'        => _x( 'First Time Attending', 'Column of the CampTix attendee export. Use the same translation as CampTix.', 'event-badge-designer' ),
+	);
+}
+
+/**
+ * Finds which CampTix export column a column of a file is, in English or in
+ * the language of the user.
+ *
+ * @param string $column Column name in the file.
+ * @return string Its name in English, or '' if it is not one of CampTix's.
+ */
+function ctbd_camptix_column( $column ) {
+	$column = mb_strtolower( trim( $column ), 'UTF-8' );
+	foreach ( ctbd_camptix_standard_columns() as $name ) {
+		if ( mb_strtolower( $name, 'UTF-8' ) === $column ) {
+			return $name;
+		}
+	}
+	foreach ( ctbd_camptix_translated_columns() as $name => $translated ) {
+		if ( mb_strtolower( trim( $translated ), 'UTF-8' ) === $column ) {
+			return $name;
+		}
+	}
+	return '';
+}
+
+/**
  * Standard questions that may be shown on a badge as variables.
  *
  * @return string[] Column headers.
