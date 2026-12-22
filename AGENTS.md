@@ -23,6 +23,7 @@ This file is the single source of working rules for any agent or person picking 
 | `composer.json`, `phpcs.xml.dist` | WordPress Coding Standards (PHPCS). |
 | `includes/` | PHP code loaded by the main file. `camptix.php` reads the attendees live from CampTix; `attendees.php` turns them, or a CSV export, into the badge list. |
 | `src/` | JavaScript sources, built with `@wordpress/scripts` (`npm run build`) into `build/`, which is not in Git. |
+| `webpack.config.js` | The default build configuration of `@wordpress/scripts`, changed only to keep the local path of PDF.js out of `build/editor.js`. |
 | `src/vendor/ladyqr/qr.js` | QR encoder copied from LadyQR (GPLv2). |
 | `fonts/inter/` | Inter 4.1 static TTF files and their license. |
 | `src/editor/` | The badge editor (Badges admin page). |
