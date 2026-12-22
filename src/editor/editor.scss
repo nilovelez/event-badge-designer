@@ -247,6 +247,11 @@ $min-height: 560px;
 .components-notice.ctbd-background-notice {
 	flex: none;
 	margin: 0;
+	box-sizing: border-box;
+	// As high as the sidebar tabs, so their lines meet.
+	min-height: 49px;
+	padding-top: 0;
+	padding-bottom: 0;
 	border-width: 0 0 1px;
 	border-radius: 0;
 
