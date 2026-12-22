@@ -77,16 +77,23 @@ function ctbd_read_csv( $path ) {
 		return new WP_Error( 'ctbd_no_csv', __( 'The CSV file could not be read.', 'event-badge-designer' ) );
 	}
 
-	$file = new SplFileObject( $path, 'r' );
-	$file->setFlags( SplFileObject::READ_CSV | SplFileObject::SKIP_EMPTY | SplFileObject::READ_AHEAD );
-	$file->setCsvControl( ',', '"', '' );
+	$file = fopen( $path, 'r' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- WP_Filesystem cannot read a CSV file row by row.
+	if ( false === $file ) {
+		return new WP_Error( 'ctbd_no_csv', __( 'The CSV file could not be read.', 'event-badge-designer' ) );
+	}
 
 	$header    = null;
 	$rows      = array();
 	$malformed = 0;
 
-	foreach ( $file as $row ) {
-		if ( ! is_array( $row ) || array( null ) === $row ) {
+	while ( true ) {
+		$row = fgetcsv( $file, null, ',', '"', '' );
+		if ( false === $row ) {
+			break;
+		}
+
+		// An empty line.
+		if ( array( null ) === $row ) {
 			continue;
 		}
 
@@ -104,6 +111,8 @@ function ctbd_read_csv( $path ) {
 
 		$rows[] = $row;
 	}
+
+	fclose( $file ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- Opened with fopen() above.
 
 	if ( null === $header ) {
 		return new WP_Error( 'ctbd_empty_csv', __( 'The CSV file is empty.', 'event-badge-designer' ) );
