@@ -123,28 +123,20 @@ export function defaultElements( size ) {
 }
 
 /**
- * The elements after the print size changed with a new background: those a
- * new design starts with, if nobody touched them, are laid out again.
+ * Whether the elements are those a new design starts with, untouched.
  *
  * @param {Array}  elements Elements.
- * @param {Object} oldSize  Print size before.
- * @param {Object} newSize  Print size now.
- * @return {Array} Elements.
+ * @param {Object} size     Print size.
+ * @return {boolean} True when nobody changed them.
  */
-export function relayoutDefaults( elements, oldSize, newSize ) {
-	const defaults = defaultElements( oldSize );
+export function areDefaultElements( elements, size ) {
+	const defaults = defaultElements( size );
 	const isDefault = ( element, index ) =>
 		Object.keys( defaults[ index ] ).every(
 			( key ) =>
 				key === 'id' || element[ key ] === defaults[ index ][ key ]
 		);
-	if (
-		elements.length !== defaults.length ||
-		! elements.every( isDefault )
-	) {
-		return elements;
-	}
-	return defaultElements( newSize );
+	return elements.length === defaults.length && elements.every( isDefault );
 }
 
 /**

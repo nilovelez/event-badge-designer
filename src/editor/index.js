@@ -8,6 +8,7 @@ import {
 	useRef,
 	useState,
 } from '@wordpress/element';
+import apiFetch from '@wordpress/api-fetch';
 import { __, sprintf } from '@wordpress/i18n';
 import { Notice } from '@wordpress/components';
 import { Toolbar } from './components/toolbar';
@@ -17,7 +18,7 @@ import { BackgroundSizeDialog } from './components/background-size-dialog';
 import { GenerateDialog, PreviewDialog } from './components/pdf-dialogs';
 import { useAttendees, useDesign, withNameOption } from './use-design';
 import { layoutTextBox, useFonts } from './fonts';
-import { newElement, relayoutDefaults } from './elements';
+import { areDefaultElements, defaultElements, newElement } from './elements';
 import { readPdfPageSize } from './pdf';
 import { round1 } from './geometry';
 import { sortScripts } from '../shared/scripts';
@@ -280,7 +281,7 @@ function App() {
 		redo,
 		history,
 		backgroundFile,
-		setBackgroundFile,
+		addBackgroundFile,
 		images,
 		pendingBackground,
 		addImage,
@@ -295,6 +296,7 @@ function App() {
 	// A background waiting for the organizer to confirm its print size.
 	const [ pending, setPending ] = useState( null );
 	const [ error, setError ] = useState( null );
+	const [ loadingDefault, setLoadingDefault ] = useState( false );
 	// 'preview' or 'generate' while a PDF dialog is open.
 	const [ pdfDialog, setPdfDialog ] = useState( null );
 
@@ -501,15 +503,19 @@ function App() {
 	}
 
 	function applyBackground( background, file, size, folded ) {
-		setBackgroundFile( file );
+		if ( background ) {
+			addBackgroundFile( background.id, file );
+		}
 		updateDesign( ( current ) => ( {
 			...current,
 			background,
 			size: size || current.size,
 			folded: folded === undefined ? current.folded : folded,
-			elements: size
-				? relayoutDefaults( current.elements, current.size, size )
-				: current.elements,
+			// The elements a new design starts with, laid out for the new size.
+			elements:
+				size && areDefaultElements( current.elements, current.size )
+					? defaultElements( size )
+					: current.elements,
 		} ) );
 	}
 
@@ -561,6 +567,33 @@ function App() {
 		setPending( { background, file } );
 	}
 
+	// The default background, copied to the Media Library if it is not there,
+	// with its own print size. The elements stay where they are, unless nobody
+	// changed them: then they are those of the default badge.
+	async function pickDefaultBackground() {
+		setError( null );
+		setLoadingDefault( true );
+		try {
+			const response = await apiFetch( {
+				path: '/ctbd/v1/default-background',
+				method: 'POST',
+			} );
+			const { background, size } = response.design;
+			addBackgroundFile( background.id, response.background );
+			updateDesign( ( current ) => ( {
+				...current,
+				background,
+				size,
+				elements: areDefaultElements( current.elements, current.size )
+					? response.design.elements
+					: current.elements,
+			} ) );
+		} catch ( e ) {
+			setError( e.message || String( e ) );
+		}
+		setLoadingDefault( false );
+	}
+
 	const selectBackground = () =>
 		openMediaLibrary( 'background', pickBackground );
 
@@ -608,6 +641,8 @@ function App() {
 					design={ design }
 					backgroundFile={ backgroundFile }
 					onSelectBackground={ selectBackground }
+					onDefaultBackground={ pickDefaultBackground }
+					loadingDefault={ loadingDefault }
 					attendee={ attendee }
 					fonts={ fonts }
 					layouts={ layouts }
@@ -638,6 +673,8 @@ function App() {
 					onPickImage={ pickFallbackImage }
 					onDelete={ deleteElement }
 					onSelectBackground={ selectBackground }
+					onDefaultBackground={ pickDefaultBackground }
+					loadingDefault={ loadingDefault }
 					onRemove={ () => applyBackground( null, null ) }
 				/>
 			</div>

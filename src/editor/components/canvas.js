@@ -6,6 +6,7 @@
 import { useEffect, useRef, useState } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 import { Button, Spinner, Notice } from '@wordpress/components';
+import { DefaultBackgroundButton } from './default-background-button';
 import { loadPdf } from '../pdf';
 import { HOLE_MARK_LENGTH, pageSize } from '../geometry';
 import { isPastTrim, moveElement, resizeElement } from '../elements';
@@ -244,8 +245,9 @@ function ElementBox( {
  * @param {Object}   props
  * @param {boolean}  props.missing            The design has a background, but its file was deleted.
  * @param {Function} props.onSelectBackground Opens the Media Library.
+ * @param {Element}  props.children           Other buttons.
  */
-function BackgroundNotice( { missing, onSelectBackground } ) {
+function BackgroundNotice( { missing, onSelectBackground, children } ) {
 	const message = missing
 		? __(
 				'The background file is no longer in the Media Library.',
@@ -267,6 +269,7 @@ function BackgroundNotice( { missing, onSelectBackground } ) {
 			>
 				{ __( 'Select background', 'event-badge-designer' ) }
 			</Button>
+			{ children }
 		</Notice>
 	);
 }
@@ -275,6 +278,8 @@ export function Canvas( {
 	design,
 	backgroundFile,
 	onSelectBackground,
+	onDefaultBackground,
+	loadingDefault,
 	attendee,
 	fonts,
 	layouts,
@@ -338,7 +343,13 @@ export function Canvas( {
 				<BackgroundNotice
 					missing={ !! background }
 					onSelectBackground={ onSelectBackground }
-				/>
+				>
+					<DefaultBackgroundButton
+						size="compact"
+						onClick={ onDefaultBackground }
+						loading={ loadingDefault }
+					/>
+				</BackgroundNotice>
 			) }
 			<main
 				className="ctbd-canvas"

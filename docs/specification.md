@@ -87,6 +87,7 @@ The server (`includes/attendees.php`, REST route `ctbd/v1/attendees`, administra
   - Changing the bleed keeps the size of the file, so the trim changes.
   - When a background is chosen, a dialog asks for the print size, the bleed and the badge type. It proposes the real size of a PDF, or the current width for an image. A new version of the current background, with the same proportions (within 1%), keeps the current size.
   - Without a background, the fields are free.
+- **Use default**, shown when there is no background or its file was deleted, puts the default background, copied to the Media Library if it is not there, with its own print size (100 × 150 mm, 5 mm bleed). The elements stay where they are, unless nobody changed the initial ones: then they are those of the default badge (decided by Nilo, 2026-12-22).
 - The elements a new design starts with are laid out again for the size of the first background, unless someone changed them.
 - Without a background, or when its file was deleted from the Media Library, a notice above the badge says so, with a button to choose one, and the Generate PDF dialog warns that the badges print on white. It never blocks anything: test badges can be printed without a background (decided by Nilo, 2026-12-22).
 - If the background is deleted from the Media Library, the rest of the design can still be edited and saved.
@@ -185,7 +186,7 @@ CampTix exports contain real names and email addresses.
 
 ## Public demo
 
-A Playground link anyone can open (milestone 9; the link is in `AGENTS.md`). It installs the real CampTix from `WordPress/wordcamp.org`, the WordCamp sandbox from `main` and the built plugin from `dist`, and opens the editor with a sample design on the WordCamp Europe 2025 badge background (provided by Nilo), ready to generate the PDF of 140 badges.
+A Playground link anyone can open (milestone 9; the link is in `AGENTS.md`). It installs the real CampTix from `WordPress/wordcamp.org`, the WordCamp sandbox from `main` and the built plugin from `dist`, and opens the list of badge designs, with two samples on the default badge, ready to generate the PDF of 140 badges.
 
 ## Open points
 

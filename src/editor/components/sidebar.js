@@ -21,6 +21,7 @@ import {
 } from '@wordpress/icons';
 import { MmField } from './mm-field';
 import { SizeFields } from './size-fields';
+import { DefaultBackgroundButton } from './default-background-button';
 import { AttendeesList } from './attendees-list';
 import { ElementPanel } from './element-panel';
 import { scriptById, sortScripts } from '../../shared/scripts';
@@ -43,6 +44,8 @@ function BackgroundPanel( {
 	design,
 	backgroundFile,
 	onSelectBackground,
+	onDefaultBackground,
+	loadingDefault,
 	onRemove,
 } ) {
 	const { background, size } = design;
@@ -56,9 +59,15 @@ function BackgroundPanel( {
 						'event-badge-designer'
 					) }
 				</p>
-				<Button variant="secondary" onClick={ onSelectBackground }>
-					{ __( 'Select background', 'event-badge-designer' ) }
-				</Button>
+				<div className="ctbd-button-row">
+					<Button variant="secondary" onClick={ onSelectBackground }>
+						{ __( 'Select background', 'event-badge-designer' ) }
+					</Button>
+					<DefaultBackgroundButton
+						onClick={ onDefaultBackground }
+						loading={ loadingDefault }
+					/>
+				</div>
 			</PanelBody>
 		);
 	}
@@ -132,6 +141,12 @@ function BackgroundPanel( {
 				<Button variant="secondary" onClick={ onSelectBackground }>
 					{ __( 'Replace', 'event-badge-designer' ) }
 				</Button>
+				{ ! backgroundFile && (
+					<DefaultBackgroundButton
+						onClick={ onDefaultBackground }
+						loading={ loadingDefault }
+					/>
+				) }
 				<Button variant="tertiary" isDestructive onClick={ onRemove }>
 					{ __( 'Remove', 'event-badge-designer' ) }
 				</Button>

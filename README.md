@@ -127,7 +127,6 @@ Bug reports, ideas and pull requests are welcome.
 - [pdf-lib](https://github.com/Hopding/pdf-lib) and [@pdf-lib/fontkit](https://github.com/Hopding/fontkit) (MIT), [PDF.js](https://github.com/mozilla/pdf.js) (Apache-2.0), [woff2-encoder](https://www.npmjs.com/package/woff2-encoder) (MIT).
 - QR encoder from [LadyQR](https://github.com/nilovelez/ladyqr) (GPL-2.0).
 - [Inter](https://rsms.me/inter/) by Rasmus Andersson (SIL Open Font License).
-- The demo badge background is the WordCamp Europe 2025 badge.
 
 ## License
 

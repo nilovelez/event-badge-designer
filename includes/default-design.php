@@ -133,3 +133,36 @@ function ctbd_default_badge_design( $background_id ) {
 
 	return ctbd_sanitize_design( $design );
 }
+
+/**
+ * Registers POST /wp-json/ctbd/v1/default-background, for the editor's Use
+ * default button.
+ */
+function ctbd_register_default_background_route() {
+	register_rest_route(
+		'ctbd/v1',
+		'/default-background',
+		array(
+			// POST: it may copy the background to the Media Library.
+			'methods'             => WP_REST_Server::CREATABLE,
+			'callback'            => 'ctbd_rest_default_background',
+			'permission_callback' => 'ctbd_can_edit_badges',
+		)
+	);
+}
+add_action( 'rest_api_init', 'ctbd_register_default_background_route' );
+
+/**
+ * REST callback: the default badge design, with its background in the Media
+ * Library. The editor takes from it the background and the print size, and
+ * the elements only if nobody changed its own.
+ *
+ * @return WP_REST_Response|WP_Error Like the design of a badge.
+ */
+function ctbd_rest_default_background() {
+	$id = ctbd_default_background_id();
+	if ( is_wp_error( $id ) ) {
+		return $id;
+	}
+	return rest_ensure_response( ctbd_design_response( ctbd_default_badge_design( $id ) ) );
+}
