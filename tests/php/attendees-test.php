@@ -260,5 +260,22 @@ check( 'import: missing background taken out', $cleaned['background'], null );
 check( 'import: missing image taken out', $cleaned['elements'][0], array( 'fallback' => '404', 'fallbackImage' => 0 ) );
 check( 'import: the image that is there stays', $cleaned['elements'][1], $imported['elements'][1] );
 
+// Separators and encodings of CSV files.
+function read_text( $text ) {
+	$path = tempnam( sys_get_temp_dir(), 'ctbd' );
+	file_put_contents( $path, $text );
+	$csv = ctbd_read_csv( $path );
+	unlink( $path );
+	return array( $csv['header'], $csv['rows'] );
+}
+$expected = array( array( 'Name', 'Company' ), array( array( 'Iván', 'Muñoz, S.L.' ) ) );
+check( 'csv: commas', read_text( "Name,Company\nIván,\"Muñoz, S.L.\"\n" ), $expected );
+check( 'csv: semicolons', read_text( "Name;Company\r\nIván;Muñoz, S.L.\r\n" ), $expected );
+check( 'csv: tabs', read_text( "\n\nName\tCompany\nIván\tMuñoz, S.L.\n" ), $expected );
+check( 'csv: a semicolon inside a column name', read_text( "Name,\"Company; or school; or none\"\nIván,X\n" ), array( array( 'Name', 'Company; or school; or none' ), array( array( 'Iván', 'X' ) ) ) );
+check( 'csv: one column', read_text( "Name\nIván\n" ), array( array( 'Name' ), array( array( 'Iván' ) ) ) );
+check( 'csv: Windows-1252', read_text( mb_convert_encoding( "Name;Company\nIván;Muñoz, S.L.\n", 'Windows-1252', 'UTF-8' ) ), $expected );
+check( 'csv: byte order mark', read_text( "\xEF\xBB\xBFName;Company\nIván;Muñoz, S.L.\n" ), $expected );
+
 echo $failures ? "\n$failures failed\n" : "\nAll passed\n";
 exit( $failures ? 1 : 0 );

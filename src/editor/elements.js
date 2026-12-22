@@ -123,6 +123,31 @@ export function defaultElements( size ) {
 }
 
 /**
+ * The elements after the print size changed with a new background: those a
+ * new design starts with, if nobody touched them, are laid out again.
+ *
+ * @param {Array}  elements Elements.
+ * @param {Object} oldSize  Print size before.
+ * @param {Object} newSize  Print size now.
+ * @return {Array} Elements.
+ */
+export function relayoutDefaults( elements, oldSize, newSize ) {
+	const defaults = defaultElements( oldSize );
+	const isDefault = ( element, index ) =>
+		Object.keys( defaults[ index ] ).every(
+			( key ) =>
+				key === 'id' || element[ key ] === defaults[ index ][ key ]
+		);
+	if (
+		elements.length !== defaults.length ||
+		! elements.every( isDefault )
+	) {
+		return elements;
+	}
+	return defaultElements( newSize );
+}
+
+/**
  * A new element of a type, centered in the badge.
  *
  * @param {string} type Element type.

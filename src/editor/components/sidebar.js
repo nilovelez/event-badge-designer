@@ -20,6 +20,7 @@ import {
 	grid,
 } from '@wordpress/icons';
 import { MmField } from './mm-field';
+import { SizeFields } from './size-fields';
 import { AttendeesList } from './attendees-list';
 import { ElementPanel } from './element-panel';
 import { scriptById, sortScripts } from '../../shared/scripts';
@@ -30,7 +31,6 @@ import { elementLabel, isPastTrim, moveInsideSafeArea } from '../elements';
 import {
 	LIMITS,
 	RECOMMENDED_DPI,
-	backgroundFits,
 	effectiveDpi,
 	pageSize,
 	recommendedPixels,
@@ -44,7 +44,6 @@ function BackgroundPanel( {
 	backgroundFile,
 	onSelectBackground,
 	onRemove,
-	onFixSize,
 } ) {
 	const { background, size } = design;
 
@@ -65,7 +64,6 @@ function BackgroundPanel( {
 	}
 
 	const dpi = effectiveDpi( background, size );
-	const fits = backgroundFits( background, size );
 	let detail;
 	if ( background.type === 'pdf' ) {
 		detail = sprintf(
@@ -128,32 +126,6 @@ function BackgroundPanel( {
 						recommendedPixels( size ).width,
 						recommendedPixels( size ).height
 					) }
-				</Notice>
-			) }
-			{ ! fits && (
-				<Notice
-					status="warning"
-					isDismissible={ false }
-					spokenMessage={ __(
-						'The background does not match the page with bleed, so it is stretched.',
-						'event-badge-designer'
-					) }
-				>
-					{ sprintf(
-						/* translators: 1: width, 2: height of the page with bleed, in millimeters. */
-						__(
-							'The background does not match the page with bleed (%1$s × %2$s mm), so it is stretched.',
-							'event-badge-designer'
-						),
-						pageSize( size ).width,
-						pageSize( size ).height
-					) }{ ' ' }
-					<Button variant="link" onClick={ onFixSize }>
-						{ __(
-							'Adjust the print size',
-							'event-badge-designer'
-						) }
-					</Button>
 				</Notice>
 			) }
 			<div className="ctbd-button-row">
@@ -223,36 +195,21 @@ function PastTrimNotice( { design, updateDesign } ) {
 function PrintSizePanel( { design, updateDesign } ) {
 	const { size } = design;
 	const page = pageSize( size );
-	const setSize = ( key ) => ( value ) =>
-		updateDesign( ( current ) => ( {
-			...current,
-			size: { ...current.size, [ key ]: value },
-		} ) );
 	const setFlag = ( key ) => ( value ) =>
 		updateDesign( ( current ) => ( { ...current, [ key ]: value } ) );
 
 	return (
 		<PanelBody title={ __( 'Print size', 'event-badge-designer' ) }>
-			<div className="ctbd-size-grid">
-				<MmField
-					label={ __( 'Width', 'event-badge-designer' ) }
-					value={ size.width }
-					{ ...LIMITS.width }
-					onChange={ setSize( 'width' ) }
-				/>
-				<MmField
-					label={ __( 'Height', 'event-badge-designer' ) }
-					value={ size.height }
-					{ ...LIMITS.height }
-					onChange={ setSize( 'height' ) }
-				/>
-				<MmField
-					label={ __( 'Bleed', 'event-badge-designer' ) }
-					value={ size.bleed }
-					{ ...LIMITS.bleed }
-					onChange={ setSize( 'bleed' ) }
-				/>
-			</div>
+			<SizeFields
+				background={ design.background }
+				size={ size }
+				onChange={ ( next ) =>
+					updateDesign( ( current ) => ( {
+						...current,
+						size: next,
+					} ) )
+				}
+			/>
 			<p className="ctbd-help">
 				{ sprintf(
 					/* translators: 1: width, 2: height of the page with bleed, in millimeters. */
@@ -274,7 +231,12 @@ function PrintSizePanel( { design, updateDesign } ) {
 				label={ __( 'Safe area', 'event-badge-designer' ) }
 				value={ size.safe }
 				{ ...LIMITS.safe }
-				onChange={ setSize( 'safe' ) }
+				onChange={ ( safe ) =>
+					updateDesign( ( current ) => ( {
+						...current,
+						size: { ...current.size, safe },
+					} ) )
+				}
 				help={ __(
 					'Margin inside the trim for text and images.',
 					'event-badge-designer'

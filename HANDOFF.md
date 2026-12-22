@@ -23,7 +23,7 @@ Where the work stands, so anyone can pick it up. Update it at the end of every s
 ## Next steps
 
 1. Nilo's review of the default badge design with his own background (in place since 2026-12-22; element positions in `includes/default-design.php`).
-   - Fixed the same day, from MakarandMane's feedback in #2286 (2026-12-03): the editor going blank before WordPress 7.2 when the "text is cut" notice showed or hid while the font notice was on screen (`FontNotice` needed a plain-text `spokenMessage`), and the attendee number field, too narrow for three digits. His suggestions are not decided yet: scale a PDF background proportionally, a note in the guide about exporting from Canva with bleed and no crop marks, and a documented "Name on badge" ticket question. A background per role is covered by one badge design per role.
+   - Fixed the same day, from MakarandMane's feedback in #2286 (2026-12-03): the editor going blank before WordPress 7.2 when the "text is cut" notice showed or hid while the font notice was on screen (`FontNotice` needed a plain-text `spokenMessage`), and the attendee number field, too narrow for three digits. His suggestions, decided by Nilo on 2026-12-22: the print size keeps the proportions of the background, notes in the guide about Canva and a "Name on badge" ticket question, and a background per role is covered by one badge design per role.
    - The Playground blueprints use the latest WordPress and ignore `--wp`: to test 7.0 or 7.1, use a copy of the blueprint with that version in `preferredVersions`.
 2. Nilo's review of milestones 14 to 17, already in `main`.
 3. Milestone 18, the WordPress.org directory release: done, waiting for Nilo's review (below).

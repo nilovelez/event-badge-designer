@@ -369,6 +369,19 @@ $min-height: 560px;
 	grid-template-columns: repeat(3, minmax(0, 1fr));
 	gap: 8px;
 	margin-bottom: 8px;
+
+	&.is-linked {
+		grid-template-columns: minmax(0, 1fr) 20px minmax(0, 1fr) minmax(0, 1fr);
+		column-gap: 4px;
+	}
+
+	&__link {
+		display: flex;
+		align-items: center;
+		align-self: end;
+		height: 40px;
+		color: #757575;
+	}
 }
 
 .ctbd-toggles {
@@ -427,13 +440,6 @@ $min-height: 560px;
 // Background size dialog.
 .ctbd-size-dialog {
 	max-width: 480px;
-
-	&__fields {
-		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 12px;
-		margin: 16px 0;
-	}
 
 	&__actions {
 		display: flex;

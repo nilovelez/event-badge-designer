@@ -17,7 +17,7 @@ import { BackgroundSizeDialog } from './components/background-size-dialog';
 import { GenerateDialog, PreviewDialog } from './components/pdf-dialogs';
 import { useAttendees, useDesign, withNameOption } from './use-design';
 import { layoutTextBox, useFonts } from './fonts';
-import { newElement } from './elements';
+import { newElement, relayoutDefaults } from './elements';
 import { readPdfPageSize } from './pdf';
 import { round1 } from './geometry';
 import { sortScripts } from '../shared/scripts';
@@ -507,6 +507,9 @@ function App() {
 			background,
 			size: size || current.size,
 			folded: folded === undefined ? current.folded : folded,
+			elements: size
+				? relayoutDefaults( current.elements, current.size, size )
+				: current.elements,
 		} ) );
 	}
 
@@ -553,8 +556,7 @@ function App() {
 			return;
 		}
 
-		// The dialog asks for the badge type, and for the size when the
-		// background does not fit the current page.
+		// The dialog asks for the print size and the badge type.
 		const file = { url: attachment.url, filename: attachment.filename };
 		setPending( { background, file } );
 	}
@@ -637,12 +639,6 @@ function App() {
 					onDelete={ deleteElement }
 					onSelectBackground={ selectBackground }
 					onRemove={ () => applyBackground( null, null ) }
-					onFixSize={ () =>
-						setPending( {
-							background: design.background,
-							file: backgroundFile,
-						} )
-					}
 				/>
 			</div>
 			{ pdfDialog === 'preview' && (
@@ -668,6 +664,7 @@ function App() {
 			{ pending && (
 				<BackgroundSizeDialog
 					background={ pending.background }
+					previous={ design.background }
 					size={ design.size }
 					folded={ design.folded }
 					onCancel={ () => setPending( null ) }

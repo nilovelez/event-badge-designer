@@ -216,7 +216,9 @@ function ctbd_sanitize_element( $input ) {
 /**
  * Checks the background: an attachment of an accepted type. The pixel size
  * of images comes from WordPress; the page size of a PDF comes from the
- * editor, which reads it with PDF.js.
+ * editor, which reads it with PDF.js. A background deleted from the Media
+ * Library stays as it was, so the rest of the design can still be saved
+ * while the editor asks for another one.
  *
  * @param array $input Background sent by the editor.
  * @return array|WP_Error Clean background.
@@ -225,6 +227,10 @@ function ctbd_sanitize_background( $input ) {
 	$id    = absint( $input['id'] ?? 0 );
 	$mime  = $id ? get_post_mime_type( $id ) : '';
 	$types = ctbd_background_types();
+
+	if ( $id && ! get_post( $id ) ) {
+		$mime = array_search( $input['type'] ?? '', $types, true );
+	}
 
 	if ( ! $mime || ! isset( $types[ $mime ] ) ) {
 		return new WP_Error( 'ctbd_invalid_background', __( 'The background must be a PDF, PNG or JPG file from the Media Library.', 'event-badge-designer' ), array( 'status' => 400 ) );

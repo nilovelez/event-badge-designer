@@ -117,59 +117,118 @@ export function recommendedPixels( size ) {
 }
 
 /**
- * Whether the background matches the page with bleed: a PDF page must have
- * the same size (within half a millimeter), an image the same proportions
- * (within 1%).
+ * Proportions of a background: the width of the whole file, bleed included,
+ * divided by its height.
  *
- * @param {Object} background Background from the design.
- * @param {Object} size       Print size.
- * @return {boolean} True when it fits without stretching.
+ * @param {Object|null} background Background from the design.
+ * @return {number|null} Proportions, or null without a background.
  */
-export function backgroundFits( background, size ) {
+export function backgroundRatio( background ) {
 	if ( ! background ) {
-		return true;
+		return null;
 	}
-	const page = pageSize( size );
-	if ( background.type === 'pdf' ) {
-		return (
-			Math.abs( background.pageWidth - page.width ) <= 0.5 &&
-			Math.abs( background.pageHeight - page.height ) <= 0.5
-		);
-	}
-	if ( ! background.pixelWidth || ! background.pixelHeight ) {
-		return true;
-	}
-	const imageRatio = background.pixelWidth / background.pixelHeight;
-	const pageRatio = page.width / page.height;
-	return Math.abs( imageRatio / pageRatio - 1 ) <= 0.01;
+	const isPdf = background.type === 'pdf';
+	const width = isPdf ? background.pageWidth : background.pixelWidth;
+	const height = isPdf ? background.pageHeight : background.pixelHeight;
+	return width && height ? width / height : null;
 }
 
 /**
- * Print size for a PDF background, given how much of it is bleed.
+ * Whether a print size is within limits.
  *
- * @param {Object} background PDF background with pageWidth and pageHeight.
- * @param {number} bleed      Bleed in mm.
- * @return {{width: number, height: number}} Trim size.
+ * @param {Object} size {width, height}.
+ * @return {boolean} True when it is.
  */
-export function sizeFromPdf( background, bleed ) {
+export function isValidSize( size ) {
+	return [ 'width', 'height' ].every(
+		( side ) =>
+			size[ side ] >= LIMITS[ side ].min &&
+			size[ side ] <= LIMITS[ side ].max
+	);
+}
+
+/**
+ * The print size after changing one of its fields. With a background, the
+ * width and the height are linked, so it is never stretched or cropped:
+ * changing one changes the other. The proportions are those of the whole
+ * file, which includes the bleed. Changing the bleed keeps the size of the
+ * file, so the trim changes.
+ *
+ * @param {Object|null} background Background from the design.
+ * @param {Object}      size       Print size.
+ * @param {string}      field      width, height, bleed or safe.
+ * @param {number}      value      New value, in mm.
+ * @return {Object} New print size.
+ */
+export function changeSize( background, size, field, value ) {
+	const next = { ...size, [ field ]: value };
+	const ratio = backgroundRatio( background );
+	if ( ! ratio || field === 'safe' ) {
+		return next;
+	}
+	if ( field === 'height' ) {
+		next.width = round1(
+			( value + 2 * size.bleed ) * ratio - 2 * size.bleed
+		);
+		return next;
+	}
+	if ( field === 'bleed' ) {
+		next.width = round1( size.width + 2 * ( size.bleed - value ) );
+	}
+	next.height = round1(
+		( next.width + 2 * next.bleed ) / ratio - 2 * next.bleed
+	);
+	return next;
+}
+
+/**
+ * Limits of a field of the print size: with a background, those that keep
+ * both the width and the height within theirs.
+ *
+ * @param {Object|null} background Background from the design.
+ * @param {Object}      size       Print size.
+ * @param {string}      field      width or height.
+ * @return {{min: number, max: number}} Limits, in mm.
+ */
+export function sizeLimits( background, size, field ) {
+	const { min, max } = LIMITS[ field ];
+	if ( ! backgroundRatio( background ) ) {
+		return { min, max };
+	}
+	const other = field === 'width' ? 'height' : 'width';
+	const at = ( value ) =>
+		changeSize( background, size, other, value )[ field ];
 	return {
-		width: round1( background.pageWidth - 2 * bleed ),
-		height: round1( background.pageHeight - 2 * bleed ),
+		min: Math.max( min, at( LIMITS[ other ].min ) ),
+		max: Math.min( max, at( LIMITS[ other ].max ) ),
 	};
 }
 
 /**
- * Trim height that keeps an image's proportions, given the trim width and
- * the bleed.
+ * The print size proposed for a background just chosen: the real size of a
+ * PDF, and for an image the current width. A new version of the current
+ * background, with the same proportions, keeps the current width.
  *
- * @param {Object} background Image background with pixelWidth and pixelHeight.
- * @param {number} width      Trim width in mm.
- * @param {number} bleed      Bleed in mm.
- * @return {number} Trim height in mm.
+ * @param {Object}      background Background just chosen.
+ * @param {Object|null} previous   Current background.
+ * @param {Object}      size       Current print size.
+ * @return {Object} Print size.
  */
-export function heightFromImage( background, width, bleed ) {
-	const pageHeight =
-		( ( width + 2 * bleed ) * background.pixelHeight ) /
-		background.pixelWidth;
-	return round1( pageHeight - 2 * bleed );
+export function proposedSize( background, previous, size ) {
+	const ratio = backgroundRatio( background );
+	const previousRatio = backgroundRatio( previous );
+	const sameShape =
+		previousRatio && Math.abs( ratio / previousRatio - 1 ) <= 0.01;
+	if ( background.type === 'pdf' && ! sameShape ) {
+		const real = changeSize(
+			background,
+			size,
+			'width',
+			round1( background.pageWidth - 2 * size.bleed )
+		);
+		if ( isValidSize( real ) ) {
+			return real;
+		}
+	}
+	return changeSize( background, size, 'width', size.width );
 }

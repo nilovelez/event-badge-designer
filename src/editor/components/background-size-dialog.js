@@ -1,94 +1,36 @@
 /**
- * Shown when a background is chosen, and from "Adjust the print size":
- * asks for the badge type, single or folded, and, when the background does
- * not match the current page, for the print size: for a PDF, how much of
- * its page is bleed; for an image, the trim width and the bleed (the
- * height follows its proportions).
+ * Shown when a background is chosen: asks for the print size, which always
+ * keeps the proportions of the background, how much of the file is bleed,
+ * and the badge type, single or folded.
  */
 import { useState } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 import { Button, Modal, Notice } from '@wordpress/components';
-import { MmField } from './mm-field';
 import { BadgeTypeControl } from './badge-type';
+import { SizeFields } from './size-fields';
 import {
 	LIMITS,
 	RECOMMENDED_DPI,
-	backgroundFits,
 	effectiveDpi,
-	heightFromImage,
+	isValidSize,
 	pageSize,
-	sizeFromPdf,
+	proposedSize,
 } from '../geometry';
-
-function SizeQuestion( { background, size } ) {
-	if ( background.type === 'pdf' ) {
-		return (
-			<p>
-				{ sprintf(
-					/* translators: 1: PDF page width, 2: PDF page height, 3: page width with bleed, 4: page height with bleed, all in millimeters. */
-					__(
-						'This PDF page is %1$s × %2$s mm, and the current page with bleed is %3$s × %4$s mm. How much of the PDF page is bleed?',
-						'event-badge-designer'
-					),
-					background.pageWidth,
-					background.pageHeight,
-					pageSize( size ).width,
-					pageSize( size ).height
-				) }
-			</p>
-		);
-	}
-	return (
-		<p>
-			{ sprintf(
-				/* translators: 1: image width, 2: image height, in pixels; 3: page width with bleed, 4: page height with bleed, in millimeters. */
-				__(
-					'This image is %1$s × %2$s px, a different shape from the current page with bleed (%3$s × %4$s mm). At what size will it be printed?',
-					'event-badge-designer'
-				),
-				background.pixelWidth,
-				background.pixelHeight,
-				pageSize( size ).width,
-				pageSize( size ).height
-			) }
-		</p>
-	);
-}
 
 export function BackgroundSizeDialog( {
 	background,
+	previous,
 	size,
 	folded: initialFolded,
 	onApply,
 	onCancel,
 } ) {
-	const isPdf = background.type === 'pdf';
-	// A background that already fits keeps the current size: only the badge
-	// type is asked.
-	const fits = backgroundFits( background, size );
 	const [ folded, setFolded ] = useState( !! initialFolded );
-	const [ bleed, setBleed ] = useState( size.bleed );
-	const [ width, setWidth ] = useState(
-		isPdf ? sizeFromPdf( background, size.bleed ).width : size.width
+	const [ newSize, setNewSize ] = useState( () =>
+		proposedSize( background, previous, size )
 	);
-
-	let newSize = size;
-	if ( ! fits && isPdf ) {
-		newSize = { ...size, ...sizeFromPdf( background, bleed ), bleed };
-	} else if ( ! fits ) {
-		newSize = {
-			...size,
-			width,
-			height: heightFromImage( background, width, bleed ),
-			bleed,
-		};
-	}
 	const page = pageSize( newSize );
-	const valid =
-		newSize.width >= LIMITS.width.min &&
-		newSize.width <= LIMITS.width.max &&
-		newSize.height >= LIMITS.height.min &&
-		newSize.height <= LIMITS.height.max;
+	const valid = isValidSize( newSize );
 	const dpi = effectiveDpi( background, newSize );
 
 	return (
@@ -97,32 +39,32 @@ export function BackgroundSizeDialog( {
 			onRequestClose={ onCancel }
 			className="ctbd-size-dialog"
 		>
-			{ ! fits && (
-				<>
-					<SizeQuestion background={ background } size={ size } />
-					<div className="ctbd-size-dialog__fields">
-						{ ! isPdf && (
-							<MmField
-								label={ __(
-									'Width (mm)',
-									'event-badge-designer'
-								) }
-								value={ width }
-								min={ LIMITS.width.min }
-								max={ LIMITS.width.max }
-								onChange={ setWidth }
-							/>
+			<p>
+				{ background.type === 'pdf'
+					? sprintf(
+							/* translators: 1: PDF page width, 2: PDF page height, in millimeters. */
+							__(
+								'This PDF page is %1$s × %2$s mm, bleed included. It can be printed at another size, always with the same proportions.',
+								'event-badge-designer'
+							),
+							background.pageWidth,
+							background.pageHeight
+						)
+					: sprintf(
+							/* translators: 1: image width, 2: image height, in pixels. */
+							__(
+								'This image is %1$s × %2$s px, bleed included. Choose the print size: it always keeps the proportions of the image.',
+								'event-badge-designer'
+							),
+							background.pixelWidth,
+							background.pixelHeight
 						) }
-						<MmField
-							label={ __( 'Bleed (mm)', 'event-badge-designer' ) }
-							value={ bleed }
-							min={ LIMITS.bleed.min }
-							max={ LIMITS.bleed.max }
-							onChange={ setBleed }
-						/>
-					</div>
-				</>
-			) }
+			</p>
+			<SizeFields
+				background={ background }
+				size={ newSize }
+				onChange={ setNewSize }
+			/>
 
 			<p>
 				{ sprintf(

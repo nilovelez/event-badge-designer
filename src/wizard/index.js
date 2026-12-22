@@ -186,11 +186,21 @@ function Steps( { labels, step } ) {
 	);
 }
 
-function CsvFileField( { file, onPick } ) {
+function CsvFileField( { file, onPick, setError } ) {
 	function choose() {
-		pickFile( 'csv', ( attachment ) =>
-			onPick( { id: attachment.id, filename: attachment.filename } )
-		);
+		pickFile( 'csv', ( attachment ) => {
+			if ( ! /\.csv$/i.test( attachment.filename ) ) {
+				setError(
+					__(
+						'The attendee list must be a CSV file.',
+						'event-badge-designer'
+					)
+				);
+				return;
+			}
+			setError( null );
+			onPick( { id: attachment.id, filename: attachment.filename } );
+		} );
 	}
 	return (
 		<div className="ctbd-wizard__group">
@@ -864,7 +874,11 @@ function App() {
 				onChange={ setName }
 			/>
 			{ isCsv ? (
-				<CsvFileField file={ csv } onPick={ chooseCsv } />
+				<CsvFileField
+					file={ csv }
+					onPick={ chooseCsv }
+					setError={ setError }
+				/>
 			) : (
 				filters
 			) }

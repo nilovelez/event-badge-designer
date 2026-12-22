@@ -67,6 +67,39 @@ function ctbd_excluded_questions() {
 }
 
 /**
+ * The separator of a CSV file: a comma, or the semicolon Excel writes in
+ * many languages, or a tab. It is the one the first line has most of,
+ * without counting those inside quotes, which are part of a column name.
+ *
+ * @param string $line First line with text.
+ * @return string Separator.
+ */
+function ctbd_csv_separator( $line ) {
+	$line      = preg_replace( '/"[^"]*"/', '', $line );
+	$separator = ',';
+	foreach ( array( ';', "\t" ) as $candidate ) {
+		if ( substr_count( $line, $candidate ) > substr_count( $line, $separator ) ) {
+			$separator = $candidate;
+		}
+	}
+	return $separator;
+}
+
+/**
+ * Converts text to UTF-8 when it is not: some programs, such as Excel on
+ * Windows, save CSV files in Windows-1252, where accents are other bytes.
+ *
+ * @param string $text Text of a cell.
+ * @return string Text in UTF-8.
+ */
+function ctbd_csv_utf8( $text ) {
+	if ( mb_check_encoding( $text, 'UTF-8' ) ) {
+		return $text;
+	}
+	return mb_convert_encoding( $text, 'UTF-8', 'Windows-1252' );
+}
+
+/**
  * Reads a CSV file into a header and rows of the same length.
  *
  * @param string $path File path.
@@ -82,12 +115,25 @@ function ctbd_read_csv( $path ) {
 		return new WP_Error( 'ctbd_no_csv', __( 'The CSV file could not be read.', 'event-badge-designer' ) );
 	}
 
+	$separator = ',';
+	while ( true ) {
+		$line = fgets( $file );
+		if ( false === $line ) {
+			break;
+		}
+		if ( '' !== trim( $line ) ) {
+			$separator = ctbd_csv_separator( $line );
+			break;
+		}
+	}
+	rewind( $file );
+
 	$header    = null;
 	$rows      = array();
 	$malformed = 0;
 
 	while ( true ) {
-		$row = fgetcsv( $file, null, ',', '"', '' );
+		$row = fgetcsv( $file, null, $separator, '"', '' );
 		if ( false === $row ) {
 			break;
 		}
@@ -96,6 +142,7 @@ function ctbd_read_csv( $path ) {
 		if ( array( null ) === $row ) {
 			continue;
 		}
+		$row = array_map( 'ctbd_csv_utf8', $row );
 
 		if ( null === $header ) {
 			// Drop a UTF-8 byte order mark from the first header.
