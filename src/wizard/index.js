@@ -496,20 +496,20 @@ function DefaultBadgePreview() {
 	return (
 		<svg
 			className="ctbd-wizard__preview"
-			viewBox="0 0 106 156"
-			width="106"
-			height="156"
+			viewBox="5 5 100 150"
+			width="100"
+			height="150"
 			aria-hidden="true"
 		>
-			<rect width="106" height="156" fill="#fff" />
-			<rect width="106" height="35" fill="#1c3657" />
-			<rect y="35" width="106" height="1.5" fill="#f5a361" />
-			<rect y="142.5" width="106" height="1.5" fill="#f5a361" />
-			<rect y="144" width="106" height="12" fill="#1c3657" />
-			<circle cx="53" cy="42.5" r="20" fill="#dcdcde" />
-			<rect x="26" y="72" width="54" height="7" rx="1" fill="#1e1e1e" />
-			<rect x="36" y="84" width="34" height="4" rx="1" fill="#8c8f94" />
-			<rect x="40" y="112" width="26" height="26" fill="#dcdcde" />
+			<rect width="110" height="160" fill="#f3f2ee" />
+			<path d="M0 90.3 69.7 160H0z" fill="#1a32a8" />
+			<path d="M0 116.1 43.9 160H0z" fill="#3858e9" />
+			<path d="M59.7 150h21.5l10 10H69.7z" fill="#c7d2ff" />
+			<rect x="10" y="100" width="90" height="50" rx="5" fill="#fff" />
+			<circle cx="55" cy="43" r="20" fill="#c3c4c7" />
+			<rect x="28" y="70" width="54" height="7" rx="1" fill="#1e1e1e" />
+			<rect x="38" y="83" width="34" height="4" rx="1" fill="#8c8f94" />
+			<rect x="62.5" y="107.5" width="30" height="30" fill="#c3c4c7" />
 		</svg>
 	);
 }

@@ -1,8 +1,8 @@
 <?php
 /**
  * The default badge design included in the plugin (milestone 17): a generic
- * background, default-design/background.pdf (tools/make-default-design.mjs),
- * and the elements laid out on it. The new badge wizard offers it as
+ * background, default-design/background.pdf (artwork by Nilo), and the
+ * elements laid out on it. The new badge wizard offers it as
  * Default badge.
  *
  * @package CampTix_Badge_Designer
@@ -59,9 +59,10 @@ function ctbd_default_background_id() {
 }
 
 /**
- * The default badge design: 100 × 150 mm with 3 mm bleed, the default
- * background, and the Gravatar, the first and last name and the QR code
- * where the editor places them by default (src/editor/elements.js).
+ * The default badge design: 100 × 150 mm with 5 mm bleed, the default
+ * background, the Gravatar and the first and last name above its white panel,
+ * below the mark for the lanyard hole, and the QR code on the right of the panel, aligned to its 2.5 mm grid, with
+ * room to write on the left.
  *
  * @param int $background_id Attachment ID of the default background.
  * @return array Design.
@@ -69,18 +70,20 @@ function ctbd_default_background_id() {
 function ctbd_default_badge_design( $background_id ) {
 	$design = ctbd_default_design();
 
+	$design['size']['bleed'] = 5;
+
 	$design['background'] = array(
 		'id'         => $background_id,
 		'type'       => 'pdf',
-		'pageWidth'  => 106,
-		'pageHeight' => 156,
+		'pageWidth'  => 110,
+		'pageHeight' => 160,
 	);
 	$design['elements']   = array(
 		array(
 			'id'            => 'default-gravatar',
 			'type'          => 'gravatar',
 			'x'             => 30,
-			'y'             => 19.5,
+			'y'             => 18,
 			'width'         => 40,
 			'height'        => 40,
 			'shape'         => 'round',
@@ -92,7 +95,7 @@ function ctbd_default_badge_design( $background_id ) {
 			'type'      => 'text',
 			'content'   => '{first_name}',
 			'x'         => 5,
-			'y'         => 66,
+			'y'         => 63,
 			'width'     => 90,
 			'height'    => 12,
 			'font'      => 'Inter',
@@ -107,7 +110,7 @@ function ctbd_default_badge_design( $background_id ) {
 			'type'      => 'text',
 			'content'   => '{last_name}',
 			'x'         => 5,
-			'y'         => 79.5,
+			'y'         => 76,
 			'width'     => 90,
 			'height'    => 9,
 			'font'      => 'Inter',
@@ -120,10 +123,10 @@ function ctbd_default_badge_design( $background_id ) {
 		array(
 			'id'          => 'default-qr',
 			'type'        => 'qr',
-			'x'           => 37,
-			'y'           => 109,
-			'width'       => 26,
-			'height'      => 26,
+			'x'           => 57.5,
+			'y'           => 102.5,
+			'width'       => 30,
+			'height'      => 30,
 			'transparent' => false,
 		),
 	);
