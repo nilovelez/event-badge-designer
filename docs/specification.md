@@ -88,7 +88,8 @@ The server (`includes/attendees.php`, REST route `ctbd/v1/attendees`, administra
   - When a background is chosen, a dialog asks for the print size, the bleed and the badge type. It proposes the real size of a PDF, or the current width for an image. A new version of the current background, with the same proportions (within 1%), keeps the current size.
   - Without a background, the fields are free.
 - The elements a new design starts with are laid out again for the size of the first background, unless someone changed them.
-- If the background is deleted from the Media Library, the editor says so and the rest of the design can still be edited and saved.
+- Without a background, or when its file was deleted from the Media Library, a notice above the badge says so, with a button to choose one, and the Generate PDF dialog warns that the badges print on white. It never blocks anything: test badges can be printed without a background (decided by Nilo, 2026-12-22).
+- If the background is deleted from the Media Library, the rest of the design can still be edited and saved.
 - The editor shows the effective resolution of an image background at the chosen size and warns when it is too low for print (300 dpi recommended: 1252 × 1843 px for the default size).
 - The editor shows the trim line and the safe area as guides, with the bleed dimmed; they are not printed and can be hidden.
 

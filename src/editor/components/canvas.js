@@ -5,7 +5,7 @@
  */
 import { useEffect, useRef, useState } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
-import { Button, Spinner } from '@wordpress/components';
+import { Button, Spinner, Notice } from '@wordpress/components';
 import { loadPdf } from '../pdf';
 import { HOLE_MARK_LENGTH, pageSize } from '../geometry';
 import { isPastTrim, moveElement, resizeElement } from '../elements';
@@ -237,6 +237,40 @@ function ElementBox( {
 	);
 }
 
+/**
+ * Says, above the badge, that it has no background. The badge itself stays
+ * as it would print, so a test can be printed without one.
+ *
+ * @param {Object}   props
+ * @param {boolean}  props.missing            The design has a background, but its file was deleted.
+ * @param {Function} props.onSelectBackground Opens the Media Library.
+ */
+function BackgroundNotice( { missing, onSelectBackground } ) {
+	const message = missing
+		? __(
+				'The background file is no longer in the Media Library.',
+				'event-badge-designer'
+			)
+		: __( 'This badge has no background.', 'event-badge-designer' );
+	return (
+		<Notice
+			className="ctbd-background-notice"
+			status={ missing ? 'error' : 'warning' }
+			isDismissible={ false }
+			spokenMessage={ message }
+		>
+			<span>{ message }</span>
+			<Button
+				variant="secondary"
+				size="compact"
+				onClick={ onSelectBackground }
+			>
+				{ __( 'Select background', 'event-badge-designer' ) }
+			</Button>
+		</Notice>
+	);
+}
+
 export function Canvas( {
 	design,
 	backgroundFile,
@@ -296,139 +330,134 @@ export function Canvas( {
 				/>
 			);
 		}
-	} else if ( background && ! backgroundFile ) {
-		backgroundLayer = (
-			<div className="ctbd-canvas__overlay">
-				{ __(
-					'The background file is no longer in the Media Library.',
-					'event-badge-designer'
-				) }
-			</div>
-		);
-	} else {
-		backgroundLayer = (
-			<div className="ctbd-canvas__overlay is-empty">
-				<p>{ __( 'No background yet.', 'event-badge-designer' ) }</p>
-				<Button variant="secondary" onClick={ onSelectBackground }>
-					{ __( 'Select background', 'event-badge-designer' ) }
-				</Button>
-			</div>
-		);
 	}
 
 	return (
-		<main
-			className="ctbd-canvas"
-			ref={ areaRef }
-			aria-label={ __( 'Badge canvas', 'event-badge-designer' ) }
-			onPointerDown={ () => onSelect( null ) }
-		>
-			{ scale > 0 && (
-				<div className="ctbd-canvas__page" style={ { width, height } }>
-					{ backgroundLayer }
-					{ guides && (
-						<>
-							<div
-								className="ctbd-canvas__trim"
-								title={ sprintf(
-									/* translators: 1: width, 2: height, in millimeters. */
-									__(
-										'Trim: %1$s × %2$s mm',
-										'event-badge-designer'
-									),
-									size.width,
-									size.height
-								) }
-								style={ {
-									left: mm( size.bleed ),
-									top: mm( size.bleed ),
-									width: mm( size.width ),
-									height: mm( size.height ),
-								} }
-							/>
-							<div
-								className="ctbd-canvas__safe"
-								title={ sprintf(
-									/* translators: %s: distance in millimeters. */
-									__(
-										'Safe area: %s mm inside the trim',
-										'event-badge-designer'
-									),
-									size.safe
-								) }
-								style={ {
-									left: mm( size.bleed + size.safe ),
-									top: mm( size.bleed + size.safe ),
-									width: mm(
-										Math.max(
-											0,
-											size.width - 2 * size.safe
-										)
-									),
-									height: mm(
-										Math.max(
-											0,
-											size.height - 2 * size.safe
-										)
-									),
-								} }
-							/>
-						</>
-					) }
-					<div
-						className="ctbd-canvas__elements"
-						style={ {
-							left: mm( size.bleed ),
-							top: mm( size.bleed ),
-							width: mm( size.width ),
-							height: mm( size.height ),
-						} }
-					>
-						{ design.elements.map( ( element ) => (
-							<ElementBox
-								key={ element.id }
-								element={ element }
-								scale={ scale }
-								size={ size }
-								selected={ element.id === selectedId }
-								layout={ layouts[ element.id ] }
-								onSelect={ onSelect }
-								onChange={ onChangeElement }
-								onSnap={ setSnap }
-							>
-								<ElementView
-									element={ element }
-									attendee={ attendee }
-									scale={ scale }
-									fonts={ fonts }
-									layout={ layouts[ element.id ] }
-									images={ images }
-								/>
-							</ElementBox>
-						) ) }
-						{ design.holeMark && (
-							<div
-								className="ctbd-canvas__hole"
-								title={ __(
-									'Mark for the lanyard hole',
-									'event-badge-designer'
-								) }
-								style={ {
-									left: mm( size.width / 2 ),
-									top: mm( -size.bleed ),
-									height: mm( HOLE_MARK_LENGTH + size.bleed ),
-								} }
-							/>
-						) }
-						{ snap && snap.x && (
-							<div className="ctbd-canvas__snap is-vertical" />
-						) }
-						{ snap && snap.y && (
-							<div className="ctbd-canvas__snap is-horizontal" />
-						) }
-					</div>
-				</div>
+		<div className="ctbd-canvas-column">
+			{ ! backgroundFile && (
+				<BackgroundNotice
+					missing={ !! background }
+					onSelectBackground={ onSelectBackground }
+				/>
 			) }
-		</main>
+			<main
+				className="ctbd-canvas"
+				ref={ areaRef }
+				aria-label={ __( 'Badge canvas', 'event-badge-designer' ) }
+				onPointerDown={ () => onSelect( null ) }
+			>
+				{ scale > 0 && (
+					<div
+						className="ctbd-canvas__page"
+						style={ { width, height } }
+					>
+						{ backgroundLayer }
+						{ guides && (
+							<>
+								<div
+									className="ctbd-canvas__trim"
+									title={ sprintf(
+										/* translators: 1: width, 2: height, in millimeters. */
+										__(
+											'Trim: %1$s × %2$s mm',
+											'event-badge-designer'
+										),
+										size.width,
+										size.height
+									) }
+									style={ {
+										left: mm( size.bleed ),
+										top: mm( size.bleed ),
+										width: mm( size.width ),
+										height: mm( size.height ),
+									} }
+								/>
+								<div
+									className="ctbd-canvas__safe"
+									title={ sprintf(
+										/* translators: %s: distance in millimeters. */
+										__(
+											'Safe area: %s mm inside the trim',
+											'event-badge-designer'
+										),
+										size.safe
+									) }
+									style={ {
+										left: mm( size.bleed + size.safe ),
+										top: mm( size.bleed + size.safe ),
+										width: mm(
+											Math.max(
+												0,
+												size.width - 2 * size.safe
+											)
+										),
+										height: mm(
+											Math.max(
+												0,
+												size.height - 2 * size.safe
+											)
+										),
+									} }
+								/>
+							</>
+						) }
+						<div
+							className="ctbd-canvas__elements"
+							style={ {
+								left: mm( size.bleed ),
+								top: mm( size.bleed ),
+								width: mm( size.width ),
+								height: mm( size.height ),
+							} }
+						>
+							{ design.elements.map( ( element ) => (
+								<ElementBox
+									key={ element.id }
+									element={ element }
+									scale={ scale }
+									size={ size }
+									selected={ element.id === selectedId }
+									layout={ layouts[ element.id ] }
+									onSelect={ onSelect }
+									onChange={ onChangeElement }
+									onSnap={ setSnap }
+								>
+									<ElementView
+										element={ element }
+										attendee={ attendee }
+										scale={ scale }
+										fonts={ fonts }
+										layout={ layouts[ element.id ] }
+										images={ images }
+									/>
+								</ElementBox>
+							) ) }
+							{ design.holeMark && (
+								<div
+									className="ctbd-canvas__hole"
+									title={ __(
+										'Mark for the lanyard hole',
+										'event-badge-designer'
+									) }
+									style={ {
+										left: mm( size.width / 2 ),
+										top: mm( -size.bleed ),
+										height: mm(
+											HOLE_MARK_LENGTH + size.bleed
+										),
+									} }
+								/>
+							) }
+							{ snap && snap.x && (
+								<div className="ctbd-canvas__snap is-vertical" />
+							) }
+							{ snap && snap.y && (
+								<div className="ctbd-canvas__snap is-horizontal" />
+							) }
+						</div>
+					</div>
+				) }
+			</main>
+		</div>
 	);
 }

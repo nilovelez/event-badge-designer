@@ -236,6 +236,34 @@ $min-height: 560px;
 }
 
 // Canvas.
+.ctbd-canvas-column {
+	display: flex;
+	flex: 1 1 auto;
+	flex-direction: column;
+	min-width: 0;
+}
+
+// Above the badge, never over it.
+.components-notice.ctbd-background-notice {
+	flex: none;
+	margin: 0;
+	border-width: 0 0 1px;
+	border-radius: 0;
+
+	.components-notice__content {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 8px 16px;
+		margin: 0;
+	}
+
+	// White, or the button would take the color of the notice.
+	.components-button.is-secondary {
+		background: #fff;
+	}
+}
+
 .ctbd-canvas {
 	position: relative;
 	display: flex;
@@ -243,6 +271,7 @@ $min-height: 560px;
 	justify-content: center;
 	flex: 1 1 auto;
 	min-width: 0;
+	min-height: 0;
 	overflow: hidden;
 	background: $canvas;
 
@@ -370,16 +399,9 @@ $min-height: 560px;
 	gap: 8px;
 	margin-bottom: 8px;
 
-	// The arrows some browsers add on hover cover the decimals. The arrow
-	// keys still work.
+	// Room for the arrows that change the number, next to the decimals.
 	input[type="number"] {
-		appearance: textfield;
-
-		&::-webkit-inner-spin-button,
-		&::-webkit-outer-spin-button {
-			appearance: none;
-			margin: 0;
-		}
+		padding-right: 4px;
 	}
 
 	// A line under the width and the height, with the chain in the middle
