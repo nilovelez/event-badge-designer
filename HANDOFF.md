@@ -30,21 +30,20 @@ Where the work stands, so anyone can pick it up. Update it at the end of every s
 4. Nilo's review of milestones 9 to 13, still pending, and presenting milestone 10.
 ### Directory release (milestone 18)
 
-`main` and `development` are the same since 2026-12-22, and the public demo and the guide are published from it. The tag `1.0.0` still points to the first version of that day (`69db2ed`): no zip was sent, so it moves to the final one.
+`development` was merged into `main` on 2026-12-23, and the public demo and the guide are published from it. The tag `1.0.0` still points to the first version of that day (`69db2ed`): no zip was sent, so it moves to the final one.
 
 Tested on 2026-12-22 with the zip on WordPress 7.2 and 7.0, with and without CampTix: editor, PDF, CSV files, list actions, export and import, permissions, uninstall. Plugin Check 2.2.0 is clean.
 
-Done on 2026-12-23, waiting for Nilo's review: the seven directory screenshots and the banner, on a site without CampTix and with the test user Manolito (Manuel Stone); `readme.txt`, with the CSV file first and CampTix as an integration; and `assets/blueprints/blueprint.json`, for the Live Preview button of the directory. The blueprint was tested with the plugin zip in place of the directory download, which can only be tested once the plugin is published. The scripts are `make.py` and `dir2.mjs`, in `test-data/scripts/`.
+Done on 2026-12-23: the seven directory screenshots and the banner, on a site without CampTix and with the test user Manolito (Manuel Stone); `readme.txt`, with the CSV file first and CampTix as an integration; and `assets/blueprints/blueprint.json`, for the Live Preview button of the directory. The blueprint was tested with the plugin zip in place of the directory download, which can only be tested once the plugin is published. The scripts are `make.py` and `dir2.mjs`, in `test-data/scripts/`.
 
-Also done that day, waiting for the same review: the screenshots of the guide, on a site without CampTix and with the default background without the logo, and a second set in `guide/images/camptix/`, with CampTix and the logo, for the WordCamp handbooks (not linked from the guide). Only the first step of a new design is shown with CampTix in the guide, for the ticket types and the flags. The scripts are `guide.py` and `shots2.mjs`, in `test-data/scripts/`. `guide/images/editor.webp` never changes: the issue #2286 shows it from GitHub Pages. The guide and the README use `editor-overview.webp`.
+Also done that day: the screenshots of the guide, on a site without CampTix and with the default background without the logo, and a second set in `guide/images/camptix/`, with CampTix and the logo, for the WordCamp handbooks (not linked from the guide). Only the first step of a new design is shown with CampTix in the guide, for the ticket types and the flags. The scripts are `guide.py` and `shots2.mjs`, in `test-data/scripts/`. `guide/images/editor.webp` never changes: the issue #2286 shows it from GitHub Pages. The guide and the README use `editor-overview.webp`.
 
 The default backgrounds have 3 mm of bleed since 2026-12-23 (5 mm before), like a new design and what the guide says: 106 × 156 mm files, the same artwork, and every screenshot taken again. Their source is `assets-src/default_background.ai`. The JPG previews are still those of the 5 mm version, on purpose (Nilo): they look the same.
 
-Nilo tested the public demo and its PDF files in Firefox (Windows) and Safari (Mac) that day: all fine.
+Nilo tested the public demo and its PDF files in Firefox (Windows) and Safari (Mac) that day: all fine. Nilo also printed a badge, cut it and hung it from a lanyard: the cut, the hole mark and the QR code, read with a phone, are fine.
 
 Then:
 
-- Nilo tests a print on paper.
 - With Nilo's OK: make the 1.0.0 zip again, Plugin Check, merge into `main` and move the `1.0.0` tag.
 - Nilo tells the Plugins team about the new name and submits the zip to the directory.
 - After the approval: the first SVN commit (see "Releases" in `AGENTS.md`). Then the demo can install the plugin from the directory and the `dist` branch can go.
