@@ -194,7 +194,7 @@ function ctbd_default_badge_lines() {
 }
 
 /**
- * The default badge design: 100 × 150 mm with 5 mm bleed, the default
+ * The default badge design: 100 × 150 mm with 3 mm bleed, the default
  * background, the Gravatar and the first and last name above its white panel,
  * below the mark for the lanyard hole, and the QR code at the bottom right of
  * the panel. With CampTix, also the job title and the location at the top of
@@ -206,13 +206,13 @@ function ctbd_default_badge_lines() {
 function ctbd_default_badge_design( $background_id ) {
 	$design = ctbd_default_design();
 
-	$design['size']['bleed'] = 5;
+	$design['size']['bleed'] = 3;
 
 	$design['background'] = array(
 		'id'         => $background_id,
 		'type'       => 'pdf',
-		'pageWidth'  => 110,
-		'pageHeight' => 160,
+		'pageWidth'  => 106,
+		'pageHeight' => 156,
 	);
 
 	$text = array(
