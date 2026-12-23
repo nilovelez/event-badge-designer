@@ -70,7 +70,7 @@ The project follows the `wp-agentic-workflow` skill (https://github.com/nilovele
 2. `npm run release` makes `event-badge-designer-<version>.zip` (ignored by Git). It stops if something does not match.
 3. Plugin Check on the extracted zip. On Windows it fails in the Playground CLI (WordPress/wordpress-playground#4998); use the Studio site: `studio wp --path <site> plugin check <extracted folder> --include-experimental`.
 4. With Nilo's OK: merge into `main` and tag the version in Git.
-5. Once the plugin is in the directory: `trunk/` and `tags/<version>/` get the zip's files, and the SVN `assets/` folder gets the repo's `assets/`. Only finished versions, also in `trunk`: WordCamp.org may load it. An agent prepares it; Nilo makes the SVN commit.
+5. Once the plugin is in the directory: `trunk/` and `tags/<version>/` get the zip's files, and the SVN `assets/` folder gets the repo's `assets/`. `trunk` and the tag always go together, with the same tested files: WordCamp.org loads the plugin from `trunk` (confirmed by bor0), so nothing unfinished ever goes there. An agent prepares it; Nilo makes the SVN commit.
 
 ### Test sites
 
