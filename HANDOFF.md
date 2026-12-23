@@ -30,7 +30,7 @@ Where the work stands, so anyone can pick it up. Update it at the end of every s
 4. Nilo's review of milestones 9 to 13, still pending, and presenting milestone 10.
 ### Directory release (milestone 18)
 
-`development` was merged into `main` on 2026-12-23, and the public demo and the guide are published from it. The tag `1.0.0` still points to the first version of that day (`69db2ed`): no zip was sent, so it moves to the final one.
+`development` was merged into `main` on 2026-12-23, and the public demo and the guide are published from it. The tag `1.0.0` was moved that day to the final version (`c28bb5d`), and the zip made from it, tested and clean in Plugin Check, is the one to submit.
 
 Tested on 2026-12-22 with the zip on WordPress 7.2 and 7.0, with and without CampTix: editor, PDF, CSV files, list actions, export and import, permissions, uninstall. Plugin Check 2.2.0 is clean.
 
@@ -44,8 +44,7 @@ Nilo tested the public demo and its PDF files in Firefox (Windows) and Safari (M
 
 Then:
 
-- With Nilo's OK: make the 1.0.0 zip again, Plugin Check, merge into `main` and move the `1.0.0` tag.
-- Nilo tells the Plugins team about the new name and submits the zip to the directory.
+- Nilo submits the zip to the directory, saying in the additional information that it is a community plugin, as agreed with the Plugins team.
 - After the approval: the first SVN commit (see "Releases" in `AGENTS.md`). Then the demo can install the plugin from the directory and the `dist` branch can go.
 
 The guide stays as one for both cases for now. If it is split, this one is the plugin's, and the part about CampTix goes to the WordCamp handbooks (Nilo, 2026-12-22).
