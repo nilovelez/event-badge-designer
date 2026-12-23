@@ -30,7 +30,7 @@ This file is the single source of working rules for any agent or person picking 
 | `src/editor/` | The badge editor (Badges admin page). |
 | `src/shared/` | Code shared by the editor and the PDF generator: text layout, QR codes, Gravatar URLs. |
 | `tools/` | Build helpers, `make-release.mjs` (`npm run release`, the release zip) and `make-fixtures.mjs` for the test backgrounds. |
-| `assets/`, `assets-src/` | Icon, banner and screenshots of the WordPress.org page, and the page, script and badge layout (`badge-design.json`, by Nilo) they are made with. Not in the zip: they go to the `assets/` folder of the SVN. |
+| `assets/`, `assets-src/` | Icon, banner and screenshots of the WordPress.org page, `blueprints/blueprint.json` (the Playground of its Live Preview button: no CampTix, a CSV file with 30 attendees written in the blueprint, and one badge design), and the page, script and badge layout (`badge-design.json`, by Nilo) they are made with. Not in the zip: they go to the `assets/` folder of the SVN. |
 | `tests/` | Test fixtures, all invented (backgrounds, a WOFF2 font), PHP tests (`php tests/php/attendees-test.php`) and JavaScript tests (`npm run test:js`, after `npm run fetch-test-fonts` downloads the Noto fonts into the ignored `tests/fonts/`). |
 | `test-data/` | Real CampTix exports for testing. Ignored by Git: never commit them. |
 | `sample-data/` | `attendees-sample.csv`, the sample attendee list linked from the new badge wizard and included in the plugin: invented except for Matt Mullenweg's public email address and username. The only CSV allowed in Git. |
@@ -70,7 +70,7 @@ The project follows the `wp-agentic-workflow` skill (https://github.com/nilovele
 2. `npm run release` makes `event-badge-designer-<version>.zip` (ignored by Git). It stops if something does not match.
 3. Plugin Check on the extracted zip. On Windows it fails in the Playground CLI (WordPress/wordpress-playground#4998); use the Studio site: `studio wp --path <site> plugin check <extracted folder> --include-experimental`.
 4. With Nilo's OK: merge into `main` and tag the version in Git.
-5. Once the plugin is in the directory: `trunk/` and `tags/<version>/` get the zip's files, and the SVN `assets/` folder gets the repo's `assets/`. `trunk` and the tag always go together, with the same tested files: WordCamp.org loads the plugin from `trunk` (confirmed by bor0), so nothing unfinished ever goes there. An agent prepares it; Nilo makes the SVN commit.
+5. Once the plugin is in the directory: `trunk/` and `tags/<version>/` get the zip's files, and the SVN `assets/` folder gets the repo's `assets/`, with `blueprints/`. The Live Preview button shows only to committers until Nilo makes it public in the Advanced view of the plugin's page. `trunk` and the tag always go together, with the same tested files: WordCamp.org loads the plugin from `trunk` (confirmed by bor0), so nothing unfinished ever goes there. An agent prepares it; Nilo makes the SVN commit.
 
 ### Test sites
 

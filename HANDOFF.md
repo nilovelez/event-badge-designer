@@ -34,14 +34,14 @@ Where the work stands, so anyone can pick it up. Update it at the end of every s
 
 Tested on 2026-12-22 with the zip on WordPress 7.2 and 7.0, with and without CampTix: editor, PDF, CSV files, list actions, export and import, permissions, uninstall. Plugin Check 2.2.0 is clean.
 
-Next session, all the preparation for the directory (asked for by Nilo):
+Done on 2026-12-23, waiting for Nilo's review: the seven directory screenshots and the banner, on a site without CampTix and with the test user Manolito (Manuel Stone); `readme.txt`, with the CSV file first and CampTix as an integration; and `assets/blueprints/blueprint.json`, for the Live Preview button of the directory. The blueprint was tested with the plugin zip in place of the directory download, which can only be tested once the plugin is published. The scripts are `make.py` and `dir2.mjs`, in `test-data/scripts/`.
 
-- The images: directory screenshots, banner, icon and the screenshots of the guide. The current ones, with the test user Manolito (Manuel Stone), are provisional: they do not show the linked size, the background notice or the previews.
-  - Directory, banner and guide: the default background without the WordPress logo (a site without CampTix).
+Left, after that review:
+
+- The screenshots of the guide, still provisional:
+  - Guide: the default background without the WordPress logo (a site without CampTix).
   - A second set with the logo, on a site with CampTix, to document it for WordCamp organizers.
   - `guide/images/editor.webp` never changes: the issue #2286 shows it from GitHub Pages. The guide and the README use `editor-overview.webp`.
-- Review `readme.txt`.
-- `README.md` links to the CampTix page of the directory, which is closed.
 
 Then:
 
