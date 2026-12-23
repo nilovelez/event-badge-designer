@@ -38,9 +38,13 @@ Done on 2026-12-23, waiting for Nilo's review: the seven directory screenshots a
 
 Also done that day, waiting for the same review: the screenshots of the guide, on a site without CampTix and with the default background without the logo, and a second set in `guide/images/camptix/`, with CampTix and the logo, for the WordCamp handbooks (not linked from the guide). Only the first step of a new design is shown with CampTix in the guide, for the ticket types and the flags. The scripts are `guide.py` and `shots2.mjs`, in `test-data/scripts/`. `guide/images/editor.webp` never changes: the issue #2286 shows it from GitHub Pages. The guide and the README use `editor-overview.webp`.
 
+The default backgrounds have 3 mm of bleed since 2026-12-23 (5 mm before), like a new design and what the guide says: 106 × 156 mm files, the same artwork, and every screenshot taken again. Their source is `assets-src/default_background.ai`. The JPG previews are still those of the 5 mm version, on purpose (Nilo): they look the same.
+
+Nilo tested the public demo and its PDF files in Firefox (Windows) and Safari (Mac) that day: all fine.
+
 Then:
 
-- Nilo tests Safari, Firefox and a print on paper.
+- Nilo tests a print on paper.
 - With Nilo's OK: make the 1.0.0 zip again, Plugin Check, merge into `main` and move the `1.0.0` tag.
 - Nilo tells the Plugins team about the new name and submits the zip to the directory.
 - After the approval: the first SVN commit (see "Releases" in `AGENTS.md`). Then the demo can install the plugin from the directory and the `dist` branch can go.
