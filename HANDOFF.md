@@ -36,12 +36,7 @@ Tested on 2026-12-22 with the zip on WordPress 7.2 and 7.0, with and without Cam
 
 Done on 2026-12-23, waiting for Nilo's review: the seven directory screenshots and the banner, on a site without CampTix and with the test user Manolito (Manuel Stone); `readme.txt`, with the CSV file first and CampTix as an integration; and `assets/blueprints/blueprint.json`, for the Live Preview button of the directory. The blueprint was tested with the plugin zip in place of the directory download, which can only be tested once the plugin is published. The scripts are `make.py` and `dir2.mjs`, in `test-data/scripts/`.
 
-Left, after that review:
-
-- The screenshots of the guide, still provisional:
-  - Guide: the default background without the WordPress logo (a site without CampTix).
-  - A second set with the logo, on a site with CampTix, to document it for WordCamp organizers.
-  - `guide/images/editor.webp` never changes: the issue #2286 shows it from GitHub Pages. The guide and the README use `editor-overview.webp`.
+Also done that day, waiting for the same review: the screenshots of the guide, on a site without CampTix and with the default background without the logo, and a second set in `guide/images/camptix/`, with CampTix and the logo, for the WordCamp handbooks (not linked from the guide). Only the first step of a new design is shown with CampTix in the guide, for the ticket types and the flags. The scripts are `guide.py` and `shots2.mjs`, in `test-data/scripts/`. `guide/images/editor.webp` never changes: the issue #2286 shows it from GitHub Pages. The guide and the README use `editor-overview.webp`.
 
 Then:
 

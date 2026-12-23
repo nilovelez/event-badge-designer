@@ -188,8 +188,8 @@ th { background: var(--soft); }
 <p class="lead">Design your attendee badges in wp-admin, place the attendees' names, Gravatars and QR codes over your own artwork, and get one print-ready PDF for the print shop. The PDF is made in your browser: no extra software, no spreadsheets, no scripts.</p>
 
 <figure>
-	<a href="images/editor-overview.webp"><img src="images/editor-overview.webp" alt="The Badge Designer editor in wp-admin: a WordCamp Europe badge with Manuel Stone's photo, name, job title and QR code, the toolbar on top and the settings sidebar on the right." width="1440" height="900"></a>
-	<figcaption>The editor, under Tickets › Badge Designer, showing the first attendee of the demo site.</figcaption>
+	<a href="images/editor-overview.webp"><img src="images/editor-overview.webp" alt="The Badge Designer editor in wp-admin: the default badge with Manuel Stone's photo, name, job title, city and QR code, the toolbar on top and the settings sidebar on the right." width="1440" height="900"></a>
+	<figcaption>The editor, showing the first attendee. On a site with CampTix it is under Tickets › Badge Designer; on any other site, as here, under Badge Designer.</figcaption>
 </figure>
 
 <div class="note">
@@ -227,7 +227,7 @@ th { background: var(--soft); }
 <h2 id="designs">Your badge designs</h2>
 <p>A badge design holds the background, the layout and the attendee list of your badges. One is usually enough: add more only if some attendees, such as volunteers or organizers, need a different badge. They are all listed in <strong>Tickets › Badge Designer</strong>, or in <strong>Badge Designer</strong> in the main menu on a site without CampTix.</p>
 <figure>
-	<a href="images/list.webp"><img src="images/list.webp" alt="The Badge Designs list, with two designs, Organizers &amp; Volunteers and Attendees, and for each one which attendees it is for, how many they are and when it was last modified." loading="lazy"></a>
+	<a href="images/list.webp"><img src="images/list.webp" alt="The Badge Designs list, with two designs, Speakers &amp; Volunteers and Attendees, and for each one which attendees it is for, how many they are and when it was last modified." loading="lazy"></a>
 </figure>
 <p>Under each title you can edit the design, change its data source (which attendees get it), duplicate it or move it to the trash.</p>
 
@@ -238,7 +238,7 @@ th { background: var(--soft); }
 	<li><strong>Background:</strong> the default badge, included with the plugin and ready to print, or your own artwork, which you can also choose later in the editor.</li>
 </ol>
 <figure>
-	<a href="images/wizard-attendees.webp"><img src="images/wizard-attendees.webp" alt="The first step of a new badge design: the title, the ticket types and the admin flags as checkboxes, and how many attendees get the badge." loading="lazy"></a>
+	<a href="images/wizard-attendees.webp"><img src="images/wizard-attendees.webp" alt="The first step of a new badge design on a site with CampTix: the title, the ticket types and the admin flags as checkboxes, and how many attendees get the badge." loading="lazy"></a>
 </figure>
 <figure>
 	<a href="images/wizard-background.webp"><img src="images/wizard-background.webp" alt="The background step: Default badge, selected, with a small picture of it, and Your own background." loading="lazy"></a>
@@ -255,7 +255,7 @@ th { background: var(--soft); }
 	<li>The columns can be separated by commas, semicolons (as Excel does in many languages) or tabs.</li>
 </ul>
 <figure>
-	<a href="images/wizard-columns.webp"><img src="images/wizard-columns.webp" alt="The Columns step with the sample file: each column, its value in the first row, and what it is used as: purchase date, ticket type, first name, last name, email address, WordPress.org username, and two variables." loading="lazy"></a>
+	<a href="images/wizard-columns.webp"><img src="images/wizard-columns.webp" alt="The Columns step with a file called attendees.csv: each column, its value in the first row, and what it is used as: purchase date, ticket type, first name, last name, email address, WordPress.org username, and two variables, job title and city; below, the ticket types." loading="lazy"></a>
 </figure>
 <p>To update the list, choose a newer file in <strong>Data source</strong>: the columns with the same name keep their use.</p>
 <div class="warning">
@@ -298,7 +298,7 @@ th { background: var(--soft); }
 <h3 id="background-upload">Choose the background</h3>
 <p>In the <strong>Document</strong> tab, open <strong>Background</strong> and choose the file from the Media Library (or upload it there). <strong>Use default</strong> puts the default badge background, included with the plugin (with the WordPress logo on sites with CampTix), with its own print size; your elements stay where they are.</p>
 <figure class="is-narrow">
-	<a href="images/panel-background.webp"><img src="images/panel-background.webp" alt="The Background panel with demo-background.pdf, PDF vector, 112.5 × 159.2 mm, and the Replace and Remove buttons." loading="lazy"></a>
+	<a href="images/panel-background.webp"><img src="images/panel-background.webp" alt="The Background panel with a small picture of the default background, badge-designer-default-background.pdf, PDF vector, 110 × 160 mm, and the Replace and Remove buttons." loading="lazy"></a>
 </figure>
 <p>The editor then asks for the print size, how much of the file is bleed, and the badge type, single or folded:</p>
 <ul>
@@ -323,7 +323,7 @@ th { background: var(--soft); }
 	<li>If you make the badge smaller and some elements end up past its edge, they are marked in red and listed in the <strong>Print size</strong> and <strong>Elements</strong> panels. <strong>Move them inside</strong> brings them back within the safe area; an element wider than the safe area is centered on the badge.</li>
 </ul>
 <figure class="is-narrow">
-	<a href="images/panel-print-size.webp"><img src="images/panel-print-size.webp" alt="The Print size panel: width 102.5, height 149.2, bleed 5, the badge type Single or Folded, safe area 8.5, and the toggles Crop marks in the PDF and Show trim and safe area." loading="lazy"></a>
+	<a href="images/panel-print-size.webp"><img src="images/panel-print-size.webp" alt="The Print size panel: width 100 and height 150, linked by a chain, bleed 5, the badge type Single or Folded, safe area 5, and the toggles Crop marks in the PDF, Mark for the lanyard hole and Show trim and safe area." loading="lazy"></a>
 </figure>
 
 <h2 id="elements">Add and arrange elements</h2>
@@ -339,7 +339,7 @@ th { background: var(--soft); }
 </ul>
 <p>The <strong>Elements</strong> panel lists them from the top layer down. Use the arrows to bring an element forward or send it backward, and the bin to delete it.</p>
 <figure class="is-narrow">
-	<a href="images/panel-elements.webp"><img src="images/panel-elements.webp" alt="The Elements panel listing the QR code, the job title and country text, the last name, the first name and the Gravatar, each with arrows to change its layer and a delete button." loading="lazy"></a>
+	<a href="images/panel-elements.webp"><img src="images/panel-elements.webp" alt="The Elements panel listing the city, the job title, the QR code, the last name, the first name and the Gravatar, each with arrows to change its layer and a delete button." loading="lazy"></a>
 </figure>
 
 <h2 id="text">Text boxes</h2>
@@ -441,7 +441,7 @@ th { background: var(--soft); }
 <p>The canvas shows one attendee at a time, starting with the first one who has a WordPress.org username. Use the arrows in the toolbar, <kbd>Page Up</kbd> and <kbd>Page Down</kbd>, or type a number, to go through them: very long names, attendees without a Gravatar or without a username, empty answers.</p>
 <p>The <strong>Attendees</strong> panel sums it up: how many attendees there are, the option to fix names written in all caps or all lowercase, how many have no WordPress.org username, and which ones have text that is cut. <strong>View list</strong> shows them all in a table.</p>
 <figure class="is-narrow">
-	<a href="images/panel-attendees.webp"><img src="images/panel-attendees.webp" alt="The Attendees panel: 118 attendees in purchase order, the Fix names written in all caps or all lowercase toggle with 16 attendees written that way, 47 without a WordPress.org username, source CampTix, a warning listing the attendee with text that is cut, the Other scripts table (Japanese printed with Noto Sans JP in green; Chinese, Tamil and Hebrew with the font to install), a warning listing the 3 attendees whose characters no installed font can print, and the View list button." loading="lazy"></a>
+	<a href="images/panel-attendees.webp"><img src="images/panel-attendees.webp" alt="The Attendees panel: 105 attendees in purchase order, the Fix names written in all caps or all lowercase toggle with 7 attendees written that way, 17 without a WordPress.org username, source attendees.csv, a warning listing the attendee with text that is cut, the Other scripts table (Japanese printed with Noto Sans JP in green; Chinese, Tamil and Hebrew with the font to install), a warning listing the 3 attendees whose characters no installed font can print, and the View list button." loading="lazy"></a>
 </figure>
 <p>Only paid tickets get a badge. Tickets bought for someone who has not filled in their details yet are left out until they do.</p>
 
@@ -450,13 +450,13 @@ th { background: var(--soft); }
 <h3 id="preview">Preview one badge</h3>
 <p><strong>Preview badge</strong> makes the PDF of the attendee on screen and shows it, exactly as the print shop will get it, crop marks included. Download it to print a test copy.</p>
 <figure class="is-dialog">
-	<a href="images/preview.webp"><img src="images/preview.webp" alt="The Preview dialog showing the one-page PDF of Manuel Stone's badge with crop marks, 124.5 × 171.2 mm." loading="lazy"></a>
+	<a href="images/preview.webp"><img src="images/preview.webp" alt="The Preview dialog showing the one-page PDF of Manuel Stone's badge with crop marks, 122 × 172 mm." loading="lazy"></a>
 </figure>
 
 <h3 id="generate">Generate all the badges</h3>
 <p><strong>Generate PDF</strong> makes one PDF with one page per attendee. Before you start, it tells you how many badges there are, the page size, and how many have no QR code or have text that is cut.</p>
 <figure class="is-dialog">
-	<a href="images/generate.webp"><img src="images/generate.webp" alt="The Generate PDF dialog: pages All (1–118) or A range, and the summary: 118 badges, 124.5 × 171.2 mm pages with crop marks, 47 without a QR code, 1 with text that is cut, 3 with characters the font cannot print." loading="lazy"></a>
+	<a href="images/generate.webp"><img src="images/generate.webp" alt="The Generate PDF dialog: pages All (1–105) or A range, and the summary: 105 badges, 122 × 172 mm pages with crop marks, 17 without a QR code, 1 with text that is cut, 3 with characters the font cannot print." loading="lazy"></a>
 </figure>
 <ul>
 	<li>It runs in your browser and shows its progress; you can cancel it. About 140 badges take a few seconds and make an 11 MB file. Most of the time goes into downloading the Gravatars, so a big event with a slow connection may take a minute.</li>
