@@ -15,7 +15,7 @@ This file is the single source of working rules for any agent or person picking 
 | `HANDOFF.md` | Current state, next steps and how to resume. Keep it up to date. |
 | `README.md` | Project overview for GitHub. |
 | `docs/` | Project documentation: specification, milestones, decisions, backlog. |
-| `guide/` | User guide for organizers and testers: one HTML page with its screenshots, published to GitHub Pages by `.github/workflows/pages.yml` (https://nilovelez.github.io/event-badge-designer/). Meant to become part of the WordCamp Organizer Handbook. |
+| `guide/` | User guide for organizers and testers: one HTML page with its screenshots, made on a site without CampTix (`images/camptix/` has the same ones on a site with CampTix and the WordPress logo, for the WordCamp handbooks, not linked yet), published to GitHub Pages by `.github/workflows/pages.yml` (https://nilovelez.github.io/event-badge-designer/). Meant to become part of the WordCamp Organizer Handbook. |
 | `guppy/` | Project status published to Guppy (see below). |
 | `blueprint.json` | WordPress Playground blueprint for the test site without CampTix: it uploads the newest CSV in `test-data/` to the Media Library, to pick in the new badge wizard. |
 | `sandbox/` | WordCamp sandbox: a Playground blueprint with the real CampTix from `WordPress/wordcamp.org` and a must-use plugin with invented tickets, questions and attendees (the first one is Matt Mullenweg, with his public email address and username, for a real Gravatar and QR code), some invented attendees with names in other scripts (Japanese, Korean, Hindi, Arabic and others, to show the font check) and Noto Sans JP installed in the Font Library, inactive (both blueprints download it from Google Fonts), and two sample badge designs on the default badge of the plugin, with the job title and the location added. Both blueprints also install CampTix Admin Flags, and the sandbox flags some attendees (Volunteer, Organizer). `demo-blueprint.json` is the public demo. Development only. |
@@ -30,11 +30,11 @@ This file is the single source of working rules for any agent or person picking 
 | `src/editor/` | The badge editor (Badges admin page). |
 | `src/shared/` | Code shared by the editor and the PDF generator: text layout, QR codes, Gravatar URLs. |
 | `tools/` | Build helpers, `make-release.mjs` (`npm run release`, the release zip) and `make-fixtures.mjs` for the test backgrounds. |
-| `assets/`, `assets-src/` | Icon, banner and screenshots of the WordPress.org page, and the page, script and badge layout (`badge-design.json`, by Nilo) they are made with. Not in the zip: they go to the `assets/` folder of the SVN. |
+| `assets/`, `assets-src/` | Icon, banner and screenshots of the WordPress.org page, `blueprints/blueprint.json` (the Playground of its Live Preview button: no CampTix, a CSV file with 30 attendees written in the blueprint, and one badge design), and the page, script and badge layout (`badge-design.json`, by Nilo) they are made with. Not in the zip: they go to the `assets/` folder of the SVN. |
 | `tests/` | Test fixtures, all invented (backgrounds, a WOFF2 font), PHP tests (`php tests/php/attendees-test.php`) and JavaScript tests (`npm run test:js`, after `npm run fetch-test-fonts` downloads the Noto fonts into the ignored `tests/fonts/`). |
 | `test-data/` | Real CampTix exports for testing. Ignored by Git: never commit them. |
 | `sample-data/` | `attendees-sample.csv`, the sample attendee list linked from the new badge wizard and included in the plugin: invented except for Matt Mullenweg's public email address and username. The only CSV allowed in Git. |
-| `default-design/` | The background of the default badge design offered in the new badge wizard, included in the plugin: `background-camptix.pdf`, with the WordPress logo, on sites with CampTix, and `background.pdf`, without it, on the others. The JPG next to each one is its preview image, made with `tools/make-default-previews.mjs`: make them again if the artwork changes. Artwork by Nilo: 100 × 150 mm plus 5 mm bleed, vector. |
+| `default-design/` | The background of the default badge design offered in the new badge wizard, included in the plugin: `background-camptix.pdf`, with the WordPress logo, on sites with CampTix, and `background.pdf`, without it, on the others. The JPG next to each one is its preview image, made with `tools/make-default-previews.mjs`: make them again if the artwork changes. Artwork by Nilo: 100 × 150 mm plus 3 mm bleed, vector; its Illustrator source is `assets-src/default_background.ai`. |
 
 Everything an agent needs to resume the work lives in this repository. Do not rely on local memory, chat history or files outside the repo: if something matters, write it here.
 
@@ -70,7 +70,7 @@ The project follows the `wp-agentic-workflow` skill (https://github.com/nilovele
 2. `npm run release` makes `event-badge-designer-<version>.zip` (ignored by Git). It stops if something does not match.
 3. Plugin Check on the extracted zip. On Windows it fails in the Playground CLI (WordPress/wordpress-playground#4998); use the Studio site: `studio wp --path <site> plugin check <extracted folder> --include-experimental`.
 4. With Nilo's OK: merge into `main` and tag the version in Git.
-5. Once the plugin is in the directory: `trunk/` and `tags/<version>/` get the zip's files, and the SVN `assets/` folder gets the repo's `assets/`. Only finished versions, also in `trunk`: WordCamp.org may load it. An agent prepares it; Nilo makes the SVN commit.
+5. Once the plugin is in the directory: `trunk/` and `tags/<version>/` get the zip's files, and the SVN `assets/` folder gets the repo's `assets/`, with `blueprints/`. The Live Preview button shows only to committers until Nilo makes it public in the Advanced view of the plugin's page. `trunk` and the tag always go together, with the same tested files: WordCamp.org loads the plugin from `trunk` (confirmed by bor0), so nothing unfinished ever goes there. An agent prepares it; Nilo makes the SVN commit.
 
 ### Test sites
 

@@ -1,0 +1,43 @@
+{
+	"$schema": "https://playground.wordpress.net/blueprint-schema.json",
+	"meta": {
+		"title": "Event Badge Designer preview",
+		"author": "nilovelez",
+		"description": "Live preview of the plugin in the WordPress.org directory: a site without CampTix, with a CSV file of invented attendees (except Matt Mullenweg, with his public email address and username) and a badge design. It goes to assets/blueprints/ in the SVN of the plugin."
+	},
+	"landingPage": "/wp-admin/admin.php?page=ctbd-badge&badge=1000",
+	"preferredVersions": {
+		"php": "8.3",
+		"wp": "latest"
+	},
+	"steps": [
+		{
+			"step": "login"
+		},
+		{
+			"step": "setSiteOptions",
+			"options": {
+				"blogname": "My Event"
+			}
+		},
+		{
+			"step": "installPlugin",
+			"pluginData": {
+				"resource": "wordpress.org/plugins",
+				"slug": "event-badge-designer"
+			},
+			"options": {
+				"activate": true
+			}
+		},
+		{
+			"step": "writeFile",
+			"path": "/tmp/attendees.csv",
+			"data": "Purchase date,Ticket Type,First Name,Last Name,E-mail Address,Username,Job title,City\n2026-08-01 09:00:00,General,Matt,Mullenweg,matt@mullenweg.com,matt,Co-founder of WordPress,Houston\n2026-08-02 12:07:00,General,Leo,Vidal,leo.vidal@example.org,leovidaldemo,Developer,Porto\n2026-08-02 15:14:00,General,Eva,Costa,eva.costa@example.org,evacostademo,Translator,Torino\n2026-08-02 18:21:00,Speaker,Hugo,Rossi,hugo.rossi@example.org,hugorossidemo,Project manager,Lyon\n2026-08-03 09:28:00,General,Nora,Gil,nora.gil@example.org,noragildemo,Teacher,Berlin\n2026-08-03 12:35:00,General,Iván,Moreno,ivan.moreno@example.org,,Writer,Kraków\n2026-08-03 15:42:00,Volunteer,Sara,Klein,sara.klein@example.org,sarakleindemo,Agency owner,Dublin\n2026-08-03 18:49:00,General,Pablo,Silva,pablo.silva@example.org,pablosilvademo,Designer,Ghent\n2026-08-04 09:56:00,General,Lucía,Soler,lucia.soler@example.org,luciasolerdemo,Developer,Madrid\n2026-08-04 12:03:00,General,Bruno,Novak,bruno.novak@example.org,brunonovakdemo,Translator,Porto\n2026-08-04 15:10:00,General,Clara,Torres,clara.torres@example.org,claratorresdemo,Project manager,Torino\n2026-08-04 18:17:00,Speaker,Marc,Ruiz,marc.ruiz@example.org,,Teacher,Lyon\n2026-08-05 09:24:00,General,Inés,Vidal,ines.vidal@example.org,inesvidaldemo,Writer,Berlin\n2026-08-05 12:31:00,General,Ana,Costa,ana.costa@example.org,anacostademo,Agency owner,Kraków\n2026-08-05 15:38:00,Volunteer,Leo,Rossi,leo.rossi@example.org,leorossidemo,Designer,Dublin\n2026-08-05 18:45:00,General,Eva,Gil,eva.gil@example.org,evagildemo,Developer,Ghent\n2026-08-06 09:52:00,General,Hugo,Moreno,hugo.moreno@example.org,hugomorenodemo,Translator,Madrid\n2026-08-06 12:59:00,General,Nora,Klein,nora.klein@example.org,,Project manager,Porto\n2026-08-06 15:06:00,General,Iván,Silva,ivan.silva@example.org,ivansilvademo,Teacher,Torino\n2026-08-06 18:13:00,Speaker,Sara,Soler,sara.soler@example.org,sarasolerdemo,Writer,Lyon\n2026-08-07 09:20:00,General,Pablo,Novak,pablo.novak@example.org,pablonovakdemo,Agency owner,Berlin\n2026-08-07 12:27:00,General,Lucía,Torres,lucia.torres@example.org,luciatorresdemo,Designer,Kraków\n2026-08-07 15:34:00,Volunteer,Bruno,Ruiz,bruno.ruiz@example.org,brunoruizdemo,Developer,Dublin\n2026-08-07 18:41:00,General,Clara,Vidal,clara.vidal@example.org,,Translator,Ghent\n2026-08-08 09:48:00,General,Marc,Costa,marc.costa@example.org,marccostademo,Project manager,Madrid\n2026-08-08 12:55:00,General,Inés,Rossi,ines.rossi@example.org,inesrossidemo,Teacher,Porto\n2026-08-08 15:02:00,General,Ana,Gil,ana.gil@example.org,anagildemo,Writer,Torino\n2026-08-08 18:09:00,Speaker,Leo,Moreno,leo.moreno@example.org,leomorenodemo,Agency owner,Lyon\n2026-08-09 09:16:00,General,Eva,Klein,eva.klein@example.org,evakleindemo,Designer,Berlin\n2026-08-09 12:23:00,General,Hugo,Silva,hugo.silva@example.org,,Developer,Kraków\n"
+		},
+		{
+			"step": "runPHP",
+			"code": "<?php\nrequire '/wordpress/wp-load.php';\nrequire_once ABSPATH . 'wp-admin/includes/file.php';\nrequire_once ABSPATH . 'wp-admin/includes/media.php';\nrequire_once ABSPATH . 'wp-admin/includes/image.php';\nwp_set_current_user( 1 );\n\n// The attendee list, in the Media Library.\n$csv = media_handle_sideload( array( 'name' => 'attendees.csv', 'tmp_name' => '/tmp/attendees.csv' ), 0, 'Attendees' );\nif ( is_wp_error( $csv ) ) {\n\tthrow new Exception( $csv->get_error_message() );\n}\n\n// The default badge design, with the job title and the city of the list. The\n// invented attendees have no Gravatar: a robot for each one.\n$design = ctbd_default_badge_design( ctbd_default_background_id() );\nforeach ( $design['elements'] as $index => $element ) {\n\tif ( 'gravatar' === $element['type'] ) {\n\t\t$design['elements'][ $index ]['fallback'] = 'robohash';\n\t}\n}\nforeach ( array( 'job-title' => 99.5, 'city' => 105.5 ) as $column => $y ) {\n\t$design['elements'][] = array(\n\t\t'id'        => 'demo-' . $column,\n\t\t'type'      => 'text',\n\t\t'content'   => '{question:' . $column . '}',\n\t\t'x'         => 9.6,\n\t\t'y'         => $y,\n\t\t'width'     => 80.8,\n\t\t'height'    => 5.5,\n\t\t'font'      => 'Inter',\n\t\t'weight'    => '400',\n\t\t'size'      => 12,\n\t\t'color'     => '#1e1e1e',\n\t\t'align'     => 'left',\n\t\t'uppercase' => false,\n\t);\n}\n\n// A fixed ID, for the landing page.\n$badge = wp_insert_post( array( 'import_id' => 1000, 'post_type' => 'ctbd_badge', 'post_status' => 'publish', 'post_title' => 'Attendees' ) );\nupdate_post_meta( $badge, '_ctbd_design', ctbd_sanitize_design( $design ) );\nupdate_post_meta( $badge, '_ctbd_source', ctbd_sanitize_source( array( 'csv' => $csv ) ) );\n"
+		}
+	]
+}

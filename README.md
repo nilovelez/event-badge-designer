@@ -1,11 +1,11 @@
 # Event Badge Designer
 
-Design printed badges for your event's attendees in wp-admin, and get one print-ready PDF generated in the browser. The attendees come from [CampTix](https://wordpress.org/plugins/camptix/), or from a CSV file.
+Design printed badges for your event's attendees in wp-admin, and get one print-ready PDF generated in the browser. The attendees come from a CSV file or, on sites with [CampTix](https://github.com/WordPress/wordcamp.org/tree/production/public_html/wp-content/plugins/camptix), live from its ticket sales.
 
 - **User guide** for organizers and testers: https://nilovelez.github.io/event-badge-designer/
 - **Live demo** in WordPress Playground, no install needed: [open it](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/nilovelez/event-badge-designer/main/sandbox/demo-blueprint.json) (about 40 seconds to load)
 
-![The editor in wp-admin, showing a WordCamp Europe badge with a photo, name, job title and QR code](guide/images/editor-overview.webp)
+![The editor in wp-admin, showing the default badge with a photo, name, job title, city and QR code](guide/images/editor-overview.webp)
 
 ## What it is
 
@@ -68,7 +68,7 @@ Measured: 140 badges with Gravatars, 11 MB, in 6 to 8 seconds; 300 badges in abo
 | `sandbox/` | WordCamp sandbox for Playground: the real CampTix from `WordPress/wordcamp.org`, invented attendees and a sample design. It also installs CampTix Admin Flags, with Volunteer and Organizer flags on some attendees. `demo-blueprint.json` is the public demo. |
 | `guide/` | The user guide, published to GitHub Pages. |
 | `docs/` | Specification, decisions, milestones and backlog. |
-| `assets/`, `assets-src/` | Images of the WordPress.org page and their sources. |
+| `assets/`, `assets-src/` | Images of the WordPress.org page and their sources, and the blueprint of its Live Preview button (`assets/blueprints/`). |
 | `tests/` | PHP and JavaScript tests and invented fixtures. |
 | `AGENTS.md`, `HANDOFF.md` | Working rules and current state, for anyone picking up the work (people or AI agents). |
 
