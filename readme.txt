@@ -23,7 +23,7 @@ Event Badge Designer turns your event's attendee list into printed badges, the w
 Features:
 
 * Visual editor in the WordPress admin, saved automatically, with undo.
-* A default badge design included, ready to print: just pick your attendees. It is 100 × 150 mm with 5 mm bleed.
+* A default badge design included, ready to print: just pick your attendees. It is 100 × 150 mm with 3 mm bleed.
 * Any print size and bleed: with a background, the width and the height keep its proportions.
 * The columns of a CampTix export are recognized, in English or in your language; those of any other file are assigned in one step.
 * Single or folded badges: for folded ones you design one side, and each page gets it twice, the top one upside down.
