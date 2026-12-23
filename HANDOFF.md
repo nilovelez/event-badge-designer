@@ -26,30 +26,44 @@ Where the work stands, so anyone can pick it up. Update it at the end of every s
    - Fixed the same day, from MakarandMane's feedback in #2286 (2026-12-03): the editor going blank before WordPress 7.2 when the "text is cut" notice showed or hid while the font notice was on screen (`FontNotice` needed a plain-text `spokenMessage`), and the attendee number field, too narrow for three digits. His suggestions, decided by Nilo on 2026-12-22: the print size keeps the proportions of the background, notes in the guide about Canva and a "Name on badge" ticket question, and a background per role is covered by one badge design per role.
    - The Playground blueprints use the latest WordPress and ignore `--wp`: to test 7.0 or 7.1, use a copy of the blueprint with that version in `preferredVersions`.
 2. Nilo's review of milestones 14 to 17, already in `main`.
-3. Milestone 18, the WordPress.org directory release: done, waiting for Nilo's review (below).
+3. Milestone 18, the WordPress.org directory release: the images, the readme and the submission are left (below).
 4. Nilo's review of milestones 9 to 13, still pending, and presenting milestone 10.
 ### Directory release (milestone 18)
 
-In `main` and tagged `1.0.0` since 2026-12-22, not submitted yet: imported badge designs keep only the files that are the same (`includes/import.php`), `readme.txt`, contributing notes, version 1.0.0, `npm run release`, and the images in `assets/`. Plugin Check is clean on the zip, and the zip works on a clean WordPress 7.0.
+`main` and `development` are the same since 2026-12-22, and the public demo and the guide are published from it. The tag `1.0.0` still points to the first version of that day (`69db2ed`): no zip was sent, so it moves to the final one.
 
-Left:
+Tested on 2026-12-22 with the zip on WordPress 7.2 and 7.0, with and without CampTix: editor, PDF, CSV files, list actions, export and import, permissions, uninstall. Plugin Check 2.2.0 is clean.
 
-- Nilo's OK for the banner, the directory screenshots and the new guide screenshots, made with the test user Manolito.
-- Thorough testing before the submission (Nilo): with the plugin installed from the zip, with and without CampTix, and on WordPress 7.0.
-- Make the 1.0.0 zip again and move the `1.0.0` tag: the CSV reader and the build changed after it (no zip was sent).
+Next session, all the preparation for the directory (asked for by Nilo):
+
+- The images: directory screenshots, banner, icon and the screenshots of the guide. The current ones, with the test user Manolito (Manuel Stone), are provisional: they do not show the linked size, the background notice or the previews.
+  - Directory, banner and guide: the default background without the WordPress logo (a site without CampTix).
+  - A second set with the logo, on a site with CampTix, to document it for WordCamp organizers.
+  - `guide/images/editor.webp` never changes: the issue #2286 shows it from GitHub Pages. The guide and the README use `editor-overview.webp`.
+- Review `readme.txt`.
+- `README.md` links to the CampTix page of the directory, which is closed.
+
+Then:
+
+- Nilo tests Safari, Firefox and a print on paper.
+- With Nilo's OK: make the 1.0.0 zip again, Plugin Check, merge into `main` and move the `1.0.0` tag.
 - Nilo tells the Plugins team about the new name and submits the zip to the directory.
 - After the approval: the first SVN commit (see "Releases" in `AGENTS.md`). Then the demo can install the plugin from the directory and the `dist` branch can go.
 
-### Moving to another computer (2026-12-22)
+The guide stays as one for both cases for now. If it is split, this one is the plugin's, and the part about CampTix goes to the WordCamp handbooks (Nilo, 2026-12-22).
 
-Nilo is moving the project from a Windows computer to a Mac, copying the folder as it is. On the Mac:
+### Working on the Mac
 
-- Install the dependencies again, since `node_modules/` and `vendor/` come from Windows: `rm -rf node_modules vendor && npm ci && composer install && npm run build`. Then run the checks in `README.md`.
-- The Studio site is not in the folder: create it again if needed, now as `event-badge-designer`.
+- `test-data/scripts/` (ignored by Git) has the scripts of the guide (`shots.mjs`) and directory (`dir.mjs`) screenshots, with the temporary sites `prep.py` and `dirprep.py` prepare (run `site.mjs` before `dir.mjs`), and the browser tests, in `e2e/`.
 - `assets-src/render-assets.mjs` uses Edge unless told otherwise: `node assets-src/render-assets.mjs chrome`.
-- `test-data/scripts/` (ignored by Git) has the working scripts of the guide (`shots.mjs`) and directory (`dir.mjs`) screenshots, with the temporary sites `prep.py` and `dirprep.py` prepare (run `site.mjs` before `dir.mjs`), adapted to the Mac, and the ones for the import test and the demo, which still have Windows paths.
-- Plugin Check was run with version 2.1.0, in Studio. Run it again on the zip with the latest version, which failed here only because of Playground on Windows.
-- To add to `docs/lessons-learned.md` in `wp-agentic-workflow`, which was not on the Windows computer: the Playground CLI on Windows cannot run Plugin Check 2.2.0 (WordPress/wordpress-playground#4998); a blueprint's `preferredVersions` wins over `--wp`; before WordPress 7.2, a `Notice` with JSX children needs a plain-text `spokenMessage` or it can crash the editor; wait for "Ready!" in the Playground output, since the port answers earlier.
+- Still to add to `docs/lessons-learned.md` in `wp-agentic-workflow`:
+  - The Playground CLI on Windows cannot run Plugin Check 2.2.0 (WordPress/wordpress-playground#4998); on macOS it can.
+  - A blueprint's `preferredVersions` wins over `--wp`.
+  - Before WordPress 7.2, a `Notice` with JSX children needs a plain-text `spokenMessage` or it can crash the editor.
+  - Wait for "Ready!" in the Playground output, since the port answers earlier.
+  - Playground logs every visitor in: to test without a session, send the cookie `playground_auto_login_already_happened=1`.
+  - A running Playground site is updated, keeping its content, by uploading the new zip in Plugins.
+  - Many servers make no preview images of PDF files.
 
 ### Decided for the directory release (Nilo, 2026-12-22)
 
