@@ -46,6 +46,7 @@ Then:
 
 - **Submitted by Nilo on 2026-12-23**, as a community plugin, as agreed with the Plugins team. It passed the automatic checks and has the temporary slug `event-badge-designer`. That day 1,005 plugins were waiting for their first review, and those sent before 2026-12-16 had been answered. The answer comes by email to Nilo: if it asks for changes, make them on `development`.
 - After the approval: the first SVN commit (see "Releases" in `AGENTS.md`). Then the demo can install the plugin from the directory and the `dist` branch can go.
+- Once its page in the directory is public: add `wporg_slug`, with the final slug, to `guppy/STATUS.json`, right after `type`, and update the status. Not before: Guppy takes a project with that field as published (see its status contract).
 
 The guide stays as one for both cases for now. If it is split, this one is the plugin's, and the part about CampTix goes to the WordCamp handbooks (Nilo, 2026-12-22).
 
