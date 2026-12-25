@@ -8,5 +8,6 @@
   "last_update_unix": 1798032806,
   "url": "https://github.com/nilovelez/event-badge-designer",
   "status_url": "https://raw.githubusercontent.com/nilovelez/event-badge-designer/main/guppy/STATUS.md",
-  "icon": "https://raw.githubusercontent.com/nilovelez/event-badge-designer/main/assets/icon-128x128.png"
+  "icon": "https://raw.githubusercontent.com/nilovelez/event-badge-designer/main/assets/icon-128x128.png",
+  "type": "wordpress-plugin"
 }
