@@ -41,13 +41,14 @@ Features:
 
 == Privacy ==
 
-* Attendee email addresses never leave the server: the editor receives a SHA-256 hash of each address, as Gravatar requires. On WordCamp.org, it also receives the hash of the attendee's WordPress.org account address, used when the ticket address has no Gravatar.
+* Attendee email addresses never leave the server: when you use Gravatar, the editor receives a secure, irreversible SHA-256 hash of each address.
+* With a CSV file, Gravatar is used only if you choose which column is the email address and accept the notice that explains it, every time you choose it. Otherwise the badges have no Gravatar. On WordCamp.org, it also receives the hash of the attendee's WordPress.org account address, used when the ticket address has no Gravatar.
 * A CSV file you upload is a normal file of the Media Library: anyone who knows its address can download it. Delete it once the badges are printed.
 * The plugin stores only the badge designs, as posts of its own `ctbd_badge` type. Like any other content of the site, they stay when the plugin is uninstalled.
 
 == External services ==
 
-The plugin uses [Gravatar](https://gravatar.com/), by Automattic, to get the attendees' photos. When a badge design has a Gravatar box, your browser requests each attendee's image from gravatar.com, both in the editor and when it makes the PDF. The request carries the SHA-256 hash of the attendee's email address, never the address itself, and the image size and fallback you chose. Without a Gravatar box, nothing is requested.
+The plugin uses [Gravatar](https://gravatar.com/), by Automattic, to get the attendees' photos. When a badge design has a Gravatar box, your browser requests each attendee's image from gravatar.com, both in the editor and when it makes the PDF. The request carries the SHA-256 hash of the attendee's email address, never the address itself, and the image size and fallback you chose. Without a Gravatar box, nothing is requested. With a CSV file, nothing is requested either until you choose the column with the email address and accept the use of Gravatar.
 
 [Terms of service](https://wordpress.com/tos/), [privacy policy](https://automattic.com/privacy/).
 

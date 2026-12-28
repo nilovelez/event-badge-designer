@@ -108,6 +108,18 @@ function ctbd_get_source( $post_id ) {
 }
 
 /**
+ * Whether a data source uses Gravatar. With CampTix, always. With a CSV
+ * file, when the organizer said which column is the email address, which
+ * asks for their consent (src/wizard/index.js).
+ *
+ * @param array $source Data source.
+ * @return bool Whether it does.
+ */
+function ctbd_source_uses_gravatar( $source ) {
+	return ctbd_camptix_is_active() || in_array( 'email', $source['columns'], true );
+}
+
+/**
  * Whether an attendee gets a badge design: their ticket type is not
  * unchecked, and either they have no flags and "Tickets without flags" is
  * checked, or at least one of their flags is checked.
@@ -424,7 +436,7 @@ function ctbd_rest_create_badge( $request ) {
 		if ( is_wp_error( $default_background ) ) {
 			return $default_background;
 		}
-		$design = ctbd_default_badge_design( $default_background );
+		$design = ctbd_default_badge_design( $default_background, ctbd_source_uses_gravatar( $source ) );
 	}
 
 	$post_id = ctbd_create_badge( ctbd_sanitize_badge_name( $params['name'] ?? '' ), $design );
@@ -461,6 +473,22 @@ function ctbd_rest_get_source( $request ) {
 }
 
 /**
+ * Adds the Gravatar, in its default place, to a badge design that has none,
+ * when its data source starts using it.
+ *
+ * @param int $post_id Badge design.
+ */
+function ctbd_add_default_gravatar( $post_id ) {
+	$design = ctbd_get_design( $post_id );
+	// Without elements yet, the editor adds the default ones when it opens.
+	if ( ! is_array( $design['elements'] ) || in_array( 'gravatar', array_column( $design['elements'], 'type' ), true ) ) {
+		return;
+	}
+	array_unshift( $design['elements'], ctbd_default_gravatar( $design ) );
+	update_post_meta( $post_id, CTBD_DESIGN_META, $design );
+}
+
+/**
  * REST callback: saves the name and data source of a badge design.
  *
  * @param WP_REST_Request $request JSON body {name, source}.
@@ -475,6 +503,8 @@ function ctbd_rest_save_source( $request ) {
 		return $valid;
 	}
 
+	$used_gravatar = ctbd_source_uses_gravatar( ctbd_get_source( $post_id ) );
+
 	$updated = wp_update_post(
 		array(
 			'ID'         => $post_id,
@@ -486,6 +516,9 @@ function ctbd_rest_save_source( $request ) {
 		return $updated;
 	}
 	update_post_meta( $post_id, CTBD_SOURCE_META, $source );
+	if ( ! $used_gravatar && ctbd_source_uses_gravatar( $source ) ) {
+		ctbd_add_default_gravatar( $post_id );
+	}
 
 	return ctbd_rest_get_source( $request );
 }

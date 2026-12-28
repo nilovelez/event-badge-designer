@@ -63,7 +63,9 @@ function ctbd_csv_is_sensitive( $column ) {
  * What a column is used as when the organizer has not said: the columns of
  * the CampTix export by name, in English or in the language of the user;
  * the export's other fixed columns and the sensitive ones, not used; and any
- * other column a variable, like an event question.
+ * other column a variable, like an event question. The email address is
+ * never suggested: it is used for Gravatar, an external service, so the
+ * organizer has to choose it and accept the notice of the wizard.
  *
  * @param string $column Column name.
  * @return string Role.
@@ -72,6 +74,9 @@ function ctbd_csv_suggest_role( $column ) {
 	$standard = ctbd_camptix_column( $column );
 	if ( '' !== $standard ) {
 		$role = array_search( $standard, ctbd_csv_roles(), true );
+		if ( 'email' === $role ) {
+			return 'skip';
+		}
 		if ( false !== $role ) {
 			return $role;
 		}
