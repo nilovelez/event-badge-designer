@@ -18,7 +18,12 @@ import { BackgroundSizeDialog } from './components/background-size-dialog';
 import { GenerateDialog, PreviewDialog } from './components/pdf-dialogs';
 import { useAttendees, useDesign, withNameOption } from './use-design';
 import { layoutTextBox, useFonts } from './fonts';
-import { areDefaultElements, defaultElements, newElement } from './elements';
+import {
+	areDefaultElements,
+	defaultElements,
+	hasGravatar,
+	newElement,
+} from './elements';
 import { readPdfPageSize, savePdfPreview } from './pdf';
 import { round1 } from './geometry';
 import { sortScripts } from '../shared/scripts';
@@ -296,6 +301,7 @@ function App() {
 		addBackgroundFile,
 		images,
 		pendingBackground,
+		usesGravatar,
 		addImage,
 		saveStatus,
 		saveError,
@@ -312,7 +318,21 @@ function App() {
 	// 'preview' or 'generate' while a PDF dialog is open.
 	const [ pdfDialog, setPdfDialog ] = useState( null );
 
-	const elements = design ? design.elements || [] : [];
+	// The design as it is shown and printed. Without Gravatar in the data
+	// source, its Gravatars stay in the design saved, but nowhere else.
+	const shownDesign = useMemo(
+		() =>
+			! design || usesGravatar || ! hasGravatar( design.elements )
+				? design
+				: {
+						...design,
+						elements: design.elements.filter(
+							( element ) => element.type !== 'gravatar'
+						),
+					},
+		[ design, usesGravatar ]
+	);
+	const elements = shownDesign ? shownDesign.elements || [] : [];
 	// Noto fallback faces some attendee needs, loaded once that is known.
 	const [ extraFaces, setExtraFaces ] = useState( [] );
 	const fonts = useFonts( elements, extraFaces );
@@ -410,7 +430,15 @@ function App() {
 		updateDesign( ( current ) => {
 			const list = [ ...current.elements ];
 			const from = list.findIndex( ( element ) => element.id === id );
-			const to = from + direction;
+			let to = from + direction;
+			// Past the elements that are not shown.
+			while (
+				list[ to ] &&
+				list[ to ].type === 'gravatar' &&
+				! usesGravatar
+			) {
+				to += direction;
+			}
 			if ( from < 0 || to < 0 || to >= list.length ) {
 				return current;
 			}
@@ -552,7 +580,7 @@ function App() {
 			// The elements a new design starts with, laid out for the new size.
 			elements:
 				size && areDefaultElements( current.elements, current.size )
-					? defaultElements( size )
+					? defaultElements( size, hasGravatar( current.elements ) )
 					: current.elements,
 		} ) );
 	}
@@ -627,7 +655,11 @@ function App() {
 				background,
 				size,
 				elements: areDefaultElements( current.elements, current.size )
-					? response.design.elements
+					? response.design.elements.filter(
+							( element ) =>
+								element.type !== 'gravatar' ||
+								hasGravatar( current.elements )
+						)
 					: current.elements,
 			} ) );
 		} catch ( e ) {
@@ -665,6 +697,7 @@ function App() {
 				attendeeIndex={ index }
 				onAttendee={ setAttendeeIndex }
 				onAdd={ addElement }
+				usesGravatar={ usesGravatar }
 				onUndo={ undo }
 				onRedo={ redo }
 				history={ history }
@@ -680,7 +713,7 @@ function App() {
 			) }
 			<div className="ctbd-editor__body">
 				<Canvas
-					design={ design }
+					design={ shownDesign }
 					backgroundFile={ backgroundFile }
 					onSelectBackground={ selectBackground }
 					onDefaultBackground={ pickDefaultBackground }
@@ -696,10 +729,11 @@ function App() {
 				<Sidebar
 					tab={ tab }
 					onTab={ setTab }
-					design={ design }
+					design={ shownDesign }
 					updateDesign={ updateDesign }
 					backgroundFile={ backgroundFile }
 					attendees={ attendees }
+					usesGravatar={ usesGravatar }
 					overflows={ overflows }
 					missing={ textCheck.missing }
 					scriptStats={ textCheck.byScript }
@@ -722,7 +756,7 @@ function App() {
 			</div>
 			{ pdfDialog === 'preview' && (
 				<PreviewDialog
-					design={ design }
+					design={ shownDesign }
 					backgroundFile={ backgroundFile }
 					images={ images }
 					attendee={ attendee }
@@ -731,7 +765,7 @@ function App() {
 			) }
 			{ pdfDialog === 'generate' && (
 				<GenerateDialog
-					design={ design }
+					design={ shownDesign }
 					backgroundFile={ backgroundFile }
 					images={ images }
 					attendees={ people }

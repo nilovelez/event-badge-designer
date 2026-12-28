@@ -95,6 +95,7 @@ export function Toolbar( {
 	attendeeIndex,
 	onAttendee,
 	onAdd,
+	usesGravatar,
 	onUndo,
 	onRedo,
 	history,
@@ -116,11 +117,18 @@ export function Toolbar( {
 						icon: typography,
 						onClick: () => onAdd( 'text' ),
 					},
-					{
-						title: __( 'Gravatar', 'event-badge-designer' ),
-						icon: image,
-						onClick: () => onAdd( 'gravatar' ),
-					},
+					...( usesGravatar
+						? [
+								{
+									title: __(
+										'Gravatar',
+										'event-badge-designer'
+									),
+									icon: image,
+									onClick: () => onAdd( 'gravatar' ),
+								},
+							]
+						: [] ),
 					{
 						title: __( 'QR code: profile', 'event-badge-designer' ),
 						icon: grid,

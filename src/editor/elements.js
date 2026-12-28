@@ -74,11 +74,13 @@ export function makeQr( props ) {
 /**
  * The elements a new design starts with, laid out for its print size:
  * the Gravatar, the first name, the last name and the QR code, centered.
+ * The Gravatar goes where ctbd_default_gravatar() places it on the server.
  *
- * @param {Object} size Print size.
+ * @param {Object}  size         Print size.
+ * @param {boolean} withGravatar Whether the Gravatar is one of them.
  * @return {Array} Elements.
  */
-export function defaultElements( size ) {
+export function defaultElements( size, withGravatar ) {
 	const { width, height, safe } = size;
 	const inner = width - 2 * safe;
 	const scale = width / 100;
@@ -88,13 +90,7 @@ export function defaultElements( size ) {
 		round1( Math.min( 0.26 * width, 0.18 * height ) )
 	);
 
-	return [
-		makeGravatar( {
-			x: round1( ( width - gravatar ) / 2 ),
-			y: round1( 0.13 * height ),
-			width: gravatar,
-			height: gravatar,
-		} ),
+	const elements = [
 		makeText( {
 			content: '{first_name}',
 			x: safe,
@@ -120,6 +116,27 @@ export function defaultElements( size ) {
 			height: qr,
 		} ),
 	];
+	if ( withGravatar ) {
+		elements.unshift(
+			makeGravatar( {
+				x: round1( ( width - gravatar ) / 2 ),
+				y: round1( 0.13 * height ),
+				width: gravatar,
+				height: gravatar,
+			} )
+		);
+	}
+	return elements;
+}
+
+/**
+ * Whether there is a Gravatar among the elements.
+ *
+ * @param {Array} elements Elements.
+ * @return {boolean} True if there is.
+ */
+export function hasGravatar( elements ) {
+	return elements.some( ( element ) => element.type === 'gravatar' );
 }
 
 /**
@@ -130,7 +147,7 @@ export function defaultElements( size ) {
  * @return {boolean} True when nobody changed them.
  */
 export function areDefaultElements( elements, size ) {
-	const defaults = defaultElements( size );
+	const defaults = defaultElements( size, hasGravatar( elements ) );
 	const isDefault = ( element, index ) =>
 		Object.keys( defaults[ index ] ).every(
 			( key ) =>
@@ -168,17 +185,18 @@ export function newElement( type, size ) {
  * Brings a design from an older version up to date. Designs without
  * elements yet get the default ones, once.
  *
- * @param {Object} design Design from the server.
+ * @param {Object}  design       Design from the server.
+ * @param {boolean} usesGravatar Whether its data source uses Gravatar.
  * @return {Object|null} Updated design, or null if it is current.
  */
-export function upgradeDesign( design ) {
+export function upgradeDesign( design, usesGravatar ) {
 	let elements = design.elements;
 	let changed = false;
 	if ( design.version < DESIGN_VERSION || ! Array.isArray( elements ) ) {
 		elements =
 			Array.isArray( elements ) && elements.length
 				? elements
-				: defaultElements( design.size );
+				: defaultElements( design.size, usesGravatar );
 		changed = true;
 	}
 	// QR codes saved before the minimum size existed grow to it.

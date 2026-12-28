@@ -145,6 +145,14 @@ bor0 found in WordPress/wordcamp.org#2286 that CJK text printed "NO GLYPH" boxes
 - **Test user in the pictures:** the screenshots of the guide, the README and the WordPress.org directory, and the banner, show Manuel Stone (Manolito), Nilo's test user. The demo and the sample CSV keep Matt Mullenweg. The directory images are made on a sandbox where the invented attendees have short names and texts, so no warning about cut text shows.
 - **No job title in the default badge design:** not every event asks for it. If one day every event has that question, the plugin can be updated to add it.
 
+## First review of the plugin directory (decided by Nilo, 2026-12-28)
+
+An automated review, checked point by point, not followed blindly.
+
+- **The name stays.** It is generic on purpose: a community plugin, mainly for WordCamp sites. Nilo explains it in the reply.
+- **Gravatar needs consent with a CSV file,** in the wizard, when the email column is chosen. With CampTix it does not: those are WordCamp sites. Details in "Gravatar" in `docs/specification.md`.
+- **No core file is loaded by hand.** `wp_tempnam()` and `media_handle_sideload()` only exist in wp-admin, and the plugin needs them in REST requests, so it had to load `wp-admin/includes/`. It now uses functions that are always there: `wp_upload_bits()` and `wp_insert_attachment()` for the default background, `get_temp_dir()` for the temporary image of a preview.
+
 ## Build and the dist branch (decided by Nilo, milestone 9)
 
 - JavaScript is built with `@wordpress/scripts` into `build/`, which is ignored by Git: after cloning, run `npm install` and `npm run build`. The PDF.js worker is copied to `build/pdf.worker.min.js` by `tools/copy-pdf-worker.mjs`.

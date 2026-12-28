@@ -28,6 +28,9 @@ export function useDesign() {
 	const [ images, setImages ] = useState( {} );
 	// A background chosen in the new badge wizard, applied once loaded.
 	const [ pendingBackground, setPendingBackground ] = useState( null );
+	// Whether the data source uses Gravatar: with a CSV file, only when the
+	// organizer assigned the email address and accepted it.
+	const [ usesGravatar, setUsesGravatar ] = useState( false );
 	const [ saveStatus, setSaveStatus ] = useState( 'saved' );
 	const [ saveError, setSaveError ] = useState( null );
 	const [ history, setHistory ] = useState( {
@@ -91,7 +94,11 @@ export function useDesign() {
 				}
 				setImages( response.images || {} );
 				setPendingBackground( response.pendingBackground || null );
-				const upgraded = upgradeDesign( response.design );
+				setUsesGravatar( response.usesGravatar );
+				const upgraded = upgradeDesign(
+					response.design,
+					response.usesGravatar
+				);
 				if ( upgraded ) {
 					// Saved right away, but not an undo step.
 					commit( upgraded );
@@ -193,6 +200,7 @@ export function useDesign() {
 			} ) ),
 		images,
 		pendingBackground,
+		usesGravatar,
 		addImage: ( id, url ) =>
 			setImages( ( current ) => ( { ...current, [ id ]: url } ) ),
 		saveStatus,

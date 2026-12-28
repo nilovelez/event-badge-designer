@@ -249,7 +249,8 @@ th { background: var(--soft); }
 <p>On a site without CampTix, the attendee list is a CSV file you upload to the Media Library: the attendee export of a WordCamp site (Tickets › Tools › Export), or a file of your own. The first step links to a sample file. A <strong>Columns</strong> step then asks what each column holds:</p>
 <ul>
 	<li>The columns of a CampTix export are recognized, in English or in the language of your WordPress profile: to use the export of a WordCamp in Spanish, set your profile to Spanish. For any other file, choose at least the first or the last name.</li>
-	<li>The email address is needed for the Gravatars, and the WordPress.org username or profile URL for the QR codes.</li>
+	<li>The WordPress.org username or profile URL is needed for the QR codes.</li>
+	<li>The email address is needed for the Gravatars, and it is the only column you always have to choose yourself. Gravatar is an external service, so a notice explains what it receives and asks you to accept it. If you cancel, the column stays as <strong>Don't use</strong> and the badges have no Gravatar. You can choose it later in <strong>Data source</strong>: the Gravatar is then added to the badge.</li>
 	<li>Any other column, such as a job title or a Wi-Fi password, is a variable for the text boxes. Set those you do not need to <strong>Don't use</strong>. Questions about allergies, food or accessibility start that way.</li>
 	<li>When a column holds the ticket type, you can choose which types get the badge.</li>
 	<li>The columns can be separated by commas, semicolons (as Excel does in many languages) or tabs.</li>
@@ -488,7 +489,7 @@ th { background: var(--soft); }
 <h2 id="privacy">Privacy</h2>
 <ul>
 	<li>The attendee data comes from your own site: from CampTix, or from the CSV file you upload. Only administrators can open the editor.</li>
-	<li>Email addresses never leave the server: the browser gets an anonymous Gravatar hash instead. Allergies, accessibility needs and payment data are never offered as variables.</li>
+	<li>Email addresses never leave the server: the browser gets a secure, irreversible SHA-256 hash instead, for Gravatar. Allergies, accessibility needs and payment data are never offered as variables.</li>
 	<li>Your browser downloads the Gravatars directly from Gravatar to build the badges. Nothing is sent anywhere else, and the badges are not stored on the server.</li>
 	<li>Badge designs are posts, like the rest of your content: they stay if you delete the plugin, and so do the files in the Media Library.</li>
 </ul>

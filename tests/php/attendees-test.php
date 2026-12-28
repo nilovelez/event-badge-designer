@@ -201,7 +201,8 @@ check( 'wcorg: no email in the output', false !== strpos( json_encode( $wcorg ),
 // CSV files without CampTix (milestone 16).
 $csv_header = array( 'Purchase date', 'Ticket Type', 'First Name', 'Last Name', 'E-mail Address', 'Username', 'Job title', 'Coupon' );
 $columns    = ctbd_csv_columns( $csv_header, array() );
-check( 'csv: suggested roles', array_values( $columns ), array( 'date', 'ticket', 'first', 'last', 'email', 'username', 'question', 'skip' ) );
+check( 'csv: suggested roles', array_values( $columns ), array( 'date', 'ticket', 'first', 'last', 'skip', 'username', 'question', 'skip' ) );
+check( 'csv: the email address only when chosen', ctbd_csv_columns( array( 'E-mail Address' ), array( 'E-mail Address' => 'email' ) ), array( 'E-mail Address' => 'email' ) );
 check( 'csv: saved roles win', ctbd_csv_columns( array( 'Job title', 'Wifi' ), array( 'Job title' => 'skip' ) ), array( 'Job title' => 'skip', 'Wifi' => 'question' ) );
 $csv_file = array(
 	'header'    => $csv_header,
@@ -217,6 +218,10 @@ check( 'csv: ordered by purchase date, unreadable dates last', array_column( $pa
 check( 'csv: ticket types by name', array_column( $parsed['attendees'], 'ticket' ), array( 'General', 'Microsponsor', 'General' ) );
 check( 'csv: variable from a column', $parsed['attendees'][0]['answers'], array( 'job-title' => 'Developer' ) );
 check( 'csv: skipped column is not a variable', array_column( $parsed['questions'], 'label' ), array( 'Job title' ) );
+check( 'csv: no Gravatar hash without the email column', array_unique( array_column( $parsed['attendees'], 'gravatarHash' ) ), array( '' ) );
+$with_email = ctbd_parse_attendees( ctbd_apply_csv_columns( $csv_file, array_merge( $columns, array( 'E-mail Address' => 'email' ) ) ) );
+check( 'csv: Gravatar hash with the email column', $with_email['attendees'][0]['gravatarHash'], hash( 'sha256', 'ana@example.com' ) );
+check( 'source: Gravatar only with an email column', array( ctbd_source_uses_gravatar( array( 'columns' => $columns ) ), ctbd_source_uses_gravatar( array( 'columns' => array( 'Mail' => 'email' ) ) ) ), array( false, true ) );
 $filtered = ctbd_filter_attendees(
 	$parsed,
 	array(
@@ -269,7 +274,7 @@ check( 'import: the image that is there stays', $cleaned['elements'][1], $import
 // The export of a WordCamp in another language: CampTix translates the names
 // of its columns. These are its translations.
 $roles_in_english = ctbd_csv_columns( array( 'Attendee ID', 'Ticket Type', 'First Name', 'Last Name', 'E-mail Address', 'Purchase date', 'Last Modified date', 'Status', 'Transaction ID', 'Coupon', 'Ticket Buyer Name', 'Ticket Buyer E-mail Address', 'Payment Method', 'WordPress.org Profile URL', 'Username', 'Attended the event', 'Severe allergy', 'Accessibility needs', 'First Time Attending' ), array() );
-check( 'csv: roles of the export in English', array_values( $roles_in_english ), array( 'id', 'ticket', 'first', 'last', 'email', 'date', 'skip', 'status', 'skip', 'skip', 'skip', 'skip', 'skip', 'profile', 'username', 'skip', 'skip', 'skip', 'question' ) );
+check( 'csv: roles of the export in English', array_values( $roles_in_english ), array( 'id', 'ticket', 'first', 'last', 'skip', 'date', 'skip', 'status', 'skip', 'skip', 'skip', 'skip', 'skip', 'profile', 'username', 'skip', 'skip', 'skip', 'question' ) );
 $translations = array(
 	'Attendee ID' => 'ID de asistente',
 	'Ticket Type' => 'Tipo de entrada',
