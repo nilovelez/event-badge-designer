@@ -8,7 +8,7 @@ import { SelectControl } from '@wordpress/components';
 
 const cellStyle = { whiteSpace: 'nowrap' };
 
-function Summary( { data } ) {
+function Summary( { data, usesGravatar } ) {
 	const { stats, attendees, questions, source } = data;
 	const skipped = Object.entries( stats.skippedByStatus );
 	const variables = [
@@ -114,16 +114,18 @@ function Summary( { data } ) {
 					stats.withoutUsername
 				) }
 			</li>
-			<li>
-				{ sprintf(
-					/* translators: %d: number of attendees. */
-					__(
-						'Without a valid email address, so without Gravatar: %d.',
-						'event-badge-designer'
-					),
-					stats.withoutEmail
-				) }
-			</li>
+			{ usesGravatar && (
+				<li>
+					{ sprintf(
+						/* translators: %d: number of attendees. */
+						__(
+							'Without a valid email address, so without Gravatar: %d.',
+							'event-badge-designer'
+						),
+						stats.withoutEmail
+					) }
+				</li>
+			) }
 			<li>
 				{ sprintf(
 					/* translators: %d: number of names. */
@@ -145,7 +147,7 @@ function Summary( { data } ) {
 	);
 }
 
-export function AttendeesList( { data } ) {
+export function AttendeesList( { data, usesGravatar } ) {
 	const [ filter, setFilter ] = useState( 'all' );
 
 	let rows = data.attendees;
@@ -162,7 +164,7 @@ export function AttendeesList( { data } ) {
 	}
 	return (
 		<>
-			<Summary data={ data } />
+			<Summary data={ data } usesGravatar={ usesGravatar } />
 			<SelectControl
 				__next40pxDefaultSize
 				__nextHasNoMarginBottom
@@ -210,9 +212,11 @@ export function AttendeesList( { data } ) {
 									'event-badge-designer'
 								) }
 							</th>
-							<th>
-								{ __( 'Gravatar', 'event-badge-designer' ) }
-							</th>
+							{ usesGravatar && (
+								<th>
+									{ __( 'Gravatar', 'event-badge-designer' ) }
+								</th>
+							) }
 							{ data.questions.map( ( q ) => (
 								<th key={ q.key }>{ q.label }</th>
 							) ) }
@@ -226,11 +230,16 @@ export function AttendeesList( { data } ) {
 								<td style={ cellStyle }>{ a.firstName }</td>
 								<td style={ cellStyle }>{ a.lastName }</td>
 								<td>{ a.username || '—' }</td>
-								<td>
-									{ a.gravatarHash
-										? __( 'Yes', 'event-badge-designer' )
-										: '—' }
-								</td>
+								{ usesGravatar && (
+									<td>
+										{ a.gravatarHash
+											? __(
+													'Yes',
+													'event-badge-designer'
+												)
+											: '—' }
+									</td>
+								) }
 								{ data.questions.map( ( q ) => (
 									<td key={ q.key }>
 										{ a.answers[ q.key ] }

@@ -22,6 +22,8 @@ import { __, _n, sprintf } from '@wordpress/i18n';
 import {
 	Button,
 	CheckboxControl,
+	ExternalLink,
+	Modal,
 	Notice,
 	SelectControl,
 	Spinner,
@@ -269,9 +271,68 @@ function variableOf( role, column, questions ) {
 	return '';
 }
 
+/**
+ * Asks for the consent to use Gravatar, every time a column is chosen as the
+ * email address. Not a setting: what is saved is the column.
+ *
+ * @param {Object}     props
+ * @param {() => void} props.onAccept Accepted.
+ * @param {() => void} props.onCancel Cancelled or closed.
+ */
+function GravatarConsent( { onAccept, onCancel } ) {
+	return (
+		<Modal
+			title={ __( 'Use Gravatar?', 'event-badge-designer' ) }
+			size="medium"
+			onRequestClose={ onCancel }
+		>
+			<p>
+				{ __(
+					'Gravatar is an external service by Automattic. To get the attendees’ photos, your browser will send it a secure, irreversible SHA-256 hash of each email address, never the address itself.',
+					'event-badge-designer'
+				) }
+			</p>
+			<p className="ctbd-wizard__links">
+				<ExternalLink href="https://wordpress.com/tos/">
+					{ __( 'Terms of service', 'event-badge-designer' ) }
+				</ExternalLink>
+				<ExternalLink href="https://automattic.com/privacy/">
+					{ __( 'Privacy policy', 'event-badge-designer' ) }
+				</ExternalLink>
+			</p>
+			<div className="ctbd-wizard__buttons">
+				<Button variant="tertiary" onClick={ onCancel }>
+					{ __( 'Cancel', 'event-badge-designer' ) }
+				</Button>
+				<Button variant="primary" onClick={ onAccept }>
+					{ __( 'Use Gravatar', 'event-badge-designer' ) }
+				</Button>
+			</div>
+		</Modal>
+	);
+}
+
 function ColumnsTable( { preview, columns, setColumns, questions } ) {
+	// The column chosen as the email address, until Gravatar is accepted.
+	const [ asking, setAsking ] = useState( null );
+
+	function assign( column, role ) {
+		setColumns( { ...columns, [ column ]: role } );
+	}
+
+	function answer( accepted ) {
+		assign( asking, accepted ? 'email' : 'skip' );
+		setAsking( null );
+	}
+
 	return (
 		<div className="ctbd-wizard__group">
+			{ asking !== null && (
+				<GravatarConsent
+					onAccept={ () => answer( true ) }
+					onCancel={ () => answer( false ) }
+				/>
+			) }
 			<h2>{ __( 'Columns', 'event-badge-designer' ) }</h2>
 			<p className="ctbd-wizard__help">
 				{ sprintf(
@@ -338,10 +399,9 @@ function ColumnsTable( { preview, columns, setColumns, questions } ) {
 											value={ role }
 											options={ roleOptions() }
 											onChange={ ( value ) =>
-												setColumns( {
-													...columns,
-													[ column ]: value,
-												} )
+												value === 'email'
+													? setAsking( column )
+													: assign( column, value )
 											}
 										/>
 									</td>
@@ -492,8 +552,11 @@ function AttendeesFields( {
 
 /**
  * A small picture of the default badge design, as in default-design/background.pdf.
+ *
+ * @param {Object}  props
+ * @param {boolean} props.usesGravatar Whether the badge has the Gravatar.
  */
-function DefaultBadgePreview() {
+function DefaultBadgePreview( { usesGravatar } ) {
 	return (
 		<svg
 			className="ctbd-wizard__preview"
@@ -507,7 +570,7 @@ function DefaultBadgePreview() {
 			<path d="M0 116.1 43.9 160H0z" fill="#3858e9" />
 			<path d="M59.7 150h21.5l10 10H69.7z" fill="#c7d2ff" />
 			<rect x="10" y="100" width="90" height="50" rx="5" fill="#fff" />
-			<circle cx="55" cy="43" r="20" fill="#c3c4c7" />
+			{ usesGravatar && <circle cx="55" cy="43" r="20" fill="#c3c4c7" /> }
 			<rect x="28" y="70" width="54" height="7" rx="1" fill="#1e1e1e" />
 			<rect x="38" y="83" width="34" height="4" rx="1" fill="#8c8f94" />
 			<rect x="62.5" y="107.5" width="30" height="30" fill="#c3c4c7" />
@@ -531,8 +594,14 @@ function DefaultBadgePreview() {
  * @param {string|Object|null}           props.background    'default', an attachment, or null.
  * @param {(value: any) => void}         props.setBackground Changes it.
  * @param {(error: string|null) => void} props.setError      Shows an error.
+ * @param {boolean}                      props.usesGravatar  Whether the badge has the Gravatar.
  */
-function BackgroundStep( { background, setBackground, setError } ) {
+function BackgroundStep( {
+	background,
+	setBackground,
+	setError,
+	usesGravatar,
+} ) {
 	const isDefault = background === 'default';
 	function choose() {
 		pickFile( 'background', ( attachment ) => {
@@ -561,7 +630,7 @@ function BackgroundStep( { background, setBackground, setError } ) {
 				}
 			>
 				<div className="ctbd-wizard__option-picture">
-					<DefaultBadgePreview />
+					<DefaultBadgePreview usesGravatar={ usesGravatar } />
 				</div>
 				<div className="ctbd-wizard__option-text">
 					<input
@@ -576,10 +645,15 @@ function BackgroundStep( { background, setBackground, setError } ) {
 							{ __( 'Default badge', 'event-badge-designer' ) }
 						</label>
 						<p className="ctbd-wizard__help">
-							{ __(
-								'Included with the plugin, with the Gravatar, the name and the QR code already placed. 100 × 150 mm.',
-								'event-badge-designer'
-							) }
+							{ usesGravatar
+								? __(
+										'Included with the plugin, with the Gravatar, the name and the QR code already placed. 100 × 150 mm.',
+										'event-badge-designer'
+									)
+								: __(
+										'Included with the plugin, with the name and the QR code already placed. 100 × 150 mm.',
+										'event-badge-designer'
+									) }
 						</p>
 					</div>
 				</div>
@@ -918,6 +992,9 @@ function App() {
 					background={ background }
 					setBackground={ setBackground }
 					setError={ setError }
+					usesGravatar={
+						! isCsv || Object.values( columns ).includes( 'email' )
+					}
 				/>
 			) }
 			<div className="ctbd-wizard__footer">

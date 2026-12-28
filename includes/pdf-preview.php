@@ -58,8 +58,6 @@ function ctbd_add_pdf_preview( $attachment_id, $image ) {
 		return new WP_Error( 'ctbd_not_a_pdf', __( 'This is not a PDF file of the Media Library.', 'event-badge-designer' ), array( 'status' => 400 ) );
 	}
 
-	require_once ABSPATH . 'wp-admin/includes/image.php';
-
 	$metadata = wp_get_attachment_metadata( $attachment_id, true );
 	$metadata = is_array( $metadata ) ? $metadata : array();
 
@@ -140,10 +138,11 @@ function ctbd_rest_add_pdf_preview( $request ) {
 		return new WP_Error( 'ctbd_invalid_preview', __( 'The preview image is not valid.', 'event-badge-designer' ), array( 'status' => 400 ) );
 	}
 
-	require_once ABSPATH . 'wp-admin/includes/file.php';
-	$image = wp_tempnam( 'ctbd-pdf-preview.jpg' );
-	// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- A temporary file, as wp_tempnam() is for.
-	if ( ! $image || false === file_put_contents( $image, $body ) ) {
+	// A temporary file, with a name of its own for each request.
+	$folder = get_temp_dir();
+	$image  = $folder . wp_unique_filename( $folder, 'ctbd-pdf-preview-' . wp_generate_password( 12, false ) . '.jpg' );
+	// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- Outside the uploads folder, and deleted below.
+	if ( false === file_put_contents( $image, $body ) ) {
 		return new WP_Error( 'ctbd_invalid_preview', __( 'The preview image could not be saved.', 'event-badge-designer' ), array( 'status' => 500 ) );
 	}
 

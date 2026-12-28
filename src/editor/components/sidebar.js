@@ -544,6 +544,7 @@ function ScriptTable( { scripts } ) {
 
 function AttendeesPanel( {
 	attendees,
+	usesGravatar,
 	overflows,
 	missing,
 	scriptStats,
@@ -661,7 +662,10 @@ function AttendeesPanel( {
 						onRequestClose={ () => setOpen( false ) }
 						size="fill"
 					>
-						<AttendeesList data={ data } />
+						<AttendeesList
+							data={ data }
+							usesGravatar={ usesGravatar }
+						/>
 					</Modal>
 				) }
 			</>
@@ -686,6 +690,7 @@ function DocumentTab( props ) {
 			<ElementsPanel { ...props } />
 			<AttendeesPanel
 				attendees={ props.attendees }
+				usesGravatar={ props.usesGravatar }
 				overflows={ props.overflows }
 				missing={ props.missing }
 				scriptStats={ props.scriptStats }

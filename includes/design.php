@@ -370,6 +370,9 @@ function ctbd_rest_get_design( $request ) {
 	$post_id  = (int) $request['id'];
 	$response = ctbd_design_response( ctbd_get_design( $post_id ) );
 
+	// Without it, the editor and the PDF have no Gravatar.
+	$response['usesGravatar'] = ctbd_source_uses_gravatar( ctbd_get_source( $post_id ) );
+
 	// A background chosen in the new badge wizard: the editor applies it as
 	// if the organizer had just picked it, which asks for the print size.
 	$pending = absint( get_post_meta( $post_id, CTBD_PENDING_BACKGROUND_META, true ) );

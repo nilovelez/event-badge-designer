@@ -241,3 +241,17 @@
 	gap: 12px;
 	margin-top: 20px;
 }
+
+// The Gravatar consent, in a modal: outside .ctbd-wizard.
+.ctbd-wizard__links {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 16px;
+}
+
+.ctbd-wizard__buttons {
+	display: flex;
+	justify-content: flex-end;
+	gap: 8px;
+	margin-top: 24px;
+}

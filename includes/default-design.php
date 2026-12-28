@@ -59,28 +59,29 @@ function ctbd_default_background_id() {
 		return $id;
 	}
 
-	require_once ABSPATH . 'wp-admin/includes/file.php';
-	require_once ABSPATH . 'wp-admin/includes/media.php';
-	require_once ABSPATH . 'wp-admin/includes/image.php';
-
-	$tmp = wp_tempnam( $default['name'] );
-	if ( ! $tmp || ! copy( CTBD_PLUGIN_DIR . 'default-design/' . $default['file'], $tmp ) ) {
+	// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- A file of the plugin, not a URL.
+	$pdf    = file_get_contents( CTBD_PLUGIN_DIR . 'default-design/' . $default['file'] );
+	$upload = $pdf ? wp_upload_bits( $default['name'], null, $pdf ) : array();
+	if ( ! $upload || $upload['error'] ) {
 		return new WP_Error( 'ctbd_default_background', __( 'The default background could not be copied to the Media Library.', 'event-badge-designer' ), array( 'status' => 500 ) );
 	}
 
-	$id = media_handle_sideload(
+	$id = wp_insert_attachment(
 		array(
-			'name'     => $default['name'],
-			'tmp_name' => $tmp,
+			'post_title'     => __( 'Badge Designer default background', 'event-badge-designer' ),
+			'post_mime_type' => $upload['type'],
+			'guid'           => $upload['url'],
 		),
+		$upload['file'],
 		0,
-		__( 'Badge Designer default background', 'event-badge-designer' )
+		true
 	);
 	if ( is_wp_error( $id ) ) {
-		wp_delete_file( $tmp );
+		wp_delete_file( $upload['file'] );
 		$id->add_data( array( 'status' => 500 ) );
 		return $id;
 	}
+	wp_update_attachment_metadata( $id, array( 'filesize' => wp_filesize( $upload['file'] ) ) );
 
 	// Without it the background works the same, so a failure here is ignored.
 	ctbd_add_pdf_preview( $id, CTBD_PLUGIN_DIR . 'default-design/' . $default['preview'] );
@@ -194,16 +195,51 @@ function ctbd_default_badge_lines() {
 }
 
 /**
+ * The Gravatar a design starts with: where the default badge design has it,
+ * or where the editor places it on any other background, for its print size
+ * (defaultElements() in src/editor/elements.js).
+ *
+ * @param array $design Design.
+ * @return array Element.
+ */
+function ctbd_default_gravatar( $design ) {
+	$width      = $design['size']['width'];
+	$height     = $design['size']['height'];
+	$background = absint( $design['background']['id'] ?? 0 );
+	$defaults   = array( (int) get_option( 'ctbd_default_background' ), (int) get_option( 'ctbd_default_background_camptix' ) );
+
+	if ( $background && in_array( $background, $defaults, true ) && 100.0 === (float) $width && 150.0 === (float) $height ) {
+		$side = 40;
+		$y    = 17.8;
+	} else {
+		$side = round( min( 0.4 * $width, 0.27 * $height ), 1 );
+		$y    = round( 0.13 * $height, 1 );
+	}
+	return array(
+		'id'            => 'default-gravatar',
+		'type'          => 'gravatar',
+		'x'             => round( ( $width - $side ) / 2, 1 ),
+		'y'             => $y,
+		'width'         => $side,
+		'height'        => $side,
+		'shape'         => 'round',
+		'fallback'      => '404',
+		'fallbackImage' => 0,
+	);
+}
+
+/**
  * The default badge design: 100 × 150 mm with 3 mm bleed, the default
  * background, the Gravatar and the first and last name above its white panel,
  * below the mark for the lanyard hole, and the QR code at the bottom right of
  * the panel. With CampTix, also the job title and the location at the top of
  * the panel, if the event asks for them. Laid out by Nilo.
  *
- * @param int $background_id Attachment ID of the default background.
+ * @param int  $background_id Attachment ID of the default background.
+ * @param bool $gravatar      Whether it has the Gravatar (ctbd_source_uses_gravatar()).
  * @return array Design.
  */
-function ctbd_default_badge_design( $background_id ) {
+function ctbd_default_badge_design( $background_id, $gravatar = true ) {
 	$design = ctbd_default_design();
 
 	$design['size']['bleed'] = 3;
@@ -223,17 +259,6 @@ function ctbd_default_badge_design( $background_id ) {
 	);
 
 	$design['elements'] = array(
-		array(
-			'id'            => 'default-gravatar',
-			'type'          => 'gravatar',
-			'x'             => 30,
-			'y'             => 17.8,
-			'width'         => 40,
-			'height'        => 40,
-			'shape'         => 'round',
-			'fallback'      => '404',
-			'fallbackImage' => 0,
-		),
 		$text + array(
 			'id'      => 'default-first-name',
 			'content' => '{first_name}',
@@ -266,6 +291,11 @@ function ctbd_default_badge_design( $background_id ) {
 			'transparent' => true,
 		),
 	);
+
+	if ( $gravatar ) {
+		// First, so below everything else.
+		array_unshift( $design['elements'], ctbd_default_gravatar( $design ) );
+	}
 
 	$y = 99.5;
 	foreach ( ctbd_default_badge_lines() as $id => $content ) {
