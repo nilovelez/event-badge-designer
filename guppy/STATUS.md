@@ -16,6 +16,7 @@ Milestones 14 to 17 are done and waiting for Nilo's review: badge designs as pos
 
 Newest entries first. One per work session, brief.
 
+- 2027-01-02: Tested from the directory, with and without CampTix. Live Preview with new attendees and the sample CSV with Wapuu, both in the SVN, still 1.0.0. Spanish translation in progress.
 - 2027-01-02: Approved by the Plugins team. Nilo published 1.0.0 in the directory (SVN revision 3909357).
 - 2027-01-01: The Plugins team asked why Gravatar has no explicit opt-in with CampTix. Nilo answered that CampTix only runs on the WordPress events sites, which already use Gravatar; everywhere else it asks for consent. No code changes. Waiting for the Plugins team.
 - 2026-12-28: New 1.0.0 uploaded to the plugin directory and the review email answered. Waiting for the Plugins team.
