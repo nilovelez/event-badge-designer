@@ -2,12 +2,13 @@
   "id": "nilovelez-event-badge-designer",
   "title": "Event Badge Designer",
   "description": "WordPress plugin for event organizers: design attendee badges in a visual editor and generate a print-ready PDF in the browser, from CampTix or a CSV file.",
-  "status": "blocked",
-  "status_text": "Waiting for the WordPress.org Plugins team to review version 1.0.0, after answering their question about Gravatar on 2027-01-01. Next: publish it in the plugin directory.",
-  "last_update": "2027-01-01 18:01:16 +0100",
-  "last_update_unix": 1798822876,
+  "status": "active",
+  "status_text": "Version 1.0.0 was published in the WordPress.org plugin directory on 2027-01-02. Next: test it from the directory and in the WordCamp.org sandbox, then make it a community plugin.",
+  "last_update": "2027-01-02 12:54:08 +0100",
+  "last_update_unix": 1798890848,
   "url": "https://github.com/nilovelez/event-badge-designer",
   "status_url": "https://raw.githubusercontent.com/nilovelez/event-badge-designer/main/guppy/STATUS.md",
   "icon": "https://raw.githubusercontent.com/nilovelez/event-badge-designer/main/assets/icon-128x128.png",
-  "type": "wordpress-plugin"
+  "type": "wordpress-plugin",
+  "wporg_slug": "event-badge-designer"
 }
