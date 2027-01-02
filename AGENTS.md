@@ -57,7 +57,7 @@ Everything an agent needs to resume the work lives in this repository. Do not re
 
 The project follows the `wp-agentic-workflow` skill (https://github.com/nilovelez/wp-agentic-workflow), on top of the official WordPress agent skills (https://github.com/WordPress/agent-skills). Without the skill, the essentials are:
 
-- Not published on WordPress.org yet: its strings can change freely.
+- This plugin is published on WordPress.org since 2027-01-02: https://wordpress.org/plugins/event-badge-designer/. This repository is where it is developed; each release is copied to the SVN of WordPress.org. Volunteers translate its strings, so the text, context and text domain of any translatable string in the last published version are never changed, replaced or removed without Nilo's approval, not even a typo. Strings added since that version can change freely until the next release.
 - Slug and text domain: `event-badge-designer`. (CampTix Badge Designer until 2026-12-22; the prefix comes from that name and stays.) Prefix for functions, constants, options and hooks: `ctbd` (`CTBD_` for constants, `Ctbd_` or a `Ctbd` namespace for classes).
 - Requires WordPress 7.0 and PHP 8.3. 7.0 is the first version with the Font Library screen for every theme (Appearance › Fonts, `font-library.php`), where organizers install the fonts the badges need (decided by Nilo, milestone 13).
 - WordPress Coding Standards: `composer install` once, then `composer lint` before every commit that touches PHP (`composer fix` for automatic fixes). Plugin Check must be clean before any release.
