@@ -249,7 +249,7 @@ $parsed    = ctbd_parse_attendees( ctbd_apply_csv_columns( $csv_file, $last_only
 check( 'csv: only the last name', array( $parsed['attendees'][0]['firstName'], $parsed['attendees'][0]['lastName'] ), array( '', 'Ruiz' ) );
 $sample = ctbd_read_csv( CTBD_PLUGIN_DIR . 'sample-data/attendees-sample.csv' );
 $sample = ctbd_parse_attendees( ctbd_apply_csv_columns( $sample, ctbd_csv_columns( $sample['header'], array() ) ) );
-check( 'sample csv: Matt with username and questions', array( $sample['attendees'][0]['firstName'], $sample['attendees'][0]['username'], $sample['attendees'][0]['answers'] ), array( 'Matt', 'matt', array( 'job-title' => 'Co-founder of WordPress', 'city' => 'Houston' ) ) );
+check( 'sample csv: Wapuu with username and questions', array( $sample['attendees'][0]['firstName'], $sample['attendees'][0]['username'], $sample['attendees'][0]['answers'] ), array( 'Wapuu', 'wordpressdotorg', array( 'job-title' => 'WordPress mascot', 'city' => 'Worldwide' ) ) );
 
 // Badge designs imported on another site (milestone 18).
 $imported = array(
